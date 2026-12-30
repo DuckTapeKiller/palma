@@ -302,6 +302,17 @@ impl Lucio {
             _ if matches!(x.t(u.en), "rió" | "lió" | "fió" | "crió" | "guió" | "pió" | "huí" | "guié" | "lié" | "crié") => return,
             // «Él» con tilde solo se discute delante de una palabra que pudiera ser su nombre.
             ("él", _) if !x.palabra(u.en + 1) || matches!(sig, "que" | "de" | "no" | "se" | "me" | "te" | "lo" | "la" | "le" | "y" | "también" | "mismo" | "a" | "en") => return,
+            // «Él vino ayer»: antes que el nombre del vino está el verbo.
+            ("él", _) if sig == "vino" => return,
+            // «Bajó la voz» y «bajo la voz»: quien puso esa tilde quería el verbo.
+            ("bajó", _) => return,
+            // Detrás de una preposición no cabe «está».
+            ("esta" | "estas" | "este", "está" | "estás" | "esté") if matches!(ant, "de" | "en" | "con" | "por" | "para" | "a" | "sin" | "sobre" | "entre" | "hacia" | "hasta" | "desde" | "según" | "contra") => return,
+            // El sobretodo que abriga.
+            ("sobretodo", _) if matches!(ant, "un" | "el" | "su" | "mi" | "tu" | "del" | "al" | "este" | "ese" | "con") => return,
+            ("super", _) => return,
+            // «Practico yoga», «Trabajo en Lima»: al empezar, tanto puede hablar uno de sí mismo como de otro.
+            (e, b) if ant.is_empty() && e.ends_with('o') && b.ends_with('ó') => 1.5,
             // «Se calló» y «se cayó», «ay de mí»: valen las dos.
             ("calló", _) if ant == "se" && !matches!(sig, "de" | "al" | "del" | "por" | "en") => return,
             ("ay", _) if sig == "de" => return,
@@ -388,6 +399,9 @@ impl Lucio {
             }
         }
         if self.nombre_en_minuscula(t, b, hay, &mut pon) {
+            return;
+        }
+        if b == "super" && (x.palabra(i + 1) || x.t(i + 1) == "-") {
             return;
         }
         if let Some(s) = self.falta_segura(b) {

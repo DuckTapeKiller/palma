@@ -149,9 +149,9 @@ const LOCUCIONES: &[Loc] = &[
     Loc("una ves", &["una vez"], PARECIDA, "«Vez» se escribe con zeta; «ves» es del verbo «ver».", "", ""),
     Loc("esque", &["es que"], PEGADAS, APARTE, "", ""),
     Loc("nose", &["no sé"], PEGADAS, "Se escribe separado, y «sé» lleva tilde.", "", ""),
-    Loc("haber si", &["a ver si"], PARECIDA, "Para pedir o esperar algo se escribe «a ver».", "puede pueden podría podrían debe debía poder deber va iba de por sin al tras", ""),
+    Loc("haber si", &["a ver si"], PARECIDA, "Para pedir o esperar algo se escribe «a ver».", "puede pueden podría podrían debe debía poder deber va iba de por sin al tras a", ""),
     Loc("haber que", &["a ver qué"], "", "", "", ""),
-    Loc("haber cuando", &["a ver cuándo"], PARECIDA, "Para pedir o esperar algo se escribe «a ver».", "puede pueden podría podrían debe debía poder deber va iba de por sin al tras", ""),
+    Loc("haber cuando", &["a ver cuándo"], PARECIDA, "Para pedir o esperar algo se escribe «a ver».", "puede pueden podría podrían debe debía poder deber va iba de por sin al tras a", ""),
     Loc("a grosso modo", &["grosso modo"], LOCUCION, "La expresión latina no lleva «a».", "", ""),
     Loc("motu propio", &["motu proprio"], LOCUCION, "La expresión latina es «motu proprio», sin «de».", "", ""),
     Loc("de motu proprio", &["motu proprio"], LOCUCION, "La expresión latina no lleva «de».", "", ""),
@@ -264,7 +264,7 @@ fn seguras(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     let j = if en(w, "por para de en con a desde hasta sobre") { i + 1 } else { i };
     if let Some(s) = abre_pregunta(x, i) {
         let bien = match x.t(j) {
-            "como" if x.t(j + 1) != "si" => "cómo",
+            "como" if !en(x.t(j + 1), "si siempre yo para cuando en un una cuánto cuánta cuántos cuántas") && !(en(x.t(j + 1), "el la los las") && x.t(j + 2) == "que") => "cómo",
             "donde" => "dónde",
             "adonde" => "adónde",
             "quien" => "quién",
@@ -308,7 +308,7 @@ fn seguras(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
         }
         return;
     }
-    if en(w, "esta estas") && x.c(i + 1).is_some_and(|c| c.nombre == "VGER") {
+    if en(w, "esta estas") && !prep && !en(ant, "con entre como hasta") && x.c(i + 1).is_some_and(|c| c.nombre == "VGER") {
         let b = if w == "esta" { "está" } else { "estás" };
         x.pon(o, i, i + 1, TILDE_CONTEXTO, format!("«{b}», del verbo «estar», lleva tilde."), &[b]);
         return;
@@ -363,6 +363,10 @@ fn giros(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     }
     if w == "sobretodo" && !en(ant, "un el su mi tu este ese del al de con otro viejo largo") && !x.acaba(i + 1) {
         x.pon(o, i, i + 1, PEGADAS, "Cuando significa «principalmente», se escribe separado; «sobretodo» es un abrigo.", &["sobre todo"]);
+    }
+    // «Super importante» → «superimportante». Con varias palabras («super a gusto») va suelto y sin tilde, y ahí se calla.
+    if w == "super" && x.llana(i + 1) && x.f[i + 1].sep && sig.chars().count() > 4 && !en(ant, "el al del este ese su mi un") && x.c(i + 1).is_some_and(|c| c.tiene("A") || c.tiene("ADV")) {
+        x.pon(o, i, i + 2, PEGADAS, "«Super-» se escribe unido a la palabra que lo sigue.", &[&format!("super{sig}")]);
     }
     if w == "ola" && i == 0 && (x.es(1, ", ! que qué como cómo buenas buenos a amigos") || x.f.len() == 1) {
         x.pon(o, 0, 1, PARECIDA, "El saludo se escribe con hache.", &["hola"]);
@@ -765,7 +769,9 @@ fn enlace(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
         let sin_h = k.strip_prefix('h').unwrap_or(&k);
         let diptongo = ["ia", "ie", "io", "iu"].iter().any(|d| sin_h.starts_with(d)) || k == "i";
         let conocida = x.e(i + 1).is_some_and(|e| matches!(e.origen, Origen::Diccionario | Origen::Regional | Origen::Unimorph)) || x.lx.busca(&s.txt).is_some_and(|e| e.origen == Origen::Diccionario);
-        if sin_h.starts_with('i') && !diptongo && conocida && !es_sigla(&s.txt) {
+        // La hache de Hitler o Hillary se aspira.
+        let ajena = k.starts_with('h') && empieza_mayuscula(&s.txt);
+        if sin_h.starts_with('i') && !ajena && !diptongo && conocida && !es_sigla(&s.txt) {
             x.pon(o, i, i + 1, ENLACE, "Delante del sonido i se usa «e».", &["e"]);
         }
     }

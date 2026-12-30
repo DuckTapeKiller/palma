@@ -50,6 +50,12 @@ fn calla() {
         "Jajaja, holaaa, qué buenísimo está ese cafecito.",
         "Me caso con Rebeca el sábado, y me retiro a construir un laberinto.",
         "La situación que los causa es antigua, y así la cuento.",
+        "Él vino ayer, pero no va a haber si no trae hielo.",
+        "Himmler y Hitler leyeron el informe.",
+        "¡Como siempre, llegas tarde! Practico yoga los martes.",
+        "Me siento super a gusto, y se compró un sobretodo gris.",
+        "Ejemplos de estas cantando hay muchos.",
+        "Fernanda no le hizo caso, pero bajó la voz.",
         "",
         "   \n\n  ",
     ] {

@@ -77,6 +77,9 @@ export class Vigila {
     if (!el) return;
     let e = this.campos.get(el);
     if (!e) {
+      for (const x of this.campos.keys()) {
+        if (el.contains(x) || x.contains(el)) queueMicrotask(() => { if (this.vivo) this.limpia(); });
+      }
       const campo = el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement ? new CampoForma(el, this.capa.raiz) : new CampoEditable(el);
       const mira = new ResizeObserver(() => { this.pinta(); });
       mira.observe(el);
@@ -107,18 +110,28 @@ export class Vigila {
 
   private repasa(): void {
     if (this.d.hidden) return;
-    for (const [el, e] of this.campos) {
-      if (!el.isConnected) {
-        this.olvida(e);
-        this.campos.delete(el);
-        if (this.activo === e) this.activo = null;
-      } else if (Date.now() - e.tecla > PAUSA) void this.revisa(e, false);
+    this.limpia();
+    for (const e of this.campos.values()) {
+      if (Date.now() - e.tecla > PAUSA) void this.revisa(e, false);
     }
     if (this.campos.size === 0) {
       clearInterval(this.latido);
       this.latido = undefined;
     }
     this.pinta();
+  }
+
+  /** Suelta los campos que ya no están o que ya no son el editor: WordPress pasa de editar un párrafo a editar la página entera. */
+  private limpia(): void {
+    let otro = false;
+    for (const [el, e] of this.campos) {
+      if (el.isConnected && editable(el) === el) continue;
+      otro ||= el.isConnected;
+      this.olvida(e);
+      this.campos.delete(el);
+      if (this.activo === e) this.activo = null;
+    }
+    if (otro) this.enfoca(profundo(this.d));
   }
 
   private olvida(e: Estado): void {
