@@ -24,6 +24,7 @@ fn corrige() {
         ("La problema es que no tengo dinero.", "La problema>El problema"),
         ("Vivo en españa desde hace años.", "españa>España"),
         ("Me gusta mucho mucho el café, pero el el té no.", "el el>el"),
+        ("Vendieron nuestras revista en mis casa.", "nuestras revista>nuestras revistas mis casa>mis casas"),
         ("Hubieron muchas personas en la fiesta.", "Hubieron>Hubo"),
         ("¿Donde vives?", "Donde>Dónde"),
         ("Esa película la e visto dos veces.", "e>he"),
@@ -56,6 +57,9 @@ fn calla() {
         "Me siento super a gusto, y se compró un sobretodo gris.",
         "Ejemplos de estas cantando hay muchos.",
         "Fernanda no le hizo caso, pero bajó la voz.",
+        "El disco Riot!, de Paramore, y la película que Warner Bros. había hecho.",
+        "La iglesia de Santa Andrea della Valle y la universidad, su alma mater.",
+        "Se pinchó con un huso de una rueca. La forma «te» se usa con verbos.",
         "",
         "   \n\n  ",
     ] {

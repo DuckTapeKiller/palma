@@ -308,6 +308,10 @@ impl Lucio {
             ("bajó", _) => return,
             // Detrás de una preposición no cabe «está».
             ("esta" | "estas" | "este", "está" | "estás" | "esté") if matches!(ant, "de" | "en" | "con" | "por" | "para" | "a" | "sin" | "sobre" | "entre" | "hacia" | "hasta" | "desde" | "según" | "contra") => return,
+            // Husos, mazas y hondas existen: quien escribe la palabra rara sabe cuál quería.
+            ("huso" | "husos" | "maza" | "mazas" | "caza" | "cazas" | "yerro" | "yerros" | "honda" | "hondas" | "ah", b) if !igual || b.is_empty() => return,
+            // Una palabra sola entre comillas o paréntesis se está nombrando, no usando.
+            _ if matches!(ant, "\"" | "“" | "«" | "(" | "'" | "‘") && matches!(sig, "\"" | "”" | "»" | ")" | "'" | "’") => return,
             // El sobretodo que abriga.
             ("sobretodo", _) if matches!(ant, "un" | "el" | "su" | "mi" | "tu" | "del" | "al" | "este" | "ese" | "con") => return,
             ("super", _) => return,
@@ -348,6 +352,10 @@ impl Lucio {
         let n = b.chars().count();
         let mut pon = |regla: &'static str, mensaje: String, propuestas: Vec<String>| o.push(Hallazgo { ini: x.f[i].ini, fin: x.f[i].fin, regla, mensaje, propuestas });
         if n < 2 || b.chars().any(|c| !matches!(c, 'a'..='z' | 'á' | 'é' | 'í' | 'ó' | 'ú' | 'ü' | 'ñ' | '-')) {
+            return;
+        }
+        // Partículas de nombres extranjeros: «Andrea della Valle», «Van der Meer», «drag queen».
+        if matches!(b, "della" | "dello" | "delle" | "degli" | "dei" | "der" | "den" | "queen" | "mater") {
             return;
         }
         let hay = lx.busca(b);
@@ -474,6 +482,10 @@ impl Lucio {
         let tope = hay.map_or(0, |h| if h.origen == Origen::Vista { 0 } else { h.frec + 8 });
         // Si sin tilde, o con ella, es también una palabra corriente, no se sabe.
         let comun = lx.gemelas(&sin_tilde(b)).iter().filter_map(|g| lx.busca(g)).map(|g| g.frec).max().unwrap_or(0);
+        // La pera «perón» y la nariz «roma».
+        if matches!(b, "perón" | "roma") {
+            return false;
+        }
         if e.frec < 10.max(tope) || comun + 8 > e.frec && comun > 0 {
             return false;
         }

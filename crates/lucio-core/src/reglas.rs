@@ -398,9 +398,14 @@ const DET: &[[&str; 4]] = &[
     ["del", "de la", "de los", "de las"],
     ["al", "a la", "a los", "a las"],
     ["", "", "varios", "varias"],
+    ["", "", "pocos", "pocas"],
+    ["", "", "demasiados", "demasiadas"],
+    ["", "", "tantos", "tantas"],
+    ["", "", "cuantos", "cuantas"],
+    ["", "", "cuántos", "cuántas"],
 ];
 /// Nombres que admiten los dos géneros según el país o el sentido, y oficios que se usan con «la».
-const AMBOS: &str = "mar azúcar sartén maratón calor color puente hojaldre dote vodka pijama piyama sazón radio internet web armazón esperma interrogante lente mimbre pringue reúma reuma tanga cobaya sauna bikini biquini computador chance aneurisma margen orden pendiente parte frente cometa cólera corte cura editorial guía policía trompeta vocal coma final clave delta doblez pez tema médico juez piloto soldado sargento capitán líder árbitro ministro abogado ingeniero arquitecto técnico cabo general obispo presidente alcalde diputado senador concejal perito músico físico químico matemático filósofo crítico académico testigo miembro bebé modelo portavoz fiscal cónsul gerente jefe cliente huésped alférez teniente coronel comandante oficial guardia detective chef sherpa poeta rosa naranja violeta malva fucsia ayuda cámara espada central mapuche media medio segundo segunda extra foto moto polio disco porno pop rock punk tuit post spam blues reggae heavy pirata cabeza base polis norte sur oeste este oriente occidente sin estrella caradura";
+const AMBOS: &str = "mar azúcar sartén maratón calor color puente hojaldre dote vodka pijama piyama sazón radio internet web armazón esperma interrogante lente mimbre pringue reúma reuma tanga cobaya sauna bikini biquini computador chance aneurisma margen orden pendiente parte frente cometa cólera corte cura editorial guía policía trompeta vocal coma final clave delta doblez pez tema médico juez piloto soldado sargento capitán líder árbitro ministro abogado ingeniero arquitecto técnico cabo general obispo presidente alcalde diputado senador concejal perito músico físico químico matemático filósofo crítico académico testigo miembro bebé modelo portavoz fiscal cónsul gerente jefe cliente huésped alférez teniente coronel comandante oficial guardia detective chef sherpa poeta rosa naranja violeta malva fucsia ayuda cámara espada central mapuche media medio segundo segunda extra foto moto polio disco porno pop rock punk tuit post spam blues reggae heavy pirata cabeza base polis norte sur oeste este oriente occidente sin estrella caradura interior exterior anterior posterior superior inferior";
 /// Femeninos que empiezan por a tónica: llevan «el» y «un», pero son femeninos.
 const A_TONICA: &str = "agua águila alma arma aula área hambre hacha hada ala ancla arpa alga habla ave acta ánima asa aya alza ansia ánfora áncora ágora arca haba ancha";
 
@@ -434,6 +439,9 @@ fn articulo(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     }
     let (d, w) = (x.b[i].as_str(), x.b[j].as_str());
     let Some(e) = x.e(j) else { return };
+    if w == "alma" && x.t(j + 1) == "mater" {
+        return;
+    }
     // «Este agua», «la agua», «mucho hambre».
     if en(w, A_TONICA) {
         let bien = match d {
@@ -450,14 +458,18 @@ fn articulo(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     }
     // Oficios y personas de forma única: «la homicida», «las inmigrantes».
     let comun = w.trim_end_matches('s');
-    if ["nte", "ista", "cida", "crata", "arca", "iatra", "ense"].iter().any(|f| comun.ends_with(f)) || w == "mano" && x.t(j + 1) == "a" || w == "alma" && x.t(j + 1).starts_with("m") {
+    let cosa = en(comun, "revista entrevista lista pista vista conquista marca comarca barca charca arca puente fuente mente gente frente diente accidente incidente ambiente restaurante instante volante continente componente");
+    if !cosa && ["nte", "ista", "cida", "crata", "arca", "iatra", "ense"].iter().any(|f| comun.ends_with(f)) || w == "mano" && x.t(j + 1) == "a" {
         return;
     }
     if e.origen != Origen::Diccionario || en(w, AMBOS) || e.frec < 5 {
         return;
     }
     let Some(c) = x.c(j) else { return };
-    if c.verbal || c.verbo > 0 || !c.nombre.contains('N') || c.tiene("X") || c.tiene("ADV") || c.tiene("NUM") || c.tiene("PROPN") {
+    // «Nuestras revista», «mis casa»: detrás de estos no cabe un verbo, y el número no engaña.
+    let doble = c.verbal || c.verbo > 0;
+    let firme = en(d, "mis tus sus nuestros nuestras vuestros vuestras unos unas algunos algunas demasiados demasiadas tantos tantas cuantos cuantas cuántos cuántas muchos muchas pocos pocas") && e.numero == Some('s') && !w.ends_with('s');
+    if doble && !firme || !c.nombre.contains('N') || c.tiene("X") || c.tiene("ADV") || c.tiene("NUM") || c.tiene("PROPN") {
         return;
     }
     // «Un poco», «lo mucho», «los sin techo», «la uno»: el determinante no lo es.
@@ -473,7 +485,7 @@ fn articulo(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
         let (dg, dn) = (if col % 2 == 0 { 'm' } else { 'f' }, if col < 2 { 's' } else { 'p' });
         // Delante de a- el masculino puede ser aparente.
         let a = sin_tilde(w).trim_start_matches('h').starts_with('a') && dg == 'm' && dn == 's';
-        let g = if e.genero.is_some_and(|g| g != dg) && !a { e.genero.unwrap() } else { dg };
+        let g = if e.genero.is_some_and(|g| g != dg) && !a && !doble { e.genero.unwrap() } else { dg };
         // Los nombres en -s sin plural propio (énfasis, crisis) valen para los dos números.
         let n = if w.ends_with('s') && e.numero == Some('s') { dn } else { e.numero.unwrap_or(dn) };
         if g == dg && n == dn {
@@ -867,7 +879,10 @@ pub fn puntuacion(letras: &[char], f: &[Ficha], muda: &[bool]) -> Vec<Hallazgo> 
                 }
                 let palabras: Vec<usize> = (desde..i).filter(|j| f[*j].palabra()).collect();
                 let mudas = palabras.iter().filter(|j| muda[**j]).count();
-                if !abierto && !palabras.is_empty() && mudas * 3 <= palabras.len() && !f[i].sep {
+                // «El disco Riot!, de Paramore», «n! veces»: si la frase sigue, el signo suele ser de un título o de una fórmula.
+                let sigue = f.get(i + 1).is_some_and(|x| x.es(",") || x.palabra() && x.txt.starts_with(char::is_lowercase));
+                let ajeno = sigue && f[i].es("!") && i > 0 && (palabras.len() > 3 || f[i - 1].fin - f[i - 1].ini == 1 || i > 1 && palabras.len() > 1 && empieza_mayuscula(&f[i - 1].txt));
+                if !abierto && !ajeno && !palabras.is_empty() && mudas * 3 <= palabras.len() && !f[i].sep {
                     let a = apertura(f, desde, i);
                     if !muda[a] {
                         let s = if f[i].es("?") { '¿' } else { '¡' };
@@ -920,7 +935,9 @@ pub fn puntuacion(letras: &[char], f: &[Ficha], muda: &[bool]) -> Vec<Hallazgo> 
             o.push(Hallazgo { ini: f[i].ini, fin: f[i + 1].ini, regla: ESPACIOS, mensaje: format!("Sobra el espacio detrás de «{t}»."), propuestas: vec![t.into()] });
         }
         // Minúscula después de punto, si la persona usa mayúsculas al empezar.
-        if t == "." && i > 1 && f[i - 1].palabra() && !f[i].sep && f[i - 1].fin - f[i - 1].ini > 3 && !es_abreviatura(&f[i - 1].txt) && !muda[i - 1] {
+        // «Warner Bros. había», «Texas Air Corp. compró»: el punto es de una abreviatura.
+        let razon = |j: usize| empieza_mayuscula(&f[j].txt) && f[j].fin - f[j].ini < 6 && f[j - 1].palabra() && empieza_mayuscula(&f[j - 1].txt);
+        if t == "." && i > 1 && f[i - 1].palabra() && !razon(i - 1) && !f[i].sep && f[i - 1].fin - f[i - 1].ini > 3 && !es_abreviatura(&f[i - 1].txt) && !muda[i - 1] {
             let ini = (0..i).rev().take_while(|j| !matches!(f[*j].txt.as_str(), "." | "?" | "!" | "…" | "...")).last();
             if let (Some(a), Some(s)) = (ini, f.get(i + 1)) && empieza_mayuscula(&f[a].txt) && s.sep && s.palabra() && s.txt.chars().next().is_some_and(char::is_lowercase) && !muda[i + 1] && s.fin - s.ini > 1 {
                 o.push(Hallazgo { ini: s.ini, fin: s.fin, regla: MAYUSCULA, mensaje: "Después de punto se escribe mayúscula.".into(), propuestas: vec![mayuscula(&s.txt)] });
