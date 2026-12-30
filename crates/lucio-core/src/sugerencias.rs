@@ -231,7 +231,7 @@ pub fn propone(lx: &Lexico, escrita: &str, cuantas: usize) -> Vec<Propuesta> {
 /// Dos palabras corrientes pegadas; a la segunda le puede faltar la tilde (nose → no sé).
 fn parte(lx: &Lexico, a: &str, c: &str) -> Option<(String, String, f32)> {
     let vale = |w: &str| lx.busca(w).is_some_and(|e| e.origen == Origen::Diccionario && e.frec >= 11);
-    if c.chars().count() < 2 || !vale(a) {
+    if c.chars().count() < 2 || a == "in" || !vale(a) {
         return None;
     }
     if a == "no" && c == "se" {

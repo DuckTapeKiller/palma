@@ -40,6 +40,8 @@ async function pulsa(p, i, marco = p) {
 const tarjeta = (p) => p.evaluate(() => { const t = document.querySelector('lucio-capa')?.shadowRoot.querySelector('.tarjeta'); return t && !t.hidden ? t.innerText : ''; });
 /** Pulsa de verdad, con el ratón: Lucio no atiende los clics fingidos. Sin texto, la primera propuesta. */
 async function boton(p, texto) {
+  // Lo que se guarda no atiende un clic dado sin tiempo de leer.
+  if (texto) await new Promise((r) => setTimeout(r, 400));
   const c = await p.evaluate((t) => { const r = [...document.querySelector('lucio-capa').shadowRoot.querySelectorAll('.tarjeta button')].find((b) => !t || b.textContent === t).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, texto);
   const m = p.frameElement ? await (await p.frameElement()).boundingBox() : { x: 0, y: 0 };
   await (p.page?.() ?? p).mouse.click(c[0] + m.x, c[1] + m.y);
@@ -338,6 +340,84 @@ await prueba('las contraseñas no se miran, ni a la vista', '/campos', async (p)
     await p.focus(c);
     await p.waitForTimeout(500);
     assert.equal((await marcas(p)).length, 0, c);
+  }
+});
+
+await prueba('una tarjeta tapada no guarda nada', '/campos', async (p) => {
+  await p.fill('#area', 'Una cansion bonita.');
+  await cuantas(p, 1);
+  await pulsa(p, 0);
+  await p.evaluate(() => { const t = document.createElement('div'); t.id = 'tapa'; t.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:2147483647;pointer-events:none'; document.documentElement.append(t); });
+  await p.waitForTimeout(600);
+  await boton(p, 'Añadir al diccionario');
+  await p.waitForTimeout(300);
+  assert.equal((await marcas(p)).length, 1);
+  await p.evaluate(() => { document.querySelector('#tapa').remove(); });
+  await p.waitForTimeout(400);
+  await boton(p, 'Añadir al diccionario');
+  await cuantas(p, 0);
+});
+
+await prueba('las anclas vacías y los comentarios no se borran', '/campos', async (p) => {
+  await p.evaluate(() => {
+    const e = document.createElement('div');
+    e.contentEditable = 'true';
+    e.id = 'anclas';
+    e.innerHTML = '<p>Es muy grande la <a id="nota1"></a>problema de hoy.</p><p>Es muy grande la <!-- c -->problema de hoy.</p><p>Es muy grande la problema de hoy.</p>';
+    document.body.prepend(e);
+  });
+  await p.locator('#anclas').focus();
+  await cuantas(p, 1);
+  await pulsa(p, 0);
+  await boton(p);
+  await hasta(() => p.evaluate(() => /el problema/.test(document.querySelector('#anclas').lastChild.textContent)), 'la corrección');
+  assert.ok(await p.evaluate(() => document.querySelector('#nota1') && document.querySelector('#anclas').innerHTML.includes('<!-- c -->')));
+});
+
+await prueba('la propuesta cambia con el signo del final', '/campos', async (p) => {
+  await p.fill('#area', 'Vienes mañana?');
+  await cuantas(p, 1);
+  await p.keyboard.press('Backspace');
+  await p.keyboard.type('!');
+  await cuantas(p, 1);
+  await p.waitForTimeout(900);
+  await pulsa(p, 0);
+  await boton(p);
+  await hasta(async () => (await p.inputValue('#area')) === '¡Vienes mañana!', 'el signo que toca');
+});
+
+await prueba('no escribe en otro campo ni mira los secretos', '/campos', async (p) => {
+  await p.fill('#area', 'Una cansion bonita.');
+  await cuantas(p, 1);
+  await pulsa(p, 0);
+  await p.evaluate(() => {
+    const o = document.createElement('textarea');
+    o.id = 'otro';
+    document.body.append(o);
+    document.querySelector('#area').addEventListener('focus', () => { o.focus(); });
+    o.focus();
+  });
+  await boton(p);
+  await p.waitForTimeout(300);
+  assert.equal(await p.inputValue('#otro'), '');
+  assert.equal(await p.inputValue('#area'), 'Una cansion bonita.');
+  await p.evaluate(() => {
+    for (const [t, a] of [['textarea', 'API key'], ['textarea', 'Códigos de recuperación'], ['input', 'Frase semilla'], ['div', 'Private key']]) {
+      const e = document.createElement(t);
+      e.setAttribute('aria-label', a);
+      e.className = 'secreto';
+      e.style.cssText = 'display:block;width:300px;height:60px';
+      if (t === 'div') e.contentEditable = 'true';
+      document.body.prepend(e);
+    }
+  });
+  for (let i = 0; i < 4; i++) {
+    const e = p.locator('.secreto').nth(i);
+    await e.click();
+    await p.keyboard.type('una cansion bonita');
+    await p.waitForTimeout(1500);
+    const c = await e.boundingBox();
+    assert.equal((await marcas(p)).filter((m) => m.y > c.y && m.y < c.y + c.height + 4).length, 0, `secreto ${i}`);
   }
 });
 

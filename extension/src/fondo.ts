@@ -36,7 +36,13 @@ async function atiende(p: Peticion, tab: number | undefined, url: string | undef
   switch (p.tipo) {
     case 'revisa': {
       const { lucio } = await carga();
-      return JSON.parse(lucio.revisa(p.texto, p.markdown)) as Aviso[];
+      try {
+        return JSON.parse(lucio.revisa(p.texto, p.markdown)) as Aviso[];
+      } catch (e) {
+        // Un motor que ha fallado no se vuelve a usar: la próxima petición abre otro.
+        motor = null;
+        throw e;
+      }
     }
     case 'reglas':
       return (await carga()).reglas;

@@ -204,6 +204,7 @@ impl Lucio {
                 i = j.max(i + 1);
             }
         }
+        self.citas(f, &mut muda);
         let hueco = |x: &Ficha| x.tipo == Tipo::Intocable && x.txt.starts_with(crate::texto::HUECO);
         for (i, x) in f.iter().enumerate() {
             // Pegado a un hueco solo hay un trozo de palabra.
@@ -223,6 +224,36 @@ impl Lucio {
         o.extend(reglas::puntuacion(&p.letras, f, &muda));
         let _ = lx;
         self.ordena(o)
+    }
+
+    /// Calla en lo que se cita en otra lengua, entre comillas o paréntesis, y en los nombres científicos.
+    fn citas(&self, f: &[Ficha], muda: &mut [bool]) {
+        // No está en el diccionario ni con mayúscula, ni es una falta de una palabra española.
+        let extrana = |t: &str| {
+            let b = t.to_lowercase();
+            ajena(&b) && !matches!(b.as_str(), "no" | "la" | "un" | "a" | "se" | "me") || !es_sigla(t) && b.chars().count() > 2 && self.datos.lexico.busca(t).is_none_or(|e| e.origen == Origen::Vista) && self.datos.lexico.busca(&b).is_none_or(|e| e.origen == Origen::Vista) && self.falta_segura(&b).is_none() && !derivada(&self.datos.lexico, &b) && self.propuestas(&b).first().is_none_or(|p| p.coste > 0.5)
+        };
+        let mut abre: Option<(usize, &str)> = None;
+        for i in 0..f.len() {
+            let t = f[i].txt.as_str();
+            if let Some((a, cierra)) = abre && t == cierra {
+                let w: Vec<usize> = (a + 1..i).filter(|j| f[*j].palabra()).collect();
+                if !w.is_empty() && w.len() <= 12 && w.iter().filter(|j| extrana(&f[**j].txt)).count() * 2 >= w.len() {
+                    muda[a + 1..i].fill(true);
+                }
+                abre = None;
+            } else if let Some(c) = match t { "«" => Some("»"), "“" => Some("”"), "\"" => Some("\""), "(" => Some(")"), "‘" => Some("’"), _ => None } {
+                abre = Some((i, c));
+            }
+            // «Anisakis simplex», «A. simplex».
+            if i > 0 && f[i].palabra() && f[i].sep && t.chars().all(char::is_lowercase) && self.datos.lexico.busca(t).is_none() {
+                let genero = f[i - 1].palabra() && empieza_mayuscula(&f[i - 1].txt) && extrana(&f[i - 1].txt);
+                let letra = i > 1 && f[i - 1].es(".") && f[i - 2].palabra() && f[i - 2].fin - f[i - 2].ini == 1 && empieza_mayuscula(&f[i - 2].txt);
+                if (genero || letra) && self.falta_segura(t).is_none() && self.propuestas(t).first().is_none_or(|p| p.coste > 0.4) {
+                    muda[i] = true;
+                }
+            }
+        }
     }
 
     /// Quita lo apagado y lo que se pisa. Los signos de apertura se suman a la corrección de la palabra que los sigue.
@@ -321,6 +352,10 @@ impl Lucio {
             _ if matches!(x.t(u.en), "rió" | "lió" | "fió" | "crió" | "guió" | "pió" | "huí" | "guié" | "lié" | "crié") => return,
             // «Él» con tilde solo se discute delante de una palabra que pudiera ser su nombre.
             ("él", _) if !x.palabra(u.en + 1) || matches!(sig, "que" | "de" | "no" | "se" | "me" | "te" | "lo" | "la" | "le" | "y" | "también" | "mismo" | "a" | "en") => return,
+            // «En él Apolo grababa…»: delante de un nombre propio no hace falta artículo.
+            ("él", _) if matches!(ant, "en" | "con" | "por" | "para" | "de" | "a" | "sin" | "sobre" | "contra" | "hacia" | "ante" | "tras") && x.f.get(u.en + 1).is_some_and(|f| empieza_mayuscula(&f.txt)) => return,
+            // «Se la practica», «te lo publico»: entre el pronombre y el nombre no cabe otro pronombre.
+            _ if matches!(ant, "la" | "lo" | "las" | "los" | "le" | "les") && u.en > 1 && matches!(x.t(u.en - 2), "se" | "me" | "te" | "nos" | "os") && x.c(u.en).is_some_and(|c| c.verbal) => return,
             // «Él vino ayer»: antes que el nombre del vino está el verbo.
             ("él", _) if sig == "vino" => return,
             // «Bajó la voz» y «bajo la voz»: quien puso esa tilde quería el verbo.
@@ -331,6 +366,9 @@ impl Lucio {
             ("huso" | "husos" | "maza" | "mazas" | "caza" | "cazas" | "yerro" | "yerros" | "honda" | "hondas" | "ah", b) if !igual || b.is_empty() => return,
             // Una palabra sola entre comillas o paréntesis se está nombrando, no usando.
             _ if matches!(ant, "\"" | "“" | "«" | "(" | "'" | "‘") && matches!(sig, "\"" | "”" | "»" | ")" | "'" | "’") => return,
+            // «Ola de calor», «la función de echo».
+            ("ola", _) if matches!(sig, "de" | "del") => return,
+            ("echo", "hecho") if ant == "de" => return,
             // El sobretodo que abriga.
             ("sobretodo", _) if matches!(ant, "un" | "el" | "su" | "mi" | "tu" | "del" | "al" | "este" | "ese" | "con") => return,
             ("super", _) => return,
@@ -421,7 +459,7 @@ impl Lucio {
             }
             if !empieza {
                 // En medio de la frase, una mayúscula es casi siempre un nombre; solo se corrige si únicamente falta la tilde.
-                if let Some(s) = self.falta_segura(b).filter(|s| lx.busca(s).is_some_and(|e| e.frec >= 9)) {
+                if let Some(s) = self.falta_segura(b).filter(|s| lx.busca(s).is_some_and(|e| e.frec >= 9) && lx.clase(s).is_none_or(|c| c.verbo < 2)) {
                     pon(TILDE, "Le falta la tilde.".into(), vec![como(t, &s)]);
                 }
                 return;

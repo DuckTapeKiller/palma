@@ -6,7 +6,7 @@ import type { Orden, Respuesta } from './obrero';
 /** Habla con el hilo donde vive el motor. */
 export class Motor {
   private readonly hilo: Worker;
-  private readonly esperan = new Map<number, (a: Aviso[]) => void>();
+  private readonly esperan = new Map<number, (a: Aviso[] | null) => void>();
   private n = 0;
   private muerto = false;
   readonly listo: Promise<void>;
@@ -51,8 +51,9 @@ export class Motor {
     this.manda({ tipo: 'ajusta', apagadas: apagadas.join('\n'), propias: propias.join('\n') });
   }
 
-  revisa(texto: string): Promise<Aviso[]> {
-    if (this.muerto) return Promise.resolve([]);
+  /** Los avisos, o `null` si el hilo se ha caído. */
+  revisa(texto: string): Promise<Aviso[] | null> {
+    if (this.muerto) return Promise.resolve(null);
     this.n++;
     const n = this.n;
     return new Promise((r) => {
@@ -64,7 +65,7 @@ export class Motor {
   termina(): void {
     this.muerto = true;
     this.hilo.terminate();
-    for (const r of this.esperan.values()) r([]);
+    for (const r of this.esperan.values()) r(null);
     this.esperan.clear();
   }
 }

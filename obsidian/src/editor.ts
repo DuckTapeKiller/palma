@@ -5,7 +5,7 @@ import { NOMBRES, type Aviso, type Clase } from '../../extension/src/tipos';
 
 /** Lo que el editor necesita del plugin. */
 export interface Casa {
-  revisa(texto: string): Promise<Aviso[]>;
+  revisa(texto: string): Promise<Aviso[] | null>;
   activo(): boolean;
   ignorado(clave: string): boolean;
   aprende(palabra: string): void;
@@ -178,7 +178,8 @@ function revisor(casa: Casa): Extension {
         this.ocupado = true;
         const todos = calla ? [] : await casa.revisa(texto);
         this.ocupado = false;
-        if (!this.vivo) return;
+        // Si el motor se ha caído, los avisos se quedan como estaban hasta que haya otro.
+        if (!this.vivo || !todos) return;
         if (this.otra) {
           this.otra = false;
           this.luego(0);

@@ -12,6 +12,7 @@ interface Estado {
   pedido: string | null;
   /** Si hay una petición sin contestar: hasta que vuelva no se manda otra. */
   espera: boolean;
+  fallos: number;
   tecla: number;
   reloj: number | undefined;
   mira: ResizeObserver;
@@ -45,7 +46,7 @@ export class Vigila {
     this.capa = new Capa(d);
     apuntaContrasenas(d);
     const o = { capture: true, signal: this.fin.signal };
-    d.addEventListener('pointerdown', () => { apuntaContrasenas(d); }, o);
+    for (const s of ['pointerdown', 'keydown']) d.addEventListener(s, () => { apuntaContrasenas(d); }, o);
     d.addEventListener('focusin', (e) => { this.enfoca(e.composedPath()[0] ?? e.target); }, o);
     d.addEventListener('input', (e) => { this.escribe(e.composedPath()[0] ?? e.target); }, o);
     d.addEventListener('keyup', () => { this.pinta(); }, o);
@@ -92,10 +93,11 @@ export class Vigila {
       const campo = el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement ? new CampoForma(el, this.capa.raiz) : new CampoEditable(el);
       const mira = new ResizeObserver(() => { this.pinta(); });
       mira.observe(el);
-      e = { campo, texto: '', avisos: [], pedido: null, espera: false, tecla: 0, reloj: undefined, mira };
+      e = { campo, texto: '', avisos: [], pedido: null, espera: false, fallos: 0, tecla: 0, reloj: undefined, mira };
       this.campos.set(el, e);
     }
-    if (this.activo !== e) this.ultima = -1;
+    // Quizá otro marco ha cambiado la cuenta de la pestaña: se vuelve a decir.
+    this.ultima = -1;
     this.activo = e;
     this.capa.coloca(el);
     void this.revisa(e, false);
@@ -167,7 +169,9 @@ export class Vigila {
         avisos = await this.pide<Aviso[]>({ tipo: 'revisa', texto, markdown });
       } catch {
         // El fondo de la extensión estaba despertando: se volverá a pedir en el próximo repaso.
-        if (e.pedido === texto) e.pedido = null;
+        // Si falla una y otra vez con el mismo texto, se deja hasta que cambie.
+        e.fallos++;
+        if (e.pedido === texto && e.fallos < 5) e.pedido = null;
         this.compruebaVida();
         return;
       } finally {
@@ -180,10 +184,11 @@ export class Vigila {
       void this.revisa(e, false);
       return;
     }
+    e.fallos = 0;
     const viejos = recoloca(e.avisos, e.texto, texto);
     e.texto = texto;
     // Los que siguen igual conservan su objeto: si uno tiene la tarjeta abierta, no se cierra.
-    e.avisos = avisos.map((a) => viejos.find((v) => v.ini === a.ini && v.fin === a.fin && v.regla === a.regla && v.escrito === a.escrito) ?? a);
+    e.avisos = avisos.map((a) => viejos.find((v) => v.ini === a.ini && v.fin === a.fin && v.regla === a.regla && v.escrito === a.escrito && v.mensaje === a.mensaje && v.propuestas.join() === a.propuestas.join()) ?? a);
     this.pinta();
     // Y si lo que ha cambiado es el texto, otra vez, salvo que se esté tecleando: de eso se encarga la pausa.
     if (e.campo.texto() !== texto && Date.now() - e.tecla > PAUSA) void this.revisa(e, false);
@@ -240,12 +245,11 @@ export class Vigila {
   }
 
   private ultima = -1;
-  private hubo = false;
   private cuenta(): void {
+    // Solo cuenta el marco donde se escribe.
+    if (!this.d.hasFocus() || this.d.activeElement instanceof HTMLIFrameElement || (!this.activo && this.ultima < 0)) return;
     const n = this.activo ? this.visibles(this.activo).length : 0;
-    // El cero del principio no se manda: despertaría a la extensión en todas las páginas para nada.
-    if (n === this.ultima || (n === 0 && this.ultima === -1 && !this.hubo)) return;
-    this.hubo = true;
+    if (n === this.ultima) return;
     this.ultima = n;
     this.pide({ tipo: 'cuenta', cuantos: n }).catch(() => undefined);
   }

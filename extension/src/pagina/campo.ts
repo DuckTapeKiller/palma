@@ -99,13 +99,16 @@ export class CampoForma implements Campo {
     if (this.el.maxLength >= 0 && bien.length > this.el.maxLength) return false;
     this.el.focus({ preventScroll: true });
     this.el.setSelectionRange(ini, fin);
+    // `execCommand` escribe donde esté el foco: si la página lo ha llevado a otra parte, no se toca nada.
+    const raiz = this.el.getRootNode() as Document | ShadowRoot;
+    if (raiz.activeElement !== this.el || this.el.value !== antes || this.el.disabled || this.el.readOnly) return false;
     inserta(this.el, nuevo);
     await espera(0);
     if (this.el.value === antes) {
       this.el.setRangeText(nuevo, ini, fin, 'end');
       this.el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: nuevo }));
     }
-    return this.el.value === bien || this.el.value.startsWith(nuevo, ini);
+    return this.el.value === bien || (this.el.value !== antes && this.el.value.startsWith(nuevo, ini));
   }
 
   refresca(): void {
@@ -169,6 +172,8 @@ export class CampoEditable implements Campo {
         }
         return;
       }
+      // Un comentario del HTML no se ve, pero está: tampoco se puede pasar por encima.
+      if (n.nodeType === Node.COMMENT_NODE) t += HUECO;
       if (n.nodeType !== Node.ELEMENT_NODE) return;
       const e = n as HTMLElement;
       if (e.tagName === 'BR') {
@@ -183,7 +188,9 @@ export class CampoEditable implements Campo {
       }
       const bloque = e !== this.el && BLOQUE.test(c.display);
       if (bloque) salto();
-      if (MUDOS.has(e.tagName) || (e !== this.el && e.getAttribute('contenteditable') === 'false')) t += HUECO;
+      // Un ancla vacía, como las que deja Word al pegar.
+      const vacio = !bloque && !e.hasChildNodes() && e.tagName !== 'WBR';
+      if (vacio || MUDOS.has(e.tagName) || (e !== this.el && e.getAttribute('contenteditable') === 'false')) t += HUECO;
       else for (const h of e.childNodes) baja(h, c.whiteSpace.startsWith('pre') || c.whiteSpace === 'break-spaces');
       if (bloque) salto();
     };
@@ -259,7 +266,7 @@ export class CampoEditable implements Campo {
     if (!aviso.defaultPrevented) inserta(this.el, nuevo);
     for (let i = 0; i < 10 && this.texto() === antes; i++) await espera(20);
     const ya = this.texto();
-    return ya === bien || ya.startsWith(nuevo, ini);
+    return ya === bien || (ya !== antes && ya.startsWith(nuevo, ini));
   }
 
   private enfocado(): boolean {
@@ -283,14 +290,21 @@ export class CampoEditable implements Campo {
 // ─── qué se vigila ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const PRIVADO = /user|usuario|login|mail|correo|phone|tel[eé]?f|url|web|search|buscar|busca|query|code|c[oó]digo|captcha|zip|postal|card|tarjeta|iban|cvc|address|direcci|city|ciudad|country|pa[ií]s|first.?name|last.?name|nombre|apellido|dni|nif|token|clave|pass|contrase|secret|\bpin\b|\botp\b|cvv|n[uú]mero de cuenta|frase de recuperaci/i;
-/** En un cuadro grande se escribe casi de todo: solo se aparta lo que pide un secreto. */
-const SECRETO = /password|passphrase|contrase[ñn]|secret.?key|private.?key|seed.?phrase|mnemonic|recovery.?(phrase|code)|clave (privada|secreta)|(frase|palabras) (semilla|de recuperaci|secreta)|\bcvv\b/i;
+/** Lo que pide un secreto, en cualquier clase de campo. Se compara con las palabras ya separadas: «txtPin» → «txt Pin». */
+const SECRETO = /password|passphrase|passcode|contrase[ñn]|mnemonic|(seed|recovery|secret|backup).?(phrase|words?|codes?|key)|(private|secret|api|ssh|access|encryption).?key|clave (privada|secreta|de acceso|ssh|api|de cifrado)|(frase|palabras|c[oó]digos?) (semilla|de recuperaci|de seguridad|secret)|token de|(access|auth|bearer).?token|\b(pwd|pin|nip|cvv|cvc|otp|2fa|token)\b/i;
 /** Los campos que alguna vez fueron de contraseña siguen siéndolo aunque se pulse «mostrar». */
 const contrasenas = new WeakSet<HTMLInputElement>();
 export function apuntaContrasenas(d: Document): void {
   for (const e of d.querySelectorAll<HTMLInputElement>('input[type="password"]')) contrasenas.add(e);
 }
-const pistas = (e: HTMLInputElement | HTMLTextAreaElement): string => [e.name, e.id, e.autocomplete, e.placeholder, e.getAttribute('aria-label'), ...Array.from(e.labels ?? [], (l) => l.textContent)].filter((x) => x && x !== 'off' && x !== 'on').join(' ');
+const pistas = (e: HTMLElement): string => {
+  const f = e instanceof HTMLInputElement || e instanceof HTMLTextAreaElement ? [e.name, e.autocomplete, e.placeholder, ...Array.from(e.labels ?? [], (l) => l.textContent)] : [];
+  const d = e.getRootNode() as Document | ShadowRoot;
+  const nombres = (e.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean).map((i) => d.getElementById(i)?.textContent);
+  return [e.id, e.title, e.getAttribute('aria-label'), e.getAttribute('data-placeholder'), ...f, ...nombres].filter((x) => x && x !== 'off' && x !== 'on').join(' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\-.\d]+/g, ' ');
+};
+/** Un campo que pide un secreto, o que lo escribe con puntos. */
+const secreto = (e: HTMLElement): boolean => SECRETO.test(pistas(e)) || !/^(none)?$/.test(getComputedStyle(e).getPropertyValue('-webkit-text-security'));
 
 /** El elemento editable que hay que vigilar al enfocar `e`, o null. */
 export function editable(e: EventTarget | null): HTMLElement | null {
@@ -299,19 +313,19 @@ export function editable(e: EventTarget | null): HTMLElement | null {
   if (e instanceof HTMLTextAreaElement) {
     // Los editores de código esconden un textarea por donde entra el teclado.
     const codigo = e.closest('.monaco-editor, .CodeMirror, .ace_editor, .xterm');
-    return e.readOnly || e.disabled || codigo || e.offsetHeight < 12 || SECRETO.test(pistas(e)) ? null : e;
+    return e.readOnly || e.disabled || codigo || e.offsetHeight < 12 || secreto(e) ? null : e;
   }
   if (e instanceof HTMLInputElement) {
     if (e.type === 'password') contrasenas.add(e);
     if (e.type !== 'text' || contrasenas.has(e) || e.readOnly || e.disabled || e.getAttribute('spellcheck') === 'false') return null;
     if (e.getAttribute('role') === 'combobox' || e.list || e.inputMode === 'numeric' || e.inputMode === 'url' || e.inputMode === 'email') return null;
     // Un título sí; un buscador, un nombre o una contraseña, no.
-    return PRIVADO.test(pistas(e)) || e.offsetWidth < 160 ? null : e;
+    return PRIVADO.test(pistas(e)) || secreto(e) || e.offsetWidth < 160 ? null : e;
   }
   if (!e.isContentEditable) return null;
   let r = e;
   while (r.parentElement?.isContentEditable) r = r.parentElement;
-  if (r.closest('.cm-editor, .monaco-editor, .ace_editor') || r.matches('[role="combobox"], [role="searchbox"]')) return null;
+  if (r.closest('.cm-editor, .monaco-editor, .ace_editor') || r.matches('[role="combobox"], [role="searchbox"]') || secreto(r)) return null;
   const terco = r.matches('[data-lexical-editor], [data-slate-editor], .ql-editor, .ProseMirror, .ck-editor__editable, .mce-content-body, .public-DraftEditor-content, .editor-styles-wrapper *') || /^(mail\.google|outlook\.)/.test(location.hostname);
   return r.getAttribute('spellcheck') === 'false' && !terco ? null : r;
 }

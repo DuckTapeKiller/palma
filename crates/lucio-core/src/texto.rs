@@ -227,6 +227,16 @@ pub fn fichas(l: &[char]) -> Vec<Ficha> {
             i += 1;
             continue;
         }
+        // «&nbsp;», «&eacute;»: código de una página, no texto.
+        if l[i] == '&' && let Some(f) = l[i + 1..].iter().take(12).position(|c| *c == ';').filter(|f| *f > 1 && l[i + 1..i + 1 + f].iter().all(|c| c.is_ascii_alphanumeric() || *c == '#')) {
+            let blanco = l[i + 1..i + 1 + f].iter().collect::<String>().ends_with("sp");
+            if !blanco {
+                pon(i, i + f + 2, Tipo::Intocable, &mut sep);
+            }
+            sep |= blanco;
+            i += f + 2;
+            continue;
+        }
         // Al empezar un trozo se mira entero, sin la puntuación que lo rodea.
         if i >= visto && (i == 0 || !l[i - 1].is_alphanumeric()) {
             let f = l[i..].iter().position(|c| c.is_whitespace() || matches!(c, '<' | '>' | '"' | '«' | '»' | '“' | '”' | '(' | ')')).map_or(l.len(), |x| i + x);

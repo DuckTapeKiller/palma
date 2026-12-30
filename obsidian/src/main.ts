@@ -10,6 +10,7 @@ export default class LucioPlugin extends Plugin implements Casa {
   ajustes: Ajustes = DE_FABRICA;
   private motor: Motor | null = null;
   private caidas = 0;
+  private ultima = 0;
   private barra: HTMLElement | null = null;
   private readonly cuentas = new Map<EditorView, number>();
   private pagina: PaginaDeAjustes | null = null;
@@ -79,8 +80,13 @@ export default class LucioPlugin extends Plugin implements Casa {
     if (!this.motor) {
       const m = new Motor(() => {
         // Si el hilo se cae, la próxima revisión abre otro, pero no sin fin.
+        if (Date.now() - this.ultima > 600_000) this.caidas = 0;
+        this.ultima = Date.now();
         this.caidas++;
-        if (this.caidas <= 3) this.motor = null;
+        if (this.caidas <= 3) {
+          this.motor = null;
+          this.repite();
+        }
         else new Notice('Lucio se ha parado. Apágalo y vuelve a encenderlo.');
       });
       m.listo.catch((e: unknown) => {
@@ -102,9 +108,13 @@ export default class LucioPlugin extends Plugin implements Casa {
     await this.saveData(this.ajustes);
   }
 
+  private repite(): void {
+    for (const v of this.cuentas.keys()) v.dispatch({ effects: otraVez.of(null) });
+  }
+
   private aplica(): void {
     this.motor?.ajusta(apagadas(this.ajustes), this.ajustes.palabras);
-    for (const v of this.cuentas.keys()) v.dispatch({ effects: otraVez.of(null) });
+    this.repite();
     this.pintaBarra();
   }
 

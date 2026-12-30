@@ -27,6 +27,9 @@ export class Capa {
   private pintadas: { aviso: Aviso; x: number; y: number; w: number; h: number }[] = [];
   private abierto: Aviso | null = null;
   private firma = '';
+  private desde = 0;
+  /** Chrome dice que algo de la página cubre la tarjeta. Firefox no lo sabe decir. */
+  private tapada = false;
   private readonly estilo: string;
 
   constructor(private readonly d: Document) {
@@ -57,6 +60,11 @@ export class Capa {
       e.preventDefault();
     });
     this.raiz.append(this.marcas, this.tarjeta);
+    const o: IntersectionObserverInit & { trackVisibility: boolean; delay: number } = { threshold: [0, 1], trackVisibility: true, delay: 100 };
+    new IntersectionObserver((es) => {
+      const e: { isIntersecting: boolean; isVisible?: boolean } | undefined = es[es.length - 1];
+      if (e) this.tapada = e.isIntersecting && e.isVisible === false;
+    }, o).observe(this.tarjeta);
   }
 
   /** Cuelga la capa donde se vea: dentro del diálogo, si el campo está en uno. */
@@ -109,10 +117,17 @@ export class Capa {
   }
 
   /** Si la tarjeta se ve de verdad. Una página podría volverla transparente para que alguien pulsara en ella sin saberlo. */
-  private aLaVista(): boolean {
+  private aLaVista(guarda: boolean): boolean {
     if (this.huesped.style.cssText !== this.estilo) return false;
-    for (let e: Element | null = this.huesped; e; e = e.parentElement) if (Number(getComputedStyle(e).opacity) < 0.5) return false;
-    return true;
+    let opaco = 1;
+    for (let n: Node | null = this.huesped; n; n = n instanceof ShadowRoot ? n.host : n.parentNode) {
+      if (!(n instanceof Element)) continue;
+      const c = getComputedStyle(n);
+      opaco *= Number(c.opacity);
+      if (/opacity|brightness|contrast/.test(c.filter) || c.clipPath !== 'none' || !/^(none|)$/.test(c.maskImage)) return false;
+    }
+    // Lo que se guarda para siempre pide algo más: que haya dado tiempo a leerlo y que nada de la página tape la tarjeta.
+    return opaco > 0.5 && (!guarda || (performance.now() - this.desde > 350 && !this.tapada));
   }
 
   private nota(texto: string): void {
@@ -132,10 +147,14 @@ export class Capa {
       e.textContent = texto;
       return e;
     };
-    const boton = (texto: string, f: () => void): HTMLButtonElement => {
+    const boton = (texto: string, f: () => void, guarda = false): HTMLButtonElement => {
       const b = el('button', '', texto);
       b.type = 'button';
-      b.addEventListener('click', (e) => { if (e.isTrusted && this.aLaVista()) f(); });
+      b.addEventListener('click', (e) => { 
+        if (!e.isTrusted) return;
+        if (this.aLaVista(guarda)) f();
+        else if (guarda) this.nota('Algo de la página estorba. Espera un momento y pulsa otra vez.');
+      });
       return b;
     };
     const clase = el('p', `clase ${TRAZO[a.clase]}`, NOMBRES[a.clase]);
@@ -155,10 +174,10 @@ export class Capa {
     const guarda = (f: (x: Aviso) => Promise<void>) => (): void => {
       f(a).catch(() => { this.nota('No se ha podido guardar. Recarga la página y vuelve a intentarlo.'); });
     };
-    if (a.regla === 'palabra' || a.regla === 'nombre' || a.regla === 'pegadas' || a.regla === 'tilde') pie.append(boton('Añadir al diccionario', guarda(ac.aprende)));
+    if (a.regla === 'palabra' || a.regla === 'nombre' || a.regla === 'pegadas' || a.regla === 'tilde') pie.append(boton('Añadir al diccionario', guarda(ac.aprende), true));
     pie.append(
-      boton('Ignorar', guarda(ac.ignora)),
-      boton('Apagar esta regla', guarda(ac.apaga)),
+      boton('Ignorar', guarda(ac.ignora), true),
+      boton('Apagar esta regla', guarda(ac.apaga), true),
     );
     this.tarjeta.replaceChildren(clase, mensaje, ...(a.propuestas.length ? [props] : []), pie);
     this.tarjeta.onkeydown = (e) => {
@@ -181,6 +200,7 @@ export class Capa {
       }
     };
     this.tarjeta.hidden = false;
+    this.desde = performance.now();
     this.situa();
     if (foco) this.tarjeta.querySelector('button')?.focus({ preventScroll: true });
   }

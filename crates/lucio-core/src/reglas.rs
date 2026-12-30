@@ -49,7 +49,7 @@ impl<'a> Frase<'a> {
     fn e(&self, i: usize) -> Option<Entrada> {
         self.lx.busca(self.b.get(i)?)
     }
-    fn c(&self, i: usize) -> Option<&Clase> {
+    pub fn c(&self, i: usize) -> Option<&Clase> {
         self.lx.clase(self.b.get(i)?)
     }
     /// Si el sitio `i` abre oración: principio, signo o conjunción.
@@ -156,7 +156,7 @@ const LOCUCIONES: &[Loc] = &[
     Loc("vamos a haber que", &["vamos a ver qué"], PARECIDA, "Para mirar algo se escribe «a ver».", "", ""),
     Loc("vamos a haber qué", &["vamos a ver qué"], PARECIDA, "Para mirar algo se escribe «a ver».", "", ""),
     Loc("vamos a haber si", &["vamos a ver si"], PARECIDA, "Para mirar algo se escribe «a ver».", "", ""),
-    Loc("a echo", &["ha hecho"], PARECIDA, "Del verbo «hacer»: «ha hecho».", "voy", ""),
+    Loc("a echo", &["ha hecho"], PARECIDA, "Del verbo «hacer»: «ha hecho».", "voy vas va vamos van fue iba ir", "de en"),
     Loc("ha echo", &["ha hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
     Loc("he echo", &["he hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
     Loc("has echo", &["has hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
@@ -233,8 +233,10 @@ fn locuciones(x: &Frase, o: &mut Vec<Hallazgo>) {
             && !regla.is_empty()
             && !(i > 0 && en(&x.b[i - 1], no_antes))
             && !(l.starts_with("mi mism") && !mi_mismo(x, i))
-            // «Afecta a parte de la población»: solo al empezar está claro que es «aparte de».
-            && !(*l == "a parte de" && !x.abre(i))
+            && !(*l == "a parte de" && !a_parte(x, i))
+            // «El hecho de menos importancia», «la función de echo».
+            && !(*l == "hecho de menos" && !(i == 0 || en(&x.b[i - 1], "te me os nos lo la los las")))
+            && !(*l == "de echo" && !(x.abre(i) || x.t(i + 2) == ","))
             && !(no_despues.len() > 1 && x.b.get(i + k).is_some_and(|w| en(w, no_despues) || w.starts_with(|c: char| c.is_ascii_digit())))
         {
             x.pon(o, i, i + k, regla, *msg, bien);
@@ -243,10 +245,18 @@ fn locuciones(x: &Frase, o: &mut Vec<Hallazgo>) {
     }
 }
 
+/// «A parte de eso, …», pero no «a parte de los vecinos les molesta» ni «afecta a parte de la población».
+fn a_parte(x: &Frase, i: usize) -> bool {
+    let resto = &x.b[i + 3..];
+    x.abre(i) && (en(x.t(i + 3), "eso esto ello que") || resto.iter().take(8).any(|t| t == ",") && !resto.iter().any(|t| en(t, "le les")))
+}
+
 /// «Para mí mismo», «conmigo y con mí misma», pero «en mi mismo edificio», «mi misma edad».
 fn mi_mismo(x: &Frase, i: usize) -> bool {
     let sigue = x.t(i + 2);
-    en(x.ant(i, 1), "a de en por para sin hacia sobre contra ante entre") && (sigue.is_empty() || !x.palabra(i + 2) || en(sigue, "y e o que no me se si cuando como porque pero ni con en a de por para sin al del desde hasta"))
+    // «En mi mismo y pequeño pueblo».
+    let otro = x.ant(i, 1) == "en" && en(sigue, "y e o");
+    !otro && en(x.ant(i, 1), "a de en por para sin hacia sobre contra ante entre") && (sigue.is_empty() || !x.palabra(i + 2) || en(sigue, "y e o que no me se si cuando como porque pero ni con en a de por para sin al del desde hasta"))
 }
 
 /// «Contra más corro, más me canso».
@@ -311,10 +321,10 @@ fn seguras(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
         }
     }
     // «Dime cuanto cuesta», «no entiendo como se hace», «me pregunto donde está».
-    if en(w, "como cuanto donde") && en(ant, "pregunto preguntaba preguntas sé dime dígame decirme explícame explicarme entiendo entender averiguar curiosidad") && !en(sig, "que quien si")
+    if en(w, "como cuanto donde") && en(ant, "pregunto preguntaba preguntas sé dime dígame decirme explícame explicarme entiendo entender averiguar curiosidad") && !(w == "como" && ant == "curiosidad")
         && match w {
-            "cuanto" => en(sig, "cuesta cuestan vale valen mide pesa dura falta tarda cobra cobran gana ganan me te le les"),
-            "como" => en(sig, "se lo la le les está están funciona funcionan hacer hacerlo hacerla puedo puede pueden llegar llamas llama va van"),
+            "cuanto" => en(sig, "cuesta cuestan vale valen mide pesa dura falta tarda cobra cobran gana ganan") || ant == "curiosidad" && en(sig, "me te le les"),
+            "como" => en(sig, "se está están funciona funcionan hacer hacerlo hacerla puedo puede pueden llegar llamas llama va van"),
             _ => en(sig, "está están vive viven queda quedan se vas va hay"),
         }
     {
@@ -441,7 +451,7 @@ const DET: &[[&str; 4]] = &[
     ["", "", "cuántos", "cuántas"],
 ];
 /// Nombres que admiten los dos géneros según el país o el sentido, y oficios que se usan con «la».
-const AMBOS: &str = "mar azúcar sartén maratón calor color puente hojaldre dote vodka pijama piyama sazón radio internet web armazón esperma interrogante lente mimbre pringue reúma reuma tanga cobaya sauna bikini biquini computador chance aneurisma margen orden pendiente parte frente cometa cólera corte cura editorial guía policía trompeta vocal coma final clave delta doblez pez tema médico juez piloto soldado sargento capitán líder árbitro ministro abogado ingeniero arquitecto técnico cabo general obispo presidente alcalde diputado senador concejal perito músico físico químico matemático filósofo crítico académico testigo miembro bebé modelo portavoz fiscal cónsul gerente jefe cliente huésped alférez teniente coronel comandante oficial guardia detective chef sherpa poeta rosa naranja violeta malva fucsia ayuda cámara espada central mapuche media medio segundo segunda extra foto moto polio disco porno pop rock punk tuit post spam blues reggae heavy pirata cabeza base polis norte sur oeste este oriente occidente sin estrella caradura interior exterior anterior posterior superior inferior";
+const AMBOS: &str = "mar azúcar sartén maratón calor color puente hojaldre dote vodka pijama piyama sazón radio internet web armazón esperma interrogante lente mimbre pringue reúma reuma tanga cobaya sauna bikini biquini computador chance aneurisma margen orden pendiente parte frente cometa cólera corte cura editorial guía policía trompeta vocal coma final clave delta doblez pez tema médico juez piloto soldado sargento capitán líder árbitro ministro abogado ingeniero arquitecto técnico cabo general obispo presidente alcalde diputado senador concejal perito músico físico químico matemático filósofo crítico académico testigo miembro bebé modelo portavoz fiscal cónsul gerente jefe cliente huésped alférez teniente coronel comandante oficial guardia detective chef sherpa poeta rosa naranja violeta malva fucsia ayuda cámara espada central mapuche media medio segundo segunda extra foto moto polio disco porno pop rock punk tuit post spam blues reggae heavy pirata cabeza base polis norte sur oeste este oriente occidente sin estrella caradura canal interior exterior anterior posterior superior inferior";
 /// Femeninos que empiezan por a tónica: llevan «el» y «un», pero son femeninos.
 const A_TONICA: &str = "agua águila alma arma aula área hambre hacha hada ala ancla arpa alga habla ave acta ánima asa aya alza ansia ánfora áncora ágora arca haba ancha";
 

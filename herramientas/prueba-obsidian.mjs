@@ -134,7 +134,12 @@ await prueba('propiedades mal escritas, editores cerrados y un hilo que se cae',
   const antes = await js(() => app.plugins.plugins.lucio.cuentas.size);
   await js(async () => { const h = app.workspace.getLeaf('tab'); await h.openFile(app.vault.getAbstractFileByPath('zz Lucio.md'), { state: { mode: 'source', source: false } }); await sleep(900); h.detach(); await sleep(500); });
   assert.equal(await js(() => app.plugins.plugins.lucio.cuentas.size), antes, 'el editor cerrado se queda guardado');
-  await js(() => { const f = app.vault.getAbstractFileByPath('zz Lucio.md'); app.workspace.iterateAllLeaves((h) => { if (h.view.file === f) app.workspace.setActiveLeaf(h, { focus: true }); }); app.plugins.plugins.lucio.motor.hilo.onerror({ message: 'prueba' }); });
+  await js(() => { const f = app.vault.getAbstractFileByPath('zz Lucio.md'); app.workspace.iterateAllLeaves((h) => { if (h.view.file === f) app.workspace.setActiveLeaf(h, { focus: true }); }); window.viejo = app.plugins.plugins.lucio.motor; window.viejo.hilo.onerror({ message: 'prueba' }); });
+  await duerme(60);
+  assert.deepEqual((await marcas()).map((x) => x.t), ['camion'], 'los avisos se quedan');
+  await hasta(() => js(() => { const m = app.plugins.plugins.lucio.motor; return !!m && m !== window.viejo; }), 'otro hilo sin tener que escribir');
+  await duerme(1500);
+  await palabras('camion');
   await pon('Otra cancion.\n');
   await palabras('cancion');
   await pon('Un problema de\nde las casas y un camion.\n');
