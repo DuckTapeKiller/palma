@@ -6,19 +6,21 @@ import { Vigila } from './vigila';
 let v: Vigila | null = null;
 
 /** El dominio que cuenta es el de la pestaña, también dentro de un marco. */
-function dominio(): string {
+async function dominio(): Promise<string> {
   try {
     return window.top?.location.hostname ?? location.hostname;
   } catch {
     const a = location.ancestorOrigins as DOMStringList | undefined;
     const raiz = a?.[a.length - 1];
-    return raiz ? new URL(raiz).hostname : location.hostname;
+    if (raiz) return new URL(raiz).hostname;
+    // Firefox no se lo dice a la página; el fondo de la extensión sí lo sabe.
+    return (await pide<string | null>({ tipo: 'dominio' }).catch(() => null)) ?? location.hostname;
   }
 }
 
 async function ajusta(): Promise<void> {
   const a = await lee();
-  const si = a.encendido && !a.sitios.includes(dominio());
+  const si = a.encendido && !(a.sitios.length && a.sitios.includes(await dominio()));
   if (!si) {
     v?.para();
     v = null;

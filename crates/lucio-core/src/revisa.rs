@@ -7,7 +7,7 @@ use crate::lexico::{Entrada, Lexico, Origen};
 use crate::reglas::{self, Frase, Hallazgo};
 use crate::sugerencias::{Propuesta, propone};
 use crate::texto::{Ficha, Parrafo, Tipo, fichas, frases, parrafos_llanos, parrafos_markdown};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
@@ -33,7 +33,11 @@ pub struct Lucio {
     ajustes: Ajustes,
     grupos: RefCell<HashMap<String, Rc<Vec<Candidata>>>>,
     propuestas: RefCell<HashMap<String, Rc<Vec<Propuesta>>>>,
-    parrafos: RefCell<HashMap<(String, u8), Avisados>>,
+    /// Lo que ya se revisó, con la vuelta en que se usó por última vez.
+    parrafos: RefCell<HashMap<(String, u8), (Avisados, u64)>>,
+    vuelta: Cell<u64>,
+    /// Cuántos bytes de texto guarda `parrafos`.
+    guardado: Cell<usize>,
 }
 
 /// Cuánto le faltan las tildes a quien escribe, a la vista de las palabras que solo existen con ella.
@@ -46,6 +50,8 @@ struct Costumbre {
 }
 
 const TOPE: usize = 4000;
+/// Bytes de texto que se recuerdan antes de olvidar los que no son de la última vuelta.
+const TOPE_TEXTO: usize = 2_000_000;
 /// Palabras muy corrientes que bastan para reconocer la lengua de una frase.
 const ESPANOL: &str = "de la que el en y los se del las un por con una su para es al lo como más mas pero sus le ya o este sí si porque esta entre cuando muy sin sobre también tambien me hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso ante ellos esto mí antes algunos qué unos yo otro otras otra él tanto esa estos mucho quienes nada muchos cual poco ella estar estas algunas algo nosotros mi mis tú te ti tu tus ellas son fue era está estoy tengo tiene había hola gracias bien no a he ha han";
 const AJENAS: &[&str] = &[
@@ -60,7 +66,7 @@ const AJENAS: &[&str] = &[
 
 impl Lucio {
     pub fn nuevo(datos: Datos) -> Self {
-        Lucio { datos, ajustes: Ajustes::default(), grupos: RefCell::default(), propuestas: RefCell::default(), parrafos: RefCell::default() }
+        Lucio { datos, ajustes: Ajustes::default(), grupos: RefCell::default(), propuestas: RefCell::default(), parrafos: RefCell::default(), vuelta: Cell::new(0), guardado: Cell::new(0) }
     }
     pub fn lexico(&self) -> &Lexico {
         &self.datos.lexico
@@ -68,6 +74,7 @@ impl Lucio {
     pub fn ajusta(&mut self, a: Ajustes) {
         self.ajustes = a;
         self.parrafos.borrow_mut().clear();
+        self.guardado.set(0);
     }
     pub fn ajustes(&self) -> &Ajustes {
         &self.ajustes
@@ -79,23 +86,30 @@ impl Lucio {
         let fs: Vec<Vec<Ficha>> = ps.iter().map(|p| fichas(&p.letras)).collect();
         let lengua = self.lengua_del_texto(&fs);
         let cos = self.costumbre(&fs);
+        let vuelta = self.vuelta.get() + 1;
+        self.vuelta.set(vuelta);
         let mut o = vec![];
         for (p, f) in ps.iter().zip(&fs) {
             let clave = (p.letras.iter().collect::<String>(), cos.cubo | if lengua { 128 } else { 0 });
-            let ya = self.parrafos.borrow().get(&clave).cloned();
+            let ya = self.parrafos.borrow_mut().get_mut(&clave).map(|x| {
+                x.1 = vuelta;
+                x.0.clone()
+            });
             let h = ya.unwrap_or_else(|| {
                 let h = Rc::new(self.parrafo(p, f, cos, lengua));
-                let mut m = self.parrafos.borrow_mut();
-                if m.len() > TOPE {
-                    m.clear();
-                }
-                m.insert(clave, h.clone());
+                self.guardado.set(self.guardado.get() + clave.0.len());
+                self.parrafos.borrow_mut().insert(clave, (h.clone(), vuelta));
                 h
             });
             for x in h.iter().filter(|x| p.seguido(x.ini, x.fin)) {
                 let (ini, fin) = p.tramo(x.ini, x.fin);
                 o.push(Aviso { ini, fin, regla: x.regla, mensaje: x.mensaje.clone(), propuestas: x.propuestas.clone(), escrito: p.letras[x.ini..x.fin].iter().collect() });
             }
+        }
+        if self.guardado.get() > TOPE_TEXTO {
+            let mut m = self.parrafos.borrow_mut();
+            m.retain(|_, x| x.1 == vuelta);
+            self.guardado.set(m.keys().map(|k| k.0.len()).sum());
         }
         o.sort_by_key(|a| a.ini);
         o
@@ -190,7 +204,12 @@ impl Lucio {
                 i = j.max(i + 1);
             }
         }
+        let hueco = |x: &Ficha| x.tipo == Tipo::Intocable && x.txt.starts_with(crate::texto::HUECO);
         for (i, x) in f.iter().enumerate() {
+            // Pegado a un hueco solo hay un trozo de palabra.
+            if i > 0 && !x.sep && hueco(&f[i - 1]) || f.get(i + 1).is_some_and(|s| !s.sep && hueco(s)) {
+                muda[i] = true;
+            }
             if self.ajustes.propias.contains(&x.txt.to_lowercase()) || i > 0 && matches!(f[i - 1].txt.as_str(), "@" | "#" | "/" | "\\") && !x.sep {
                 muda[i] = true;
             }
@@ -320,6 +339,8 @@ impl Lucio {
             // «Se calló» y «se cayó», «ay de mí»: valen las dos.
             ("calló", _) if ant == "se" && !matches!(sig, "de" | "al" | "del" | "por" | "en") => return,
             ("ay", _) if sig == "de" => return,
+            // «No había qué comer», «no tengo dónde ir».
+            ("qué" | "quién" | "cómo" | "dónde" | "cuándo", _) if ["ar", "er", "ir"].iter().any(|f| sig.ends_with(f)) => return,
             // «¿Que qué quiero?»
             ("que", _) if lleva_tilde(sig) && matches!(sin_tilde(sig).as_str(), "que" | "quien" | "como" | "cuando" | "donde" | "cual" | "cuanto") => return,
             // «Me caso», «me retiro»: con «me», la primera persona es lo esperable.
@@ -433,14 +454,17 @@ impl Lucio {
         let p = self.propuestas(b);
         let Some(una) = p.first() else { return };
         // Cuanto más corta o más ajena parece la palabra, más cerca tiene que estar la corrección.
+        if !inicial && t.chars().any(char::is_uppercase) {
+            return;
+        }
         let raro = b.contains(['k', 'w']) || ["sh", "th", "tt", "ss", "ff", "pp", "oo", "ee", "ck", "ph", "mm", "gg", "bb", "dd"].iter().any(|s| b.contains(s)) || b.ends_with(['b', 'c', 'f', 'g', 'h', 'j', 'k', 'm', 'p', 't', 'v', 'w', 'y']);
         let max = match n {
             2 => 0.0,
             3 => 0.36,
             4 => 0.62,
             5 => 0.95,
-            6 | 7 => 1.15,
-            _ => 1.5,
+            6 | 7 => 1.0,
+            _ => 1.05,
         } - if raro { 0.35 } else { 0.0 } - if inicial { 0.3 } else { 0.0 };
         // Y cuanto más lejos, más corriente ha de ser la palabra que se propone.
         let vale = |q: &Propuesta| q.coste <= max && f32::from(q.frec) >= if q.coste <= 0.36 { 3.0 } else if q.coste <= 0.62 { 5.0 } else if n < 6 { 10.0 } else { 7.0 };

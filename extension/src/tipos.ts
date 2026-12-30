@@ -34,5 +34,6 @@ export type Peticion =
   | { tipo: 'aprende'; palabra: string }
   | { tipo: 'apaga'; regla: string }
   | { tipo: 'ignora'; clave: string }
+  | { tipo: 'dominio' }
   | { tipo: 'cuenta'; cuantos: number }
   | { tipo: 'abre-ajustes' };

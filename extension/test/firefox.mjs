@@ -44,7 +44,7 @@ try {
           const f = await orden('browsingContext.captureScreenshot', { context });
           writeFileSync(fileURLToPath(new URL('../capturas/firefox.png', import.meta.url)), Buffer.from(f.data, 'base64'));
         }
-        await js(() => { document.querySelector('lucio-capa').shadowRoot.querySelector('.propuestas button').click(); });
+        await pulsa(await js(() => { const r = document.querySelector('lucio-capa').shadowRoot.querySelector('.propuestas button').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }));
         await duerme(450);
       }
       await cuantas(0);

@@ -149,9 +149,24 @@ const LOCUCIONES: &[Loc] = &[
     Loc("una ves", &["una vez"], PARECIDA, "«Vez» se escribe con zeta; «ves» es del verbo «ver».", "", ""),
     Loc("esque", &["es que"], PEGADAS, APARTE, "", ""),
     Loc("nose", &["no sé"], PEGADAS, "Se escribe separado, y «sé» lleva tilde.", "", ""),
-    Loc("haber si", &["a ver si"], PARECIDA, "Para pedir o esperar algo se escribe «a ver».", "puede pueden podría podrían debe debía poder deber va iba de por sin al tras a", ""),
+    Loc("haber si", &["a ver si"], PARECIDA, "Para pedir o esperar algo se escribe «a ver».", "que puede pueden podría podrían debe debía poder deber va iba de por sin al tras a", ""),
+    Loc("haver si", &["a ver si"], LOCUCION, "Para pedir o esperar algo se escribe «a ver».", "", ""),
+    Loc("aver si", &["a ver si"], PEGADAS, APARTE, "", ""),
+    Loc("aver que", &["a ver qué"], PEGADAS, APARTE, "", ""),
+    Loc("vamos a haber que", &["vamos a ver qué"], PARECIDA, "Para mirar algo se escribe «a ver».", "", ""),
+    Loc("vamos a haber qué", &["vamos a ver qué"], PARECIDA, "Para mirar algo se escribe «a ver».", "", ""),
+    Loc("vamos a haber si", &["vamos a ver si"], PARECIDA, "Para mirar algo se escribe «a ver».", "", ""),
+    Loc("a echo", &["ha hecho"], PARECIDA, "Del verbo «hacer»: «ha hecho».", "voy", ""),
+    Loc("ha echo", &["ha hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
+    Loc("he echo", &["he hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
+    Loc("has echo", &["has hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
+    Loc("han echo", &["han hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
+    Loc("hemos echo", &["hemos hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
+    Loc("había echo", &["había hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
+    Loc("de echo", &["de hecho"], PARECIDA, "La expresión es «de hecho».", "", ""),
+    Loc("hecho de menos", &["echo de menos"], PARECIDA, "«Echo», del verbo «echar», no lleva hache.", "he has ha hemos han había el un lo", ""),
     Loc("haber que", &["a ver qué"], "", "", "", ""),
-    Loc("haber cuando", &["a ver cuándo"], PARECIDA, "Para pedir o esperar algo se escribe «a ver».", "puede pueden podría podrían debe debía poder deber va iba de por sin al tras a", ""),
+    Loc("haber cuando", &["a ver cuándo"], PARECIDA, "Para pedir o esperar algo se escribe «a ver».", "que puede pueden podría podrían debe debía poder deber va iba de por sin al tras a", ""),
     Loc("a grosso modo", &["grosso modo"], LOCUCION, "La expresión latina no lleva «a».", "", ""),
     Loc("motu propio", &["motu proprio"], LOCUCION, "La expresión latina es «motu proprio», sin «de».", "", ""),
     Loc("de motu proprio", &["motu proprio"], LOCUCION, "La expresión latina no lleva «de».", "", ""),
@@ -214,15 +229,24 @@ fn locuciones(x: &Frase, o: &mut Vec<Hallazgo>) {
                 mejor = Some((k, l));
             }
         }
-        if let Some((k, Loc(_, bien, regla, msg, no_antes, no_despues))) = mejor
+        if let Some((k, Loc(l, bien, regla, msg, no_antes, no_despues))) = mejor
             && !regla.is_empty()
             && !(i > 0 && en(&x.b[i - 1], no_antes))
+            && !(l.starts_with("mi mism") && !mi_mismo(x, i))
+            // «Afecta a parte de la población»: solo al empezar está claro que es «aparte de».
+            && !(*l == "a parte de" && !x.abre(i))
             && !(no_despues.len() > 1 && x.b.get(i + k).is_some_and(|w| en(w, no_despues) || w.starts_with(|c: char| c.is_ascii_digit())))
         {
             x.pon(o, i, i + k, regla, *msg, bien);
         }
         contra_mas(x, i, o);
     }
+}
+
+/// «Para mí mismo», «conmigo y con mí misma», pero «en mi mismo edificio», «mi misma edad».
+fn mi_mismo(x: &Frase, i: usize) -> bool {
+    let sigue = x.t(i + 2);
+    en(x.ant(i, 1), "a de en por para sin hacia sobre contra ante entre") && (sigue.is_empty() || !x.palabra(i + 2) || en(sigue, "y e o que no me se si cuando como porque pero ni con en a de por para sin al del desde hasta"))
 }
 
 /// «Contra más corro, más me canso».
@@ -285,6 +309,18 @@ fn seguras(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
             x.pon(o, j, j + 1, TILDE_CONTEXTO, format!("En preguntas y exclamaciones, «{bien}» lleva tilde."), &[bien]);
             return;
         }
+    }
+    // «Dime cuanto cuesta», «no entiendo como se hace», «me pregunto donde está».
+    if en(w, "como cuanto donde") && en(ant, "pregunto preguntaba preguntas sé dime dígame decirme explícame explicarme entiendo entender averiguar curiosidad") && !en(sig, "que quien si")
+        && match w {
+            "cuanto" => en(sig, "cuesta cuestan vale valen mide pesa dura falta tarda cobra cobran gana ganan me te le les"),
+            "como" => en(sig, "se lo la le les está están funciona funcionan hacer hacerlo hacerla puedo puede pueden llegar llamas llama va van"),
+            _ => en(sig, "está están vive viven queda quedan se vas va hay"),
+        }
+    {
+        let bien = match w { "como" => "cómo", "cuanto" => "cuánto", _ => "dónde" };
+        x.pon(o, i, i + 1, TILDE_CONTEXTO, format!("En las preguntas, también en las indirectas, «{bien}» lleva tilde."), &[bien]);
+        return;
     }
     if w == "se" && !empieza_mayuscula(&x.f[i].txt) | (i == 0) {
         let saber = "si que qué cómo quién quiénes cuándo dónde cuál cuáles cuánto cuánta cuántos cuántas quien cuando donde cual cuanto";
@@ -939,7 +975,7 @@ pub fn puntuacion(letras: &[char], f: &[Ficha], muda: &[bool]) -> Vec<Hallazgo> 
         let razon = |j: usize| empieza_mayuscula(&f[j].txt) && f[j].fin - f[j].ini < 6 && f[j - 1].palabra() && empieza_mayuscula(&f[j - 1].txt);
         if t == "." && i > 1 && f[i - 1].palabra() && !razon(i - 1) && !f[i].sep && f[i - 1].fin - f[i - 1].ini > 3 && !es_abreviatura(&f[i - 1].txt) && !muda[i - 1] {
             let ini = (0..i).rev().take_while(|j| !matches!(f[*j].txt.as_str(), "." | "?" | "!" | "…" | "...")).last();
-            if let (Some(a), Some(s)) = (ini, f.get(i + 1)) && empieza_mayuscula(&f[a].txt) && s.sep && s.palabra() && s.txt.chars().next().is_some_and(char::is_lowercase) && !muda[i + 1] && s.fin - s.ini > 1 {
+            if let (Some(a), Some(s)) = (ini, f.get(i + 1)) && empieza_mayuscula(&f[a].txt) && s.sep && s.palabra() && s.txt.chars().all(|c| !c.is_uppercase()) && !muda[i + 1] && s.fin - s.ini > 1 {
                 o.push(Hallazgo { ini: s.ini, fin: s.fin, regla: MAYUSCULA, mensaje: "Después de punto se escribe mayúscula.".into(), propuestas: vec![mayuscula(&s.txt)] });
             }
         }

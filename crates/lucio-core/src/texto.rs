@@ -11,12 +11,18 @@ pub const HUECO: char = '\u{FFFC}';
 pub struct Parrafo {
     pub letras: Vec<char>,
     pub sitios: Vec<u32>,
+    /// Qué letras, siendo aquí un espacio, eran un salto de línea en el original.
+    saltos: Vec<usize>,
 }
 
 impl Parrafo {
     fn pon(&mut self, c: char, sitio: u32) {
         self.letras.push(c);
         self.sitios.push(sitio);
+    }
+    fn salta(&mut self, sitio: u32) {
+        self.saltos.push(self.letras.len());
+        self.pon(' ', sitio);
     }
     /// Inicio y fin en el original de las letras `ini..fin`.
     pub fn tramo(&self, ini: usize, fin: usize) -> (u32, u32) {
@@ -25,7 +31,7 @@ impl Parrafo {
     }
     /// Si entre esas letras no hay en el original nada más que ellas: solo entonces se puede sustituir el tramo.
     pub fn seguido(&self, ini: usize, fin: usize) -> bool {
-        (ini + 1..fin).all(|i| self.sitios[i] == self.sitios[i - 1] + self.letras[i - 1].len_utf16() as u32)
+        !self.saltos.iter().any(|s| (ini..fin).contains(s)) && (ini + 1..fin).all(|i| self.sitios[i] == self.sitios[i - 1] + self.letras[i - 1].len_utf16() as u32)
     }
     fn vacio(&self) -> bool {
         self.letras.iter().all(|c| c.is_whitespace())
@@ -42,7 +48,7 @@ pub fn parrafos_llanos(t: &str) -> Vec<Parrafo> {
         if matches!(x, '\n' | '\r' | '\u{2028}' | '\u{2029}') {
             let sigue = c.peek().is_some_and(|y| y.is_lowercase()) && p.letras.iter().rev().find(|y| !y.is_whitespace()).is_some_and(|y| y.is_alphanumeric() || *y == ',') && p.letras.len() > 50;
             if sigue {
-                p.pon(' ', u);
+                p.salta(u);
             } else {
                 o.push(std::mem::take(&mut p));
             }
@@ -119,7 +125,7 @@ pub fn parrafos_markdown(t: &str) -> Vec<Parrafo> {
                     corta(&mut p, &mut o);
                 }
             }
-            Event::SoftBreak => p.pon(' ', u16s[r.start]),
+            Event::SoftBreak => p.salta(u16s[r.start]),
             Event::HardBreak => corta(&mut p, &mut o),
             _ => {}
         }
@@ -209,6 +215,8 @@ pub fn fichas(l: &[char]) -> Vec<Ficha> {
     let mut o: Vec<Ficha> = vec![];
     let mut i = 0;
     let mut sep = true;
+    // Hasta dónde llega un trozo larguísimo que ya se ha mirado: no se vuelve a mirar en cada signo.
+    let mut visto = 0;
     let mut pon = |ini: usize, fin: usize, tipo: Tipo, sep: &mut bool| {
         o.push(Ficha { ini, fin, tipo, txt: compone(&l[ini..fin]), sep: *sep });
         *sep = false;
@@ -220,7 +228,7 @@ pub fn fichas(l: &[char]) -> Vec<Ficha> {
             continue;
         }
         // Al empezar un trozo se mira entero, sin la puntuación que lo rodea.
-        if i == 0 || !l[i - 1].is_alphanumeric() {
+        if i >= visto && (i == 0 || !l[i - 1].is_alphanumeric()) {
             let f = l[i..].iter().position(|c| c.is_whitespace() || matches!(c, '<' | '>' | '"' | '«' | '»' | '“' | '”' | '(' | ')')).map_or(l.len(), |x| i + x);
             let mut g = f;
             while g > i && matches!(l[g - 1], '.' | ',' | ';' | ':' | '!' | '?' | '\'' | ']') {
@@ -230,6 +238,9 @@ pub fn fichas(l: &[char]) -> Vec<Ficha> {
                 pon(i, g, Tipo::Intocable, &mut sep);
                 i = g;
                 continue;
+            }
+            if f - i > 500 {
+                visto = f;
             }
         }
         let letra = |j: usize| l.get(j).is_some_and(|c| c.is_alphabetic());
@@ -304,6 +315,12 @@ pub fn frases(f: &[Ficha]) -> Vec<std::ops::Range<usize>> {
     let mut o = vec![];
     let mut ini = 0;
     for i in 0..f.len() {
+        // Sin ningún punto, se corta donde se pueda: una lista de mil cosas no es una frase.
+        if i - ini >= 300 && matches!(f[i].txt.as_str(), "," | ";" | ":") || i - ini >= 500 {
+            o.push(ini..i + 1);
+            ini = i + 1;
+            continue;
+        }
         if !matches!(f[i].txt.as_str(), "." | "…" | "?" | "!") {
             continue;
         }

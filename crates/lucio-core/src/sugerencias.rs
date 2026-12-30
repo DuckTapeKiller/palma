@@ -174,6 +174,9 @@ impl Busca<'_> {
     }
 }
 
+/// Lo más que puede costar una propuesta: una letra y poco más.
+const LEJOS: f32 = 1.05;
+
 /// Las mejores propuestas para `escrita`, de la más probable a la menos, con sus mayúsculas.
 pub fn propone(lx: &Lexico, escrita: &str, cuantas: usize) -> Vec<Propuesta> {
     let q: Vec<char> = escrita.to_lowercase().chars().collect();
@@ -181,21 +184,14 @@ pub fn propone(lx: &Lexico, escrita: &str, cuantas: usize) -> Vec<Propuesta> {
     if n == 0 || n > 30 {
         return vec![];
     }
-    let max: f32 = if n <= 3 { 1.0 } else if n <= 5 { 1.5 } else { 2.0 };
     let mut pri = vec![0.0f32];
     for j in 0..n {
         pri.push(pri[j] + sobra(q[j], (j > 0).then(|| q[j - 1])));
     }
     let fst = lx.mapa().as_fst();
-    // Primero se busca cerca, que es rápido y basta casi siempre.
-    let mut b = Busca { fst, q, max: max.min(1.0), salida: vec![], pasos: 0 };
-    b.baja(fst.root().addr(), 0, &mut vec![], &mut vec![pri.clone()], &mut vec![]);
-    if max > 1.0 && !b.salida.iter().any(|x| x.1 <= 0.95 && x.2 >> 12 & 31 >= 6) {
-        b.max = max;
-        b.pasos = 0;
-        b.salida.clear();
-        b.baja(fst.root().addr(), 0, &mut vec![], &mut vec![pri], &mut vec![]);
-    }
+    // Más lejos no se busca: lo que saldría ya no se parece, y Lucio, si duda, calla.
+    let mut b = Busca { fst, q, max: LEJOS, salida: vec![], pasos: 0 };
+    b.baja(fst.root().addr(), 0, &mut vec![], &mut vec![pri], &mut vec![]);
     let mut o: Vec<Propuesta> = b
         .salida
         .into_iter()

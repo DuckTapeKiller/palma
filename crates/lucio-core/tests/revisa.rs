@@ -24,6 +24,13 @@ fn corrige() {
         ("La problema es que no tengo dinero.", "La problema>El problema"),
         ("Vivo en españa desde hace años.", "españa>España"),
         ("Me gusta mucho mucho el café, pero el el té no.", "el el>el"),
+        ("Por que no viniste ayer?", "Por>¿Por que>qué"),
+        ("Dime cuanto cuesta el billete.", "cuanto>cuánto"),
+        ("Me pregunto como se hace.", "como>cómo"),
+        ("Vamos a haber que pasa.", "Vamos a haber que>Vamos a ver qué"),
+        ("Haver si vienes, que lo han echo bien.", "Haver si>A ver si han echo>han hecho"),
+        ("Lo hago por mi mismo.", "mi mismo>mí mismo"),
+        ("A parte de eso, no hay nada más que decir.", "A parte de>Aparte de"),
         ("Vendieron nuestras revista en mis casa.", "nuestras revista>nuestras revistas mis casa>mis casas"),
         ("Hubieron muchas personas en la fiesta.", "Hubieron>Hubo"),
         ("¿Donde vives?", "Donde>Dónde"),
@@ -57,6 +64,11 @@ fn calla() {
         "Me siento super a gusto, y se compró un sobretodo gris.",
         "Ejemplos de estas cantando hay muchos.",
         "Fernanda no le hizo caso, pero bajó la voz.",
+        "Buscaban las tierras altas donde no había qué comer.",
+        "Vive en mi mismo edificio, y ella tiene mi misma edad.",
+        "La medida afecta a parte de la población.",
+        "Tiene que haber cuando menos dos personas en la sala.",
+        "El problema de\nde las casas de este barrio son muchos.",
         "El disco Riot!, de Paramore, y la película que Warner Bros. había hecho.",
         "La iglesia de Santa Andrea della Valle y la universidad, su alma mater.",
         "Se pinchó con un huso de una rueca. La forma «te» se usa con verbos.",
@@ -134,5 +146,17 @@ fn mira() {
     let t = std::fs::read_to_string(std::env::var("TEXTO").unwrap()).unwrap();
     for a in l.revisa(&t, true) {
         println!("{} {} {} {:?}", a.ini, a.regla, a.escrito, a.propuestas);
+    }
+}
+
+/// Un texto sin puntos, una fila de signos y muchas palabras desconocidas no cuestan más que otros del mismo tamaño.
+#[test]
+fn no_se_atasca() {
+    let Some(l) = lucio() else { return };
+    let palabras: String = (0..400).map(|i| format!("la casa z{}rato y ", ["am", "ol", "ep", "ir"][i % 4].repeat(1 + i % 3))).collect();
+    for t in ["─".repeat(60_000), "a.".repeat(30_000), "la casa de mi hermano esta muy lejos y el no quiere venir ".repeat(2_000), palabras] {
+        let t0 = std::time::Instant::now();
+        l.revisa(&t, false);
+        assert!(t0.elapsed().as_secs() < 6, "{:?} con {}", t0.elapsed(), &t[..30]);
     }
 }

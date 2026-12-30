@@ -9,6 +9,8 @@ export interface Campo {
   cambia(ini: number, fin: number, nuevo: string): Promise<boolean>;
   /** Posición del cursor en el texto, o null si no está en el campo o hay algo seleccionado. */
   cursor(): number | null;
+  /** Vuelve a leerlo todo la próxima vez, aunque no conste que haya cambiado nada. */
+  refresca(): void;
   suelta(): void;
 }
 
@@ -93,6 +95,8 @@ export class CampoForma implements Campo {
   async cambia(ini: number, fin: number, nuevo: string): Promise<boolean> {
     const antes = this.el.value;
     const bien = antes.slice(0, ini) + nuevo + antes.slice(fin);
+    // Si no cabe, el navegador recortaría la palabra.
+    if (this.el.maxLength >= 0 && bien.length > this.el.maxLength) return false;
     this.el.focus({ preventScroll: true });
     this.el.setSelectionRange(ini, fin);
     inserta(this.el, nuevo);
@@ -101,7 +105,11 @@ export class CampoForma implements Campo {
       this.el.setRangeText(nuevo, ini, fin, 'end');
       this.el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: nuevo }));
     }
-    return this.el.value === bien;
+    return this.el.value === bien || this.el.value.startsWith(nuevo, ini);
+  }
+
+  refresca(): void {
+    // El valor de un campo se lee siempre de nuevo.
   }
 
   cursor(): number | null {
@@ -126,11 +134,26 @@ const MUDOS = new Set(['CODE', 'PRE', 'KBD', 'SAMP', 'SCRIPT', 'STYLE', 'IMG', '
 
 export class CampoEditable implements Campo {
   private piezas: Pieza[] = [];
+  private leido: string | null = null;
+  private readonly cambios: MutationObserver;
 
-  constructor(readonly el: HTMLElement) {}
+  constructor(readonly el: HTMLElement) {
+    this.cambios = new MutationObserver(() => { this.leido = null; });
+    this.cambios.observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'contenteditable'] });
+  }
+
+  refresca(): void {
+    this.leido = null;
+  }
 
   /** Recorre el editor y arma su texto: una línea por bloque, y un hueco donde hay algo que no es texto. */
   texto(): string {
+    if (this.cambios.takeRecords().length) this.leido = null;
+    this.leido ??= this.lee();
+    return this.leido;
+  }
+
+  private lee(): string {
     const p: Pieza[] = [];
     let t = '';
     const salto = (): void => {
@@ -153,7 +176,11 @@ export class CampoEditable implements Campo {
         return;
       }
       const c = getComputedStyle(e);
-      if (c.display === 'none' || c.visibility === 'hidden') return;
+      if (c.display === 'none' || c.visibility === 'hidden') {
+        // Una marca oculta no se ve, pero una corrección que la abarcase la borraría: el hueco lo impide.
+        t += HUECO;
+        return;
+      }
       const bloque = e !== this.el && BLOQUE.test(c.display);
       if (bloque) salto();
       if (MUDOS.has(e.tagName) || (e !== this.el && e.getAttribute('contenteditable') === 'false')) t += HUECO;
@@ -207,14 +234,18 @@ export class CampoEditable implements Campo {
   async cambia(ini: number, fin: number, nuevo: string): Promise<boolean> {
     const antes = this.texto();
     const bien = antes.slice(0, ini) + nuevo + antes.slice(fin);
-    const r = this.tramo(ini, fin);
+    const primero = this.tramo(ini, fin);
     const s = this.seleccion();
-    if (!r || !s) return false;
+    if (!primero || !s) return false;
     this.el.focus({ preventScroll: true });
     s.removeAllRanges();
-    s.addRange(r);
+    s.addRange(primero);
     // Los editores se enteran de la selección por un suceso que llega después; Slate, además, se toma una décima de segundo.
     await espera(this.el.matches('[data-slate-editor]') ? 160 : 40);
+    // Mientras tanto la persona ha podido seguir tecleando, o el editor mover la selección: entonces no se toca nada.
+    const r = this.texto() === antes ? this.tramo(ini, fin) : null;
+    const llano = (x: string): string => x.replace(/\s+/g, ' ');
+    if (!r || !s.rangeCount || llano(s.getRangeAt(0).toString()) !== llano(r.toString()) || !this.enfocado()) return false;
     // Como al teclear: primero se avisa al editor de lo que va a pasar; si no lo hace él, lo hace el navegador.
     const init: InputEventInit = { bubbles: true, cancelable: true, composed: true, inputType: 'insertText', data: nuevo, targetRanges: [new StaticRange(r)] };
     // En Firefox la página no puede leer un objeto hecho por una extensión: allí va como texto tecleado, sin él.
@@ -227,7 +258,13 @@ export class CampoEditable implements Campo {
     this.el.dispatchEvent(aviso);
     if (!aviso.defaultPrevented) inserta(this.el, nuevo);
     for (let i = 0; i < 10 && this.texto() === antes; i++) await espera(20);
-    return this.texto() === bien;
+    const ya = this.texto();
+    return ya === bien || ya.startsWith(nuevo, ini);
+  }
+
+  private enfocado(): boolean {
+    const raiz = this.el.getRootNode() as Document | ShadowRoot;
+    return this.el.contains(raiz.activeElement);
   }
 
   cursor(): number | null {
@@ -238,13 +275,22 @@ export class CampoEditable implements Campo {
   }
 
   suelta(): void {
+    this.cambios.disconnect();
     this.piezas = [];
   }
 }
 
 // ─── qué se vigila ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const PRIVADO = /user|usuario|login|mail|correo|phone|tel[eé]?f|url|web|search|buscar|busca|query|code|c[oó]digo|captcha|zip|postal|card|tarjeta|iban|cvc|address|direcci|city|ciudad|country|pa[ií]s|first.?name|last.?name|nombre|apellido|dni|nif|token|clave|pass/i;
+const PRIVADO = /user|usuario|login|mail|correo|phone|tel[eé]?f|url|web|search|buscar|busca|query|code|c[oó]digo|captcha|zip|postal|card|tarjeta|iban|cvc|address|direcci|city|ciudad|country|pa[ií]s|first.?name|last.?name|nombre|apellido|dni|nif|token|clave|pass|contrase|secret|\bpin\b|\botp\b|cvv|n[uú]mero de cuenta|frase de recuperaci/i;
+/** En un cuadro grande se escribe casi de todo: solo se aparta lo que pide un secreto. */
+const SECRETO = /password|passphrase|contrase[ñn]|secret.?key|private.?key|seed.?phrase|mnemonic|recovery.?(phrase|code)|clave (privada|secreta)|(frase|palabras) (semilla|de recuperaci|secreta)|\bcvv\b/i;
+/** Los campos que alguna vez fueron de contraseña siguen siéndolo aunque se pulse «mostrar». */
+const contrasenas = new WeakSet<HTMLInputElement>();
+export function apuntaContrasenas(d: Document): void {
+  for (const e of d.querySelectorAll<HTMLInputElement>('input[type="password"]')) contrasenas.add(e);
+}
+const pistas = (e: HTMLInputElement | HTMLTextAreaElement): string => [e.name, e.id, e.autocomplete, e.placeholder, e.getAttribute('aria-label'), ...Array.from(e.labels ?? [], (l) => l.textContent)].filter((x) => x && x !== 'off' && x !== 'on').join(' ');
 
 /** El elemento editable que hay que vigilar al enfocar `e`, o null. */
 export function editable(e: EventTarget | null): HTMLElement | null {
@@ -253,14 +299,14 @@ export function editable(e: EventTarget | null): HTMLElement | null {
   if (e instanceof HTMLTextAreaElement) {
     // Los editores de código esconden un textarea por donde entra el teclado.
     const codigo = e.closest('.monaco-editor, .CodeMirror, .ace_editor, .xterm');
-    return e.readOnly || e.disabled || codigo || e.offsetHeight < 12 ? null : e;
+    return e.readOnly || e.disabled || codigo || e.offsetHeight < 12 || SECRETO.test(pistas(e)) ? null : e;
   }
   if (e instanceof HTMLInputElement) {
-    if (e.type !== 'text' || e.readOnly || e.disabled || e.getAttribute('spellcheck') === 'false') return null;
+    if (e.type === 'password') contrasenas.add(e);
+    if (e.type !== 'text' || contrasenas.has(e) || e.readOnly || e.disabled || e.getAttribute('spellcheck') === 'false') return null;
     if (e.getAttribute('role') === 'combobox' || e.list || e.inputMode === 'numeric' || e.inputMode === 'url' || e.inputMode === 'email') return null;
-    const pista = [e.name, e.id, e.autocomplete, e.placeholder, e.getAttribute('aria-label')].filter((x) => x && x !== 'off' && x !== 'on').join(' ');
     // Un título sí; un buscador, un nombre o una contraseña, no.
-    return PRIVADO.test(pista) || e.offsetWidth < 160 ? null : e;
+    return PRIVADO.test(pistas(e)) || e.offsetWidth < 160 ? null : e;
   }
   if (!e.isContentEditable) return null;
   let r = e;

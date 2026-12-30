@@ -12,6 +12,8 @@ export interface Casa {
   ignora(clave: string): void;
   apaga(regla: string): void;
   cuenta(vista: EditorView, cuantos: number): void;
+  /** Este editor se ha cerrado. */
+  olvida(vista: EditorView): void;
 }
 
 const PAUSA = 350;
@@ -139,7 +141,9 @@ function revisor(casa: Casa): Extension {
       private reloj: number | null = null;
       private vivo = true;
       private tecla = 0;
-      private vuelta = 0;
+      /** Hay una revisión en marcha; si el texto cambia mientras tanto, se hace otra al acabar. */
+      private ocupado = false;
+      private otra = false;
 
       constructor(private readonly vista: EditorView) {
         this.luego(50);
@@ -153,7 +157,7 @@ function revisor(casa: Casa): Extension {
       destroy(): void {
         this.vivo = false;
         if (this.reloj !== null) window.clearTimeout(this.reloj);
-        casa.cuenta(this.vista, 0);
+        casa.olvida(this.vista);
       }
 
       private luego(ms: number): void {
@@ -165,12 +169,20 @@ function revisor(casa: Casa): Extension {
       }
 
       private async revisa(): Promise<void> {
-        this.vuelta++;
-        const vuelta = this.vuelta;
+        if (this.ocupado) {
+          this.otra = true;
+          return;
+        }
         const texto = lineas(this.vista.state.doc);
         const calla = !casa.activo() || /^---\n(?:(?!---).*\n)*?lucio: *(?:false|no)\s*\n/.test(texto.slice(0, 4000));
+        this.ocupado = true;
         const todos = calla ? [] : await casa.revisa(texto);
-        if (!this.vivo || vuelta !== this.vuelta) return;
+        this.ocupado = false;
+        if (!this.vivo) return;
+        if (this.otra) {
+          this.otra = false;
+          this.luego(0);
+        }
         const ahora = lineas(this.vista.state.doc);
         const { head, empty } = this.vista.state.selection.main;
         const pronto = Date.now() - this.tecla < CALMA;
@@ -182,7 +194,7 @@ function revisor(casa: Casa): Extension {
           }
           return !casa.ignorado(claveDe(ahora, a));
         });
-        if (falta) this.luego(CALMA);
+        if (falta && this.reloj === null) this.luego(CALMA);
         this.vista.dispatch({ effects: pon.of(avisos) });
         casa.cuenta(this.vista, avisos.length);
       }

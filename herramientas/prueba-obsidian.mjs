@@ -125,6 +125,23 @@ await prueba('callar una nota y apagarlo todo', async () => {
   await palabras('camion', 'españa');
   assert.equal(await js(() => [...document.querySelectorAll('.status-bar-item')].map((x) => x.textContent).find((x) => /^Lucio/.test(x))), 'Lucio: 2 avisos');
 });
+await prueba('propiedades mal escritas, editores cerrados y un hilo que se cae', async () => {
+  await pon('---\nmal: [a\n---\n\nUn camion.\n');
+  await palabras('camion');
+  await js(async () => { await app.workspace.activeEditor.save?.(); await app.commands.executeCommandById('lucio:nota'); });
+  await hasta(() => js(() => [...document.querySelectorAll('.notice')].some((x) => /mal escritas/.test(x.textContent))), 'el aviso de las propiedades');
+  assert.ok((await texto()).includes('mal: [a'));
+  const antes = await js(() => app.plugins.plugins.lucio.cuentas.size);
+  await js(async () => { const h = app.workspace.getLeaf('tab'); await h.openFile(app.vault.getAbstractFileByPath('zz Lucio.md'), { state: { mode: 'source', source: false } }); await sleep(900); h.detach(); await sleep(500); });
+  assert.equal(await js(() => app.plugins.plugins.lucio.cuentas.size), antes, 'el editor cerrado se queda guardado');
+  await js(() => { const f = app.vault.getAbstractFileByPath('zz Lucio.md'); app.workspace.iterateAllLeaves((h) => { if (h.view.file === f) app.workspace.setActiveLeaf(h, { focus: true }); }); app.plugins.plugins.lucio.motor.hilo.onerror({ message: 'prueba' }); });
+  await pon('Otra cancion.\n');
+  await palabras('cancion');
+  await pon('Un problema de\nde las casas y un camion.\n');
+  await palabras('camion');
+  await pon('Un camion en españa.\n');
+  await palabras('camion', 'españa');
+});
 await prueba('una nota larga no frena la escritura', async () => {
   await pon(`${'El tren salió de la ciudad a las ocho y nadie dijo nada durante el viaje. '.repeat(20)}\n\n`.repeat(60) + 'Un camion.\n');
   await js(() => { const e = app.workspace.activeEditor.editor; e.setCursor({ line: e.lastLine(), ch: 0 }); window.t = []; let u = performance.now(); window.para = false; (function f() { const x = performance.now(); window.t.push(x - u); u = x; if (!window.para) requestAnimationFrame(f); })(); });

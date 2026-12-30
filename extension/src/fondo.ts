@@ -32,7 +32,7 @@ async function alDia(): Promise<void> {
   await ajusta(lucio, reglas);
 }
 
-async function atiende(p: Peticion, tab: number | undefined): Promise<unknown> {
+async function atiende(p: Peticion, tab: number | undefined, url: string | undefined): Promise<unknown> {
   switch (p.tipo) {
     case 'revisa': {
       const { lucio } = await carga();
@@ -49,6 +49,8 @@ async function atiende(p: Peticion, tab: number | undefined): Promise<unknown> {
       return alDia();
     case 'ignora':
       return ignora(p.clave);
+    case 'dominio':
+      return url ? new URL(url).hostname : null;
     case 'cuenta':
       if (tab !== undefined) await ext.action.setBadgeText({ tabId: tab, text: p.cuantos ? String(Math.min(p.cuantos, 999)) : '' });
       return null;
@@ -58,7 +60,7 @@ async function atiende(p: Peticion, tab: number | undefined): Promise<unknown> {
 }
 
 ext.runtime.onMessage.addListener((p: Peticion, quien, responde) => {
-  atiende(p, quien.tab?.id).then(
+  atiende(p, quien.tab?.id, quien.tab?.url).then(
     (r) => {
       responde({ bien: r ?? null });
     },
@@ -79,4 +81,3 @@ ext.runtime.onInstalled.addListener((d) => {
 });
 
 void ext.action.setBadgeBackgroundColor({ color: '#c8472f' });
-void carga();

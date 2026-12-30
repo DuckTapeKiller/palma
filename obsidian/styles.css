@@ -29,7 +29,7 @@
   width: max-content;
   max-width: min(340px, 92vw);
   padding: var(--size-4-3) var(--size-4-3) var(--size-4-1);
-  border: 1px solid var(--background-modifier-border-hover);
+  border: 1px solid var(--text-faint);
   border-radius: var(--radius-m);
   background-color: var(--background-primary);
   color: var(--text-normal);

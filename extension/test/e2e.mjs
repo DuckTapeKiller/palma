@@ -38,7 +38,12 @@ async function pulsa(p, i, marco = p) {
   await hasta(() => tarjeta(marco), 'la tarjeta');
 }
 const tarjeta = (p) => p.evaluate(() => { const t = document.querySelector('lucio-capa')?.shadowRoot.querySelector('.tarjeta'); return t && !t.hidden ? t.innerText : ''; });
-const boton = (p, texto) => p.evaluate((t) => { [...document.querySelector('lucio-capa').shadowRoot.querySelectorAll('.tarjeta button')].find((b) => b.textContent === t).click(); }, texto);
+/** Pulsa de verdad, con el ratón: Lucio no atiende los clics fingidos. Sin texto, la primera propuesta. */
+async function boton(p, texto) {
+  const c = await p.evaluate((t) => { const r = [...document.querySelector('lucio-capa').shadowRoot.querySelectorAll('.tarjeta button')].find((b) => !t || b.textContent === t).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, texto);
+  const m = p.frameElement ? await (await p.frameElement()).boundingBox() : { x: 0, y: 0 };
+  await (p.page?.() ?? p).mouse.click(c[0] + m.x, c[1] + m.y);
+}
 
 async function prueba(nombre, ruta, f) {
   if (solo && !nombre.includes(solo)) return;
@@ -132,7 +137,7 @@ await prueba('un div editable y sus partes', '/campos', async (p) => {
   for (let i = 0; i < 3; i++) {
     await p.waitForTimeout(500);
     await pulsa(p, 0);
-    await p.evaluate(() => { document.querySelector('lucio-capa').shadowRoot.querySelector('.propuestas button').click(); });
+    await boton(p);
     await p.waitForTimeout(200);
   }
   assert.equal((await p.innerText('#gmail')).replace(/\u00a0/g, ' ').replace(/\n+/g, '\n'), 'Hola Ana,\nMañana iré a la estación con mi hermano.\nUn camion grande y un árbol.\nFirma: camion');
@@ -260,6 +265,92 @@ await prueba('un texto largo no frena la página', '/campos', async (p) => {
   const peor = await p.evaluate(() => Math.max(...window.t));
   console.log(`        ${t.length} letras; el cuadro más lento, ${Math.round(peor)} ms`);
   assert.ok(peor < 160, `${peor} ms`);
+});
+
+await prueba('un editor grande no frena la página', '/campos', async (p) => {
+  await p.evaluate(() => { document.querySelector('#simple').innerHTML = '<p>El <b>tren</b> salió de la <i>ciudad</i> a las ocho y nadie dijo nada durante el viaje.</p>'.repeat(900) + '<p>Manana ire a la estacion.</p>'; });
+  await p.focus('#simple');
+  await p.waitForTimeout(2500);
+  await p.evaluate(() => { const e = document.querySelector('#simple'); getSelection().setPosition(e.lastChild, 1); window.t = []; let u = performance.now(); (function f() { const n = performance.now(); window.t.push(n - u); u = n; requestAnimationFrame(f); })(); });
+  await p.keyboard.type(' Y aqui sigo escribiendo un rato.', { delay: 40 });
+  await p.mouse.move(200, 400);
+  for (let i = 0; i < 20; i++) { await p.mouse.wheel(0, 60); await p.waitForTimeout(16); }
+  const [peor, medio] = await p.evaluate(() => [Math.max(...window.t), window.t.reduce((a, b) => a + b) / window.t.length]);
+  console.log(`        900 párrafos; el cuadro más lento, ${Math.round(peor)} ms; de media, ${Math.round(medio)} ms`);
+  assert.ok(peor < 200, `${peor} ms`);
+});
+
+await prueba('una página no puede fingir teclas ni clics', '/campos', async (p) => {
+  await p.focus('#area');
+  await cuantas(p, 3);
+  const [m] = await marcas(p);
+  const visto = await p.evaluate(({ x, y }) => {
+    const a = document.querySelector('#area');
+    const libre = a.dispatchEvent(new KeyboardEvent('keydown', { key: '.', ctrlKey: true, bubbles: true, cancelable: true }));
+    a.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, detail: 1, bubbles: true, composed: true }));
+    return libre;
+  }, { x: m.x + m.w / 2, y: m.y - 6 });
+  assert.equal(visto, true, 'la tecla fingida se atendió');
+  assert.equal(await tarjeta(p), '');
+  // Con la capa transparente, un clic de verdad tampoco vale.
+  await pulsa(p, 0);
+  await p.evaluate(() => { document.querySelector('lucio-capa').style.setProperty('opacity', '0', 'important'); });
+  await boton(p, 'Añadir al diccionario');
+  await p.waitForTimeout(300);
+  assert.deepEqual(await fondo.evaluate(() => chrome.storage.local.get('palabras')), {});
+});
+
+await prueba('no recorta, no borra lo oculto y no corrige donde no toca', '/campos', async (p) => {
+  await p.evaluate(() => { const a = document.querySelector('#area'); a.value = 'Hay aveces'; a.maxLength = 10; });
+  await p.focus('#area');
+  await cuantas(p, 1);
+  await pulsa(p, 0);
+  await boton(p, 'a veces');
+  await hasta(async () => (await tarjeta(p)).includes('no ha dejado'), 'la nota');
+  assert.equal(await p.inputValue('#area'), 'Hay aveces');
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => { document.querySelector('#area').value = ''; });
+  await cuantas(p, 0);
+  await p.evaluate(() => { document.querySelector('#simple').innerHTML = 'Una can<span id="marca" style="display:none">x</span>cion y una cancion.'; });
+  await p.focus('#simple');
+  await cuantas(p, 1);
+  await pulsa(p, 0);
+  await boton(p, 'canción');
+  await cuantas(p, 0);
+  assert.equal(await p.locator('#marca').count(), 1, 'la marca oculta sigue');
+  // Se acepta y, antes de que llegue el cambio, el foco pasa a otro campo.
+  await p.evaluate(() => { document.querySelector('#simple').textContent = 'Otra cancion.'; });
+  await cuantas(p, 1);
+  await pulsa(p, 0);
+  await p.evaluate(() => { document.querySelector('#simple').addEventListener('focus', () => undefined); const s = document.querySelector('#simple'); document.addEventListener('selectionchange', () => { if (String(getSelection()) === 'cancion') document.querySelector('#titulo').focus(); }); s.focus(); });
+  const titulo = await p.inputValue('#titulo');
+  await boton(p, 'canción');
+  await p.waitForTimeout(400);
+  assert.equal(await p.inputValue('#titulo'), titulo);
+  assert.equal(await p.innerText('#simple'), 'Otra cancion.');
+});
+
+await prueba('las contraseñas no se miran, ni a la vista', '/campos', async (p) => {
+  await p.evaluate(() => { document.body.insertAdjacentHTML('afterbegin', '<input id="c1" type="text" placeholder="Contraseña" value="arbol estacion"><label for="c2">Clave privada</label><textarea id="c2">arbol estacion</textarea>'); });
+  await p.focus('#clave');
+  await p.evaluate(() => { document.querySelector('#clave').type = 'text'; document.querySelector('#clave').blur(); });
+  for (const c of ['#c1', '#c2', '#clave']) {
+    await p.focus(c);
+    await p.waitForTimeout(500);
+    assert.equal((await marcas(p)).length, 0, c);
+  }
+});
+
+await prueba('un marco que carga tarde no borra la cuenta', '/campos', async (p) => {
+  const insignia = () => fondo.evaluate(async () => { const [t] = await chrome.tabs.query({ active: true, currentWindow: true }); return chrome.action.getBadgeText({ tabId: t.id }); });
+  await p.focus('#area');
+  await cuantas(p, 3);
+  await hasta(async () => (await insignia()) === '3', 'la cuenta');
+  await p.evaluate(() => { const f = document.createElement('iframe'); f.src = '/marcos'; document.body.append(f); });
+  await p.waitForTimeout(900);
+  assert.equal(await insignia(), '3');
+  await fondo.evaluate(() => chrome.storage.local.set({ encendido: false }));
+  await hasta(async () => (await insignia()) === '', 'la cuenta borrada');
 });
 
 await prueba('la página de ajustes', `chrome-extension://${id}/ajustes.html`, async (p) => {

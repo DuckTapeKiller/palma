@@ -3,9 +3,9 @@ import { NOMBRES, type Aviso, type Clase } from '../tipos';
 
 export interface Acciones {
   corrige(a: Aviso, nuevo: string): Promise<boolean>;
-  aprende(a: Aviso): void;
-  ignora(a: Aviso): void;
-  apaga(a: Aviso): void;
+  aprende: (a: Aviso) => Promise<void>;
+  ignora: (a: Aviso) => Promise<void>;
+  apaga: (a: Aviso) => Promise<void>;
   cierra(devuelve: boolean): void;
 }
 
@@ -16,6 +16,8 @@ export interface Marca {
 
 const TRAZO: Record<Clase, 'grafia' | 'frase' | 'signo'> = { ortografia: 'grafia', tildes: 'grafia', confusiones: 'frase', gramatica: 'frase', puntuacion: 'signo' };
 
+const ESTILO = 'all:initial!important;position:fixed!important;top:0!important;left:0!important;width:0!important;height:0!important;z-index:2147483647!important;pointer-events:none!important;';
+
 /** Lo que Lucio pinta encima de la página: los subrayados y la tarjeta. Vive en un árbol aparte, fuera del texto que se edita. */
 export class Capa {
   readonly huesped: HTMLElement;
@@ -25,11 +27,13 @@ export class Capa {
   private pintadas: { aviso: Aviso; x: number; y: number; w: number; h: number }[] = [];
   private abierto: Aviso | null = null;
   private firma = '';
+  private readonly estilo: string;
 
   constructor(private readonly d: Document) {
     this.huesped = d.createElement('lucio-capa');
     // Los estilos de la página no han de poder moverla ni taparla.
-    this.huesped.style.cssText = 'all:initial!important;position:fixed!important;top:0!important;left:0!important;width:0!important;height:0!important;z-index:2147483647!important;pointer-events:none!important;';
+    this.huesped.style.cssText = ESTILO;
+    this.estilo = this.huesped.style.cssText;
     this.raiz = this.huesped.attachShadow({ mode: __PRUEBAS__ ? 'open' : 'closed' });
     // Así el estilo entra aunque la página prohíba los estilos escritos en ella. Firefox no siempre lo admite desde una extensión.
     try {
@@ -104,6 +108,21 @@ export class Capa {
     return e.composedPath().includes(this.huesped);
   }
 
+  /** Si la tarjeta se ve de verdad. Una página podría volverla transparente para que alguien pulsara en ella sin saberlo. */
+  private aLaVista(): boolean {
+    if (this.huesped.style.cssText !== this.estilo) return false;
+    for (let e: Element | null = this.huesped; e; e = e.parentElement) if (Number(getComputedStyle(e).opacity) < 0.5) return false;
+    return true;
+  }
+
+  private nota(texto: string): void {
+    const n = this.d.createElement('p');
+    n.className = 'nota';
+    n.textContent = texto;
+    this.tarjeta.querySelector('.nota')?.remove();
+    this.tarjeta.querySelector('.pie')?.before(n);
+  }
+
   abre(a: Aviso, ac: Acciones, foco: boolean): void {
     this.abierto = a;
     const d = this.d;
@@ -116,7 +135,7 @@ export class Capa {
     const boton = (texto: string, f: () => void): HTMLButtonElement => {
       const b = el('button', '', texto);
       b.type = 'button';
-      b.addEventListener('click', f);
+      b.addEventListener('click', (e) => { if (e.isTrusted && this.aLaVista()) f(); });
       return b;
     };
     const clase = el('p', `clase ${TRAZO[a.clase]}`, NOMBRES[a.clase]);
@@ -127,19 +146,19 @@ export class Capa {
     for (const p of a.propuestas) {
       const b = boton(visible(p), () => {
         void ac.corrige(a, p).then((bien) => {
-          if (bien) return;
-          const n = el('p', 'nota', 'Este editor no ha dejado hacer el cambio. Escríbelo a mano.');
-          this.tarjeta.querySelector('.nota')?.remove();
-          props.after(n);
+          if (!bien) this.nota('Este editor no ha dejado hacer el cambio. Escríbelo a mano.');
         });
       });
       props.append(b);
     }
     const pie = el('div', 'pie', '');
-    if (a.regla === 'palabra' || a.regla === 'nombre' || a.regla === 'pegadas' || a.regla === 'tilde') pie.append(boton('Añadir al diccionario', () => { ac.aprende(a); }));
+    const guarda = (f: (x: Aviso) => Promise<void>) => (): void => {
+      f(a).catch(() => { this.nota('No se ha podido guardar. Recarga la página y vuelve a intentarlo.'); });
+    };
+    if (a.regla === 'palabra' || a.regla === 'nombre' || a.regla === 'pegadas' || a.regla === 'tilde') pie.append(boton('Añadir al diccionario', guarda(ac.aprende)));
     pie.append(
-      boton('Ignorar', () => { ac.ignora(a); }),
-      boton('Apagar esta regla', () => { ac.apaga(a); }),
+      boton('Ignorar', guarda(ac.ignora)),
+      boton('Apagar esta regla', guarda(ac.apaga)),
     );
     this.tarjeta.replaceChildren(clase, mensaje, ...(a.propuestas.length ? [props] : []), pie);
     this.tarjeta.onkeydown = (e) => {

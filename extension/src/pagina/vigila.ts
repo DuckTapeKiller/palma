@@ -1,6 +1,7 @@
 import { claveDe, recoloca } from '../edicion';
 import type { Aviso, Peticion } from '../tipos';
-import { CampoEditable, CampoForma, editable, type Campo } from './campo';
+import { ext } from '../ext';
+import { apuntaContrasenas, CampoEditable, CampoForma, editable, type Campo } from './campo';
 import { Capa, type Marca } from './capa';
 
 interface Estado {
@@ -9,10 +10,15 @@ interface Estado {
   texto: string;
   avisos: Aviso[];
   pedido: string | null;
+  /** Si hay una petición sin contestar: hasta que vuelva no se manda otra. */
+  espera: boolean;
   tecla: number;
   reloj: number | undefined;
   mira: ResizeObserver;
 }
+
+/** Si la extensión que puso este guion sigue ahí. Al actualizarla, Chrome vacía `runtime`, aunque sus tipos no lo digan. */
+const viva = (): boolean => Boolean((ext as { runtime?: { id?: string } }).runtime?.id);
 
 export type Pide = <T>(p: Peticion) => Promise<T>;
 
@@ -37,7 +43,9 @@ export class Vigila {
     private readonly pide: Pide,
   ) {
     this.capa = new Capa(d);
+    apuntaContrasenas(d);
     const o = { capture: true, signal: this.fin.signal };
+    d.addEventListener('pointerdown', () => { apuntaContrasenas(d); }, o);
     d.addEventListener('focusin', (e) => { this.enfoca(e.composedPath()[0] ?? e.target); }, o);
     d.addEventListener('input', (e) => { this.escribe(e.composedPath()[0] ?? e.target); }, o);
     d.addEventListener('keyup', () => { this.pinta(); }, o);
@@ -64,6 +72,7 @@ export class Vigila {
   }
 
   para(): void {
+    if (this.ultima > 0 && viva()) this.pide({ tipo: 'cuenta', cuantos: 0 }).catch(() => undefined);
     this.vivo = false;
     this.fin.abort();
     clearInterval(this.latido);
@@ -83,9 +92,10 @@ export class Vigila {
       const campo = el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement ? new CampoForma(el, this.capa.raiz) : new CampoEditable(el);
       const mira = new ResizeObserver(() => { this.pinta(); });
       mira.observe(el);
-      e = { campo, texto: '', avisos: [], pedido: null, tecla: 0, reloj: undefined, mira };
+      e = { campo, texto: '', avisos: [], pedido: null, espera: false, tecla: 0, reloj: undefined, mira };
       this.campos.set(el, e);
     }
+    if (this.activo !== e) this.ultima = -1;
     this.activo = e;
     this.capa.coloca(el);
     void this.revisa(e, false);
@@ -112,6 +122,7 @@ export class Vigila {
     if (this.d.hidden) return;
     this.limpia();
     for (const e of this.campos.values()) {
+      e.campo.refresca();
       if (Date.now() - e.tecla > PAUSA) void this.revisa(e, false);
     }
     if (this.campos.size === 0) {
@@ -141,26 +152,46 @@ export class Vigila {
   }
 
   private async revisa(e: Estado, fuerza: boolean): Promise<void> {
+    if (e.espera) {
+      if (fuerza) e.pedido = null;
+      return;
+    }
     const texto = e.campo.texto();
     if (!fuerza && (texto === e.pedido || (e.pedido === null && texto === ''))) return;
     e.pedido = texto;
     let avisos: Aviso[] = [];
     if (texto.length > 1 && texto.length <= TOPE) {
       const markdown = e.campo instanceof CampoForma && /```|\]\(|^#{1,6} |^\s*>|`[^`\n]+`/m.test(texto);
+      e.espera = true;
       try {
         avisos = await this.pide<Aviso[]>({ tipo: 'revisa', texto, markdown });
       } catch {
         // El fondo de la extensión estaba despertando: se volverá a pedir en el próximo repaso.
         if (e.pedido === texto) e.pedido = null;
+        this.compruebaVida();
         return;
+      } finally {
+        e.espera = false;
       }
     }
-    if (!this.vivo || e.pedido !== texto) return;
+    if (!this.vivo || !this.campos.has(e.campo.el)) return;
+    // Mientras tanto han cambiado las reglas.
+    if (e.pedido !== texto) {
+      void this.revisa(e, false);
+      return;
+    }
     const viejos = recoloca(e.avisos, e.texto, texto);
     e.texto = texto;
     // Los que siguen igual conservan su objeto: si uno tiene la tarjeta abierta, no se cierra.
     e.avisos = avisos.map((a) => viejos.find((v) => v.ini === a.ini && v.fin === a.fin && v.regla === a.regla && v.escrito === a.escrito) ?? a);
     this.pinta();
+    // Y si lo que ha cambiado es el texto, otra vez, salvo que se esté tecleando: de eso se encarga la pausa.
+    if (e.campo.texto() !== texto && Date.now() - e.tecla > PAUSA) void this.revisa(e, false);
+  }
+
+  /** Al actualizar la extensión, lo que quedó en las páginas abiertas ya no tiene con quién hablar: se retira. */
+  private compruebaVida(): void {
+    if (!viva()) this.para();
   }
 
   private pinta(): void {
@@ -209,14 +240,19 @@ export class Vigila {
   }
 
   private ultima = -1;
+  private hubo = false;
   private cuenta(): void {
     const n = this.activo ? this.visibles(this.activo).length : 0;
-    if (n === this.ultima) return;
+    // El cero del principio no se manda: despertaría a la extensión en todas las páginas para nada.
+    if (n === this.ultima || (n === 0 && this.ultima === -1 && !this.hubo)) return;
+    this.hubo = true;
     this.ultima = n;
     this.pide({ tipo: 'cuenta', cuantos: n }).catch(() => undefined);
   }
 
   private pulsa(e: MouseEvent): void {
+    // Un clic o una tecla fingidos por la página servirían para averiguar qué palabras hay en el diccionario de la persona.
+    if (!e.isTrusted) return;
     if (this.capa.dentro(e) || e.button !== 0 || e.detail > 1) return;
     const el = editable(e.composedPath()[0] ?? null);
     const st = el && this.campos.get(el);
@@ -225,6 +261,7 @@ export class Vigila {
   }
 
   private teclea(e: KeyboardEvent): void {
+    if (!e.isTrusted) return;
     if (this.capa.dentro(e)) return;
     if (e.key === 'Escape' && this.capa.actual) {
       e.preventDefault();
@@ -235,6 +272,8 @@ export class Vigila {
     // Ctrl + punto (o Cmd + punto): el aviso donde está el cursor, o el siguiente.
     if (e.key === '.' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && this.activo) {
       const st = this.activo;
+      const foco = profundo(this.d);
+      if (!foco || !contiene(st.campo.el, foco)) return;
       const v = this.visibles(st);
       const c = st.campo.cursor() ?? 0;
       const a = v.find((x) => x.fin >= c) ?? v[0];
@@ -256,24 +295,26 @@ export class Vigila {
           if (ahora.slice(x.ini, x.fin) !== x.escrito) return false;
           const bien = await st.campo.cambia(x.ini, x.fin, nuevo);
           if (st.campo.texto() !== ahora) {
-            this.cierra(false);
+            if (bien) this.cierra(false);
             void this.revisa(st, false);
           }
-          return bien || st.campo.texto() !== ahora;
+          return bien;
         },
-        aprende: (x) => {
+        aprende: async (x) => {
+          await this.pide({ tipo: 'aprende', palabra: x.escrito });
           this.cierra(true);
-          void this.pide({ tipo: 'aprende', palabra: x.escrito }).then(() => { this.otraVez(); }, () => undefined);
+          this.otraVez();
         },
-        ignora: (x) => {
+        ignora: async (x) => {
           const k = claveDe(st.campo.texto(), x);
+          await this.pide({ tipo: 'ignora', clave: k });
           this.ignorados.add(k);
           this.cierra(true);
-          void this.pide({ tipo: 'ignora', clave: k }).catch(() => undefined);
         },
-        apaga: (x) => {
+        apaga: async (x) => {
+          await this.pide({ tipo: 'apaga', regla: x.regla });
           this.cierra(true);
-          void this.pide({ tipo: 'apaga', regla: x.regla }).then(() => { this.otraVez(); }, () => undefined);
+          this.otraVez();
         },
         cierra: (devuelve) => { this.cierra(devuelve); },
       },

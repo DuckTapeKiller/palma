@@ -9,6 +9,7 @@ const TOPE_IGNORADOS = 2000;
 export default class LucioPlugin extends Plugin implements Casa {
   ajustes: Ajustes = DE_FABRICA;
   private motor: Motor | null = null;
+  private caidas = 0;
   private barra: HTMLElement | null = null;
   private readonly cuentas = new Map<EditorView, number>();
   private pagina: PaginaDeAjustes | null = null;
@@ -76,7 +77,12 @@ export default class LucioPlugin extends Plugin implements Casa {
 
   private arranca(): Motor {
     if (!this.motor) {
-      const m = new Motor();
+      const m = new Motor(() => {
+        // Si el hilo se cae, la próxima revisión abre otro, pero no sin fin.
+        this.caidas++;
+        if (this.caidas <= 3) this.motor = null;
+        else new Notice('Lucio se ha parado. Apágalo y vuelve a encenderlo.');
+      });
       m.listo.catch((e: unknown) => {
         new Notice(`Lucio no ha podido arrancar: ${e instanceof Error ? e.message : 'error'}`);
       });
@@ -88,6 +94,10 @@ export default class LucioPlugin extends Plugin implements Casa {
 
   async cambia(c: Partial<Ajustes>): Promise<void> {
     this.ajustes = { ...this.ajustes, ...c };
+    if (c.encendido && this.caidas > 3) {
+      this.caidas = 0;
+      this.motor = null;
+    }
     this.aplica();
     await this.saveData(this.ajustes);
   }
@@ -125,8 +135,12 @@ export default class LucioPlugin extends Plugin implements Casa {
   }
 
   cuenta(vista: EditorView, cuantos: number): void {
-    if (vista.dom.isConnected) this.cuentas.set(vista, cuantos);
-    else this.cuentas.delete(vista);
+    this.cuentas.set(vista, cuantos);
+    this.pintaBarra();
+  }
+
+  olvida(vista: EditorView): void {
+    this.cuentas.delete(vista);
     this.pintaBarra();
   }
 
@@ -151,13 +165,18 @@ export default class LucioPlugin extends Plugin implements Casa {
 
   private async cambiaNota(f: TFile): Promise<void> {
     let calla = false;
-    await this.app.fileManager.processFrontMatter(f, (p: Record<string, unknown>) => {
-      if (p.lucio === false) delete p.lucio;
-      else {
-        p.lucio = false;
-        calla = true;
-      }
-    });
+    try {
+      await this.app.fileManager.processFrontMatter(f, (p: Record<string, unknown>) => {
+        if (p.lucio === false) delete p.lucio;
+        else {
+          p.lucio = false;
+          calla = true;
+        }
+      });
+    } catch {
+      new Notice('No se han podido cambiar las propiedades de esta nota: están mal escritas.');
+      return;
+    }
     new Notice(calla ? 'Lucio no revisará esta nota.' : 'Lucio revisa esta nota.');
   }
 
