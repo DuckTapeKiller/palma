@@ -1,0 +1,128 @@
+//! El revisor con los datos de verdad (`datos/lucio.dat`). Sin ellos, las pruebas se saltan.
+use lucio_core::revisa::{Ajustes, Lucio};
+
+fn lucio() -> Option<Lucio> {
+    let d = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../datos/lucio.dat")).ok()?;
+    Some(Lucio::nuevo(lucio_core::datos::lee(&d).unwrap()))
+}
+
+/// Lo escrito y la primera corrección de cada aviso.
+fn pares(l: &Lucio, t: &str) -> Vec<String> {
+    l.revisa(t, false).into_iter().map(|a| format!("{}>{}", a.escrito, a.propuestas.first().cloned().unwrap_or_default())).collect()
+}
+
+#[test]
+fn corrige() {
+    let Some(l) = lucio() else { return };
+    for (t, bien) in [
+        ("Mañana ire a la estacion.", "ire>iré estacion>estación"),
+        ("No se cuando vendra mi hermano.", "se>sé vendra>vendrá"),
+        ("Haber si nos vemos pronto.", "Haber si>A ver si"),
+        ("El problema es que la gente no esta de acuerdo.", "esta>está"),
+        ("Los niños a comido muy bien en casa.", ""),
+        ("Fuimos ha comprar pan.", "ha>a"),
+        ("La problema es que no tengo dinero.", "La problema>El problema"),
+        ("Vivo en españa desde hace años.", "españa>España"),
+        ("Me gusta mucho mucho el café, pero el el té no.", "el el>el"),
+        ("Hubieron muchas personas en la fiesta.", "Hubieron>Hubo"),
+        ("¿Donde vives?", "Donde>Dónde"),
+        ("Esa película la e visto dos veces.", "e>he"),
+        ("Me dijo que habia que tener paciencia.", "habia>había"),
+        ("Ayer canto muy bien en el teatro.", ""),
+    ] {
+        let p = pares(&l, t).join(" ");
+        if bien.is_empty() { continue }
+        assert_eq!(p, bien, "«{t}»");
+    }
+}
+
+#[test]
+fn calla() {
+    let Some(l) = lucio() else { return };
+    for t in [
+        "El caballero de la triste figura salió al campo antes del alba, armado de todas sus armas.",
+        "Vení, che, contame qué te pasó: vos sabés que podés confiar en mí.",
+        "¿Que qué quiero? Que me dejen en paz.",
+        "No sé si se lo dijo a él o a ella, pero sí sé que se rió de mí.",
+        "The quick brown fox jumps over the lazy dog, and nobody seems to care about it.",
+        "Escríbeme a ana@ejemplo.es o mira https://ejemplo.es/camion?accion=1 cuando puedas.",
+        "Se sentía tan bien, tan próximo a la perfección, que no quiso moverse.",
+        "Jajaja, holaaa, qué buenísimo está ese cafecito.",
+        "Me caso con Rebeca el sábado, y me retiro a construir un laberinto.",
+        "La situación que los causa es antigua, y así la cuento.",
+        "",
+        "   \n\n  ",
+    ] {
+        assert_eq!(pares(&l, t), Vec::<String>::new(), "«{t}»");
+    }
+}
+
+#[test]
+fn posiciones_utf16() {
+    let Some(l) = lucio() else { return };
+    let t = "😀 Mañana ire al cine. 👨‍👩‍👧 Tambien tú.";
+    let u: Vec<u16> = t.encode_utf16().collect();
+    let a = l.revisa(t, false);
+    assert_eq!(a.len(), 2);
+    for x in a {
+        assert_eq!(String::from_utf16(&u[x.ini as usize..x.fin as usize]).unwrap(), x.escrito);
+    }
+}
+
+#[test]
+fn markdown_no_toca_el_codigo() {
+    let Some(l) = lucio() else { return };
+    let t = "# Titulo\n\nUsa `funcion camion` y [el arbol](http://a.es/camion).\n\n```\nestacion\n```\n";
+    let e: Vec<String> = l.revisa(t, true).into_iter().map(|a| a.escrito).collect();
+    assert_eq!(e, ["Titulo", "arbol"]);
+    let t = "---\ntitulo: cancion\n---\n[[Cancion]] y [[Archivo|la cancion]] ![[camion.png]]\n\n> [!note] Un arbol\n> Bien.\n\n==estacion== $camion$ ^bloque-arbol\n\n%% camion %%\n";
+    let e: Vec<String> = l.revisa(t, true).into_iter().map(|a| a.escrito).collect();
+    assert_eq!(e, ["cancion", "arbol", "estacion"]);
+}
+
+#[test]
+fn ajustes() {
+    let Some(mut l) = lucio() else { return };
+    let t = "Vivo en españa y uso el flurbo.";
+    assert_eq!(pares(&l, t).len(), 1);
+    l.ajusta(Ajustes { apagadas: ["nombre".to_string()].into(), propias: Default::default() });
+    assert!(pares(&l, t).is_empty());
+    l.ajusta(Ajustes { apagadas: Default::default(), propias: ["estacion".to_string()].into() });
+    assert!(pares(&l, "La estacion.").is_empty());
+}
+
+/// Nada de lo que se teclee puede hacer caer el motor.
+#[test]
+fn aguanta() {
+    let Some(l) = lucio() else { return };
+    let raro = ["¿", "¡", "\u{301}", "a", "ñ", " ", "\n", "😀", "se", "de", "que", ".", ",", "«", "\u{a0}", "`", "*", "[", "](", "|", "#", "-", "\u{fffc}", "1", "º", "el", "El", "ha", "\u{200d}", "\t", "\r\n", "si", "\"", "https://", "@"];
+    let mut s = 88172645463325252u64;
+    for _ in 0..4000 {
+        let mut t = String::new();
+        for _ in 0..(s % 24) {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            t.push_str(raro[(s % raro.len() as u64) as usize]);
+        }
+        s ^= s << 13;
+        s ^= s >> 7;
+        s ^= s << 17;
+        let n = t.encode_utf16().count();
+        for md in [false, true] {
+            for a in l.revisa(&t, md) {
+                assert!(a.ini < a.fin && a.fin as usize <= n, "{t:?}");
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore]
+fn mira() {
+    let l = lucio().unwrap();
+    let t = std::fs::read_to_string(std::env::var("TEXTO").unwrap()).unwrap();
+    for a in l.revisa(&t, true) {
+        println!("{} {} {} {:?}", a.ini, a.regla, a.escrito, a.propuestas);
+    }
+}

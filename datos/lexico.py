@@ -31,6 +31,11 @@ for l in open(U,encoding='utf8'):
 cta={}
 for l in open(C,encoding='utf8'):
     w,a,b=l.rstrip('\n').split('\t'); cta[w]=(int(a),int(b))
+# UniMorph recoge también erratas sin tilde (dia, comics): si la forma con ella es mucho más corriente, fuera
+bien={}
+for w,o in dic.items():
+    if o=='d' and st(w)!=w: bien[st(w)]=max(bien.get(st(w),0),cta.get(w,(0,0))[0])
+for w in [w for w,o in dic.items() if o=='u' and st(w)==w and bien.get(w,0)>=20*(cta.get(w,(0,0))[0]+1)]: del dic[w]
 cla={}
 for l in open(L,encoding='utf8'):
     w,ts=l.rstrip('\n').split('\t'); m={}

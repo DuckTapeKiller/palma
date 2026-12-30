@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Lucio</title>
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <main class="menu">
+      <header>
+        <img src="iconos/48.png" width="36" height="36" alt="" />
+        <div>
+          <h1>Lucio</h1>
+          <p id="estado" class="suave" role="status"></p>
+        </div>
+      </header>
+      <label class="regla">
+        <span>Revisar lo que escribo</span>
+        <span class="suave">En todas las páginas</span>
+        <input id="encendido" type="checkbox" role="switch" />
+      </label>
+      <label class="regla">
+        <span>Revisar en esta página</span>
+        <span id="dominio" class="suave"></span>
+        <input id="sitio" type="checkbox" role="switch" />
+      </label>
+      <footer>
+        <p class="suave">Pulsa una palabra subrayada para corregirla, o <kbd id="tecla">Ctrl .</kbd> para ir a la siguiente.</p>
+        <button id="ajustes" type="button">Reglas, diccionario y ajustes</button>
+      </footer>
+    </main>
+    <script src="menu.js"></script>
+  </body>
+</html>

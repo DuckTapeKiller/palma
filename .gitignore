@@ -4,3 +4,7 @@ target/
 dist/
 *.log
 .DS_Store
+motor/
+dist-pruebas/
+capturas/
+obsidian/main.js

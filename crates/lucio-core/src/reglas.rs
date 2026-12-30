@@ -277,7 +277,7 @@ fn seguras(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
             "cuantos" => "cuántos",
             "cuantas" => "cuántas",
             "que" if j > i && w != "a" && s == '?' => "qué",
-            "que" if j == i && s == '?' && !en(sig, "no si sí ya yo tú él ella el la los las un una nadie todo") && x.palabra(i + 1) && !x.c(i + 1).is_some_and(|c| c.tiene("VS")) => "qué",
+            "que" if j == i && s == '?' && !en(sig, "no si sí ya yo tú él ella el la los las un una nadie todo soy estoy qué quién quiénes cómo cuándo dónde cuál cuáles cuánto cuánta cuántos cuántas por") && x.palabra(i + 1) && !x.c(i + 1).is_some_and(|c| c.tiene("VS")) => "qué",
             "que" if j == i && s == '!' && x.llana(i + 1) && (en(sig, "bien mal tal va pena risa") || x.c(i + 1).is_some_and(|c| c.solo(&["N", "A"]) && !c.tiene("ADV"))) => "qué",
             _ => "",
         };
@@ -301,7 +301,7 @@ fn seguras(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
         x.pon(o, i, i + 1, TILDE_CONTEXTO, "«Tú», la persona, lleva tilde.", &["tú"]);
         return;
     }
-    if w == "el" && (x.abre(i) || prep) && en(sig, "me le les nos es era fue tiene tenía está estaba dijo dice quiere puede sabe hizo vino ha había") && !(prep && en(sig, "es era fue")) && x.palabra(i + 2) {
+    if w == "el" && (x.abre(i) || prep) && en(sig, "me le les nos es era fue tiene tenía está estaba dijo dice quiere puede sabe hizo ha había") && !(prep && en(sig, "es era fue")) && x.palabra(i + 2) {
         // «El ha sido», pero no «el es que», «el era».
         if !(en(sig, "es era fue ha había") && !x.abre(i)) {
             x.pon(o, i, i + 1, TILDE_CONTEXTO, "«Él», la persona, lleva tilde.", &["él"]);
@@ -328,6 +328,7 @@ fn seguras(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
         "si" if fin && !en(ant, "« “ \" ( un el por") => "sí",
         "mi" if prep && (x.acaba(i + 1) || en(sig, "me no también tampoco y o respecta")) => "mí",
         "el" if prep && (fin || en(sig, "no también mismo") && x.acaba(i + 2)) && ant != "según" => "él",
+        "si" if sig == "que" && en(ant, "eso esto yo él ella ellos ahora aunque ahí") && x.c(i + 2).is_some_and(|c| c.verbo > 0) => "sí",
         "tu" if fin && !en(ant, "\" « “") => "tú",
         "mas" if fin => "más",
         "que" if sig == "?" && !en(ant, "el la los las lo") => "qué",
@@ -457,6 +458,11 @@ fn articulo(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     }
     // «Un poco», «lo mucho», «los sin techo», «la uno»: el determinante no lo es.
     if en(x.ant(i, 1), "lo uno tan muy") || d == "mucho" && x.ant(i, 1) != "" && en(x.ant(i, 1), "no me te se") {
+        return;
+    }
+    // «La cuento», «lo que los causa»: un pronombre y un verbo. «Sesenta y un años»: un numeral.
+    let puede_verbo = w.strip_suffix(['o', 'a', 'e']).is_some_and(|r| ["ar", "er", "ir"].iter().any(|t| x.lx.busca(&format!("{r}{t}")).is_some()) || r.contains("ue") && x.lx.busca(&format!("{}ar", r.replacen("ue", "o", 1))).is_some());
+    if en(d, "la los las") && puede_verbo && !en(x.ant(i, 1), "de en con por para a sobre desde hasta sin y") || en(d, "un una") && x.ant(i, 1) == "y" && e.numero == Some('p') {
         return;
     }
     if let Some((fila, col)) = DET.iter().find_map(|f| f.iter().position(|y| *y == d && !y.is_empty()).map(|p| (f, p))) {

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucio: ajustes</title>
+    <link rel="icon" href="iconos/32.png" />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <main class="ajustes">
+      <header>
+        <img src="iconos/128.png" width="60" height="60" alt="" />
+        <div>
+          <h1>Lucio</h1>
+          <p class="suave">Corrector de español. Todo ocurre en este ordenador: lo que escribes no se envía ni se guarda.</p>
+        </div>
+      </header>
+      <p id="fallo" class="caja" role="alert" hidden></p>
+      <section class="caja">
+        <h2 id="t-prueba">Pruébalo aquí</h2>
+        <p class="suave">Pulsa una palabra subrayada para ver la corrección. Con el teclado: <kbd id="tecla">Ctrl .</kbd></p>
+        <textarea id="prueba" aria-labelledby="t-prueba" lang="es" spellcheck="false"></textarea>
+      </section>
+      <div class="dos">
+          <section class="caja">
+            <h2>Tu diccionario</h2>
+            <p class="suave">Palabras que Lucio dará por buenas. Puedes pegar varias, separadas por comas o por líneas.</p>
+            <form id="nueva" class="fila" data-lucio="no">
+              <input id="palabra" type="text" aria-label="Palabra nueva" autocomplete="off" spellcheck="false" />
+              <button class="fuerte" type="submit">Añadir</button>
+            </form>
+            <ul id="palabras" class="lista"></ul>
+            <p id="sin-palabras" class="suave">Todavía no has añadido ninguna.</p>
+          </section>
+          <section class="caja">
+            <h2>Páginas donde no se revisa</h2>
+            <p class="suave">Se apagan desde el botón de Lucio, con la página abierta.</p>
+            <ul id="sitios" class="lista"></ul>
+            <p id="sin-sitios" class="suave">Se revisa en todas.</p>
+          </section>
+          <section class="caja">
+            <h2>Avisos ignorados</h2>
+            <p id="ignorados" class="suave"></p>
+            <div class="fila"><button id="recupera" type="button">Volver a mostrarlos</button></div>
+          </section>
+      </div>
+      <section class="caja">
+        <h2>Qué se revisa</h2>
+        <div id="reglas"></div>
+      </section>
+    </main>
+    <script src="ajustes.js"></script>
+  </body>
+</html>

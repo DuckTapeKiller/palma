@@ -1,7 +1,7 @@
 //! Del texto que escribe la persona a párrafos, fichas y frases.
 //! La lectura de Markdown sigue la de Harper (Automattic, Apache-2.0): se apoya en pulldown-cmark y deja fuera el código,
 //! las direcciones y las marcas de formato.
-use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
+use pulldown_cmark::{LinkType, Event, Options, Parser, Tag, TagEnd};
 
 /// Ocupa el lugar de algo que no se revisa: código, una fórmula, una imagen.
 pub const HUECO: char = '\u{FFFC}';
@@ -84,8 +84,10 @@ pub fn parrafos_markdown(t: &str) -> Vec<Parrafo> {
         let mudo = pila.iter().any(|x| *x);
         match ev {
             Event::Start(tag) => {
-                let calla = matches!(tag, Tag::CodeBlock(_) | Tag::MetadataBlock(_) | Tag::Image { .. } | Tag::HtmlBlock);
-                if matches!(tag, Tag::Image { .. }) && !mudo {
+                // Un enlace [[Nota]] sin otro texto es el nombre de un archivo: corregirlo lo rompería.
+                let nota = matches!(tag, Tag::Link { link_type: LinkType::WikiLink { has_pothole: false }, .. });
+                let calla = nota || matches!(tag, Tag::CodeBlock(_) | Tag::MetadataBlock(_) | Tag::Image { .. } | Tag::HtmlBlock);
+                if (nota || matches!(tag, Tag::Image { .. })) && !mudo {
                     p.pon(HUECO, u16s[r.start]);
                 }
                 if !matches!(tag, Tag::Emphasis | Tag::Strong | Tag::Strikethrough | Tag::Link { .. } | Tag::Image { .. } | Tag::Superscript | Tag::Subscript) {
@@ -126,6 +128,14 @@ pub fn parrafos_markdown(t: &str) -> Vec<Parrafo> {
     // Los comentarios de Obsidian (%% … %%) tampoco se revisan.
     for p in &mut o {
         let l = &mut p.letras;
+        // «[!note] Título», al principio de una cita destacada, y «^marca», al final de un párrafo.
+        if l.starts_with(&['[', '!']) && let Some(f) = l.iter().take(40).position(|c| *c == ']') {
+            l[..=f].fill(' ');
+        }
+        let fin = l.iter().rposition(|c| !c.is_whitespace()).map_or(0, |x| x + 1);
+        if let Some(a) = l[..fin].iter().rposition(|c| *c == '^' || c.is_whitespace()).filter(|a| l[*a] == '^' && a + 1 < fin && l[a + 1..fin].iter().all(|c| c.is_alphanumeric() || *c == '-')) {
+            l[a..fin].fill(HUECO);
+        }
         let mut dentro = false;
         let mut i = 0;
         while i < l.len() {

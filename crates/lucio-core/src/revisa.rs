@@ -296,17 +296,34 @@ impl Lucio {
         let caja = |w: &str| if empieza_mayuscula(&escrito) { mayuscula(w) } else { w.to_string() };
         let ventaja = p[mejor] - p[esc];
         let igual = sin_tilde(bien) == sin_tilde(&u.escrita);
+        let (ant, sig) = (u.en.checked_sub(1).map_or("", |i| x.t(i)), x.t(u.en + u.ancho));
+        let dos = match (u.escrita.as_str(), bien.as_str()) {
+            // «Rió» se escribía así hasta 2010 y nada tiene que ver con los ríos.
+            _ if matches!(x.t(u.en), "rió" | "lió" | "fió" | "crió" | "guió" | "pió" | "huí" | "guié" | "lié" | "crié") => return,
+            // «Él» con tilde solo se discute delante de una palabra que pudiera ser su nombre.
+            ("él", _) if !x.palabra(u.en + 1) || matches!(sig, "que" | "de" | "no" | "se" | "me" | "te" | "lo" | "la" | "le" | "y" | "también" | "mismo" | "a" | "en") => return,
+            // «Se calló» y «se cayó», «ay de mí»: valen las dos.
+            ("calló", _) if ant == "se" && !matches!(sig, "de" | "al" | "del" | "por" | "en") => return,
+            ("ay", _) if sig == "de" => return,
+            // «¿Que qué quiero?»
+            ("que", _) if lleva_tilde(sig) && matches!(sin_tilde(sig).as_str(), "que" | "quien" | "como" | "cuando" | "donde" | "cual" | "cuanto") => return,
+            // «Me caso», «me retiro»: con «me», la primera persona es lo esperable.
+            (e, b) if ant == "me" && e.ends_with('o') && b.ends_with('ó') => 2.0,
+            ("tan bien", _) => 4.0,
+            _ => 0.0,
+        };
         // «Tan bien», «por que»: quien escribe dos palabras rara vez quería una.
-        let suelta = if u.escrita.contains(' ') && !bien.contains(' ') { 2.0 } else { 0.0 };
+        let suelta = dos + if u.escrita.contains(' ') && !bien.contains(' ') { 2.0 } else { 0.0 };
         const INTERROGA: [&str; 13] = ["qué", "quién", "quiénes", "cómo", "cuándo", "dónde", "cuál", "cuáles", "cuánto", "cuánta", "cuántos", "cuántas", "por qué"];
         let interroga = if INTERROGA.contains(&u.escrita.as_str()) { 2.0 } else { 0.0 };
         let (umbral, regla, mensaje) = if !igual {
             (m.umbrales[2] + suelta + interroga, PARECIDA, format!("Suenan igual, pero por la frase aquí parece que va «{bien}»."))
         } else if !lleva_tilde(&u.escrita) {
-            (cos.falta, TILDE_CONTEXTO, format!("Por la frase, aquí parece que va «{bien}», con tilde."))
+            (cos.falta + dos, TILDE_CONTEXTO, format!("Por la frase, aquí parece que va «{bien}», con tilde."))
         } else {
             let r = if lleva_tilde(bien) { format!("Por la frase, aquí parece que va «{bien}».") } else { format!("Por la frase, aquí parece que va «{bien}», sin tilde.") };
-            (m.umbrales[1] + interroga, TILDE_CONTEXTO, r)
+            // Nadie pone por descuido la tilde de «entré» o «tardó».
+            (m.umbrales[1] + interroga + if u.escrita.ends_with(['é', 'ó']) && u.ancho == 1 && u.escrita.chars().count() > 3 { 1.5 } else { 0.0 }, TILDE_CONTEXTO, r)
         };
         if ventaja > umbral {
             o.push(Hallazgo { ini, fin, regla, mensaje, propuestas: vec![caja(bien)] });
@@ -370,7 +387,17 @@ impl Lucio {
                 return;
             }
         }
-        if self.nombre_en_minuscula(t, b, hay, &mut pon) || derivada(lx, b) || estirada(b) {
+        if self.nombre_en_minuscula(t, b, hay, &mut pon) {
+            return;
+        }
+        if let Some(s) = self.falta_segura(b) {
+            // «Rue» no es «rúe»: una forma corta y rarísima no se propone.
+            if n > 4 || lx.busca(&s).is_some_and(|e| e.frec >= 6) {
+                pon(TILDE, "Le falta la tilde.".into(), vec![como(t, &s)]);
+            }
+            return;
+        }
+        if derivada(lx, b) || estirada(b) {
             return;
         }
         if b.contains('-') {
@@ -378,13 +405,6 @@ impl Lucio {
             let mal: Vec<&str> = b.split('-').filter(|p| p.chars().count() > 3 && lx.busca(p).is_none() && !derivada(lx, p)).collect();
             if let [p] = mal[..] && let Some(s) = self.falta_segura(p) {
                 pon(TILDE, "Le falta la tilde.".into(), vec![como(t, &b.replace(p, &s))]);
-            }
-            return;
-        }
-        if let Some(s) = self.falta_segura(b) {
-            // «Rue» no es «rúe»: una forma corta y rarísima no se propone.
-            if n > 4 || lx.busca(&s).is_some_and(|e| e.frec >= 6) {
-                pon(TILDE, "Le falta la tilde.".into(), vec![como(t, &s)]);
             }
             return;
         }

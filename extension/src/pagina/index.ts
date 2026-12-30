@@ -1,0 +1,39 @@
+import { lee } from '../ajustes';
+import { ext } from '../ext';
+import { pide } from '../pide';
+import { Vigila } from './vigila';
+
+let v: Vigila | null = null;
+
+/** El dominio que cuenta es el de la pestaña, también dentro de un marco. */
+function dominio(): string {
+  try {
+    return window.top?.location.hostname ?? location.hostname;
+  } catch {
+    const a = location.ancestorOrigins as DOMStringList | undefined;
+    const raiz = a?.[a.length - 1];
+    return raiz ? new URL(raiz).hostname : location.hostname;
+  }
+}
+
+async function ajusta(): Promise<void> {
+  const a = await lee();
+  const si = a.encendido && !a.sitios.includes(dominio());
+  if (!si) {
+    v?.para();
+    v = null;
+    return;
+  }
+  v ??= new Vigila(document, pide);
+  v.ponIgnorados(a.ignorados);
+}
+
+ext.storage.onChanged.addListener((c, area) => {
+  if (area !== 'local') return;
+  void ajusta().then(() => {
+    // Se da un momento al fondo para que ponga al día el motor.
+    if ('reglas' in c || 'palabras' in c) setTimeout(() => v?.otraVez(), 200);
+  });
+});
+
+void ajusta();

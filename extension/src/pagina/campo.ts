@@ -1,0 +1,271 @@
+/**
+ * Un sitio donde se escribe: `<textarea>`, `<input>` o un editor con `contenteditable`. Da su texto, dice dónde está cada tramo en la
+ * pantalla y cambia un tramo por otro. Qué editores hay y cómo aceptan un cambio está aprendido de Harper (`lint-framework`, Apache-2.0).
+ */
+export interface Campo {
+  readonly el: HTMLElement;
+  texto(): string;
+  rects(ini: number, fin: number): DOMRect[];
+  cambia(ini: number, fin: number, nuevo: string): Promise<boolean>;
+  /** Posición del cursor en el texto, o null si no está en el campo o hay algo seleccionado. */
+  cursor(): number | null;
+  suelta(): void;
+}
+
+/** Ocupa el lugar de lo que no se revisa: código, imágenes, menciones. El motor lo conoce. */
+const HUECO = '\uFFFC';
+
+/**
+ * `execCommand` está anticuado, pero no tiene sustituto: es lo único que cambia un campo respetando el «deshacer» y avisando a la
+ * página como si se hubiera tecleado. Todos los navegadores lo mantienen por eso.
+ */
+function inserta(el: HTMLElement, texto: string): void {
+  const d = el.ownerDocument as unknown as { execCommand(orden: string, ui: boolean, valor: string): boolean };
+  d.execCommand('insertText', false, texto);
+}
+
+const espera = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+// ─── textarea e input ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const COPIA = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'fontStretch', 'letterSpacing', 'wordSpacing', 'lineHeight', 'textTransform', 'textIndent', 'textAlign', 'tabSize', 'direction', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'wordBreak', 'overflowWrap'] as const;
+
+type Forma = HTMLTextAreaElement | HTMLInputElement;
+
+export class CampoForma implements Campo {
+  /** Un doble invisible del campo, con el mismo texto y la misma letra, donde medir. */
+  private readonly espejo: HTMLDivElement;
+  private readonly nodo: Text;
+  private estilo = '';
+
+  constructor(
+    readonly el: Forma,
+    capa: ShadowRoot,
+  ) {
+    const d = capa.ownerDocument;
+    this.espejo = d.createElement('div');
+    this.espejo.className = 'espejo';
+    this.nodo = d.createTextNode('');
+    this.espejo.append(this.nodo);
+    capa.append(this.espejo);
+  }
+
+  texto(): string {
+    return this.el.value;
+  }
+
+  private copia(): { x: number; y: number; ex: number; ey: number } {
+    const c = getComputedStyle(this.el);
+    const area = this.el instanceof HTMLTextAreaElement;
+    const r = this.el.getBoundingClientRect();
+    const [w, h] = [this.el.offsetWidth || r.width, this.el.offsetHeight || r.height];
+    // La barra de desplazamiento estrecha el texto.
+    const barra = area ? this.el.offsetWidth - this.el.clientWidth - parseFloat(c.borderLeftWidth) - parseFloat(c.borderRightWidth) : 0;
+    const e = `${COPIA.map((k) => c[k]).join('|')}|${w}|${barra}`;
+    if (e !== this.estilo) {
+      this.estilo = e;
+      const s = this.espejo.style;
+      for (const k of COPIA) s[k] = c[k];
+      s.borderStyle = 'solid';
+      s.borderColor = 'transparent';
+      s.boxSizing = 'border-box';
+      s.whiteSpace = area ? 'pre-wrap' : 'pre';
+      if (area) s.overflowWrap = 'break-word';
+      s.width = area ? `${w - Math.max(0, barra)}px` : 'max-content';
+    }
+    if (this.nodo.data !== this.el.value) this.nodo.data = this.el.value;
+    const m = this.espejo.getBoundingClientRect();
+    const [ex, ey] = [w ? r.width / w : 1, h ? r.height / h : 1];
+    // Un input centra el texto en su altura; el espejo, no.
+    const baja = area ? 0 : (h - m.height) / 2;
+    return { x: r.left - (m.left + this.el.scrollLeft) * ex, y: r.top - (m.top + this.el.scrollTop - baja) * ey, ex, ey };
+  }
+
+  rects(ini: number, fin: number): DOMRect[] {
+    const { x, y, ex, ey } = this.copia();
+    if (fin > this.nodo.length) return [];
+    const r = this.el.ownerDocument.createRange();
+    r.setStart(this.nodo, ini);
+    r.setEnd(this.nodo, fin);
+    return Array.from(r.getClientRects(), (q) => new DOMRect(q.left * ex + x, q.top * ey + y, q.width * ex, q.height * ey));
+  }
+
+  async cambia(ini: number, fin: number, nuevo: string): Promise<boolean> {
+    const antes = this.el.value;
+    const bien = antes.slice(0, ini) + nuevo + antes.slice(fin);
+    this.el.focus({ preventScroll: true });
+    this.el.setSelectionRange(ini, fin);
+    inserta(this.el, nuevo);
+    await espera(0);
+    if (this.el.value === antes) {
+      this.el.setRangeText(nuevo, ini, fin, 'end');
+      this.el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: nuevo }));
+    }
+    return this.el.value === bien;
+  }
+
+  cursor(): number | null {
+    const { selectionStart: a, selectionEnd: b } = this.el;
+    return a !== null && a === b ? a : null;
+  }
+
+  suelta(): void {
+    this.espejo.remove();
+  }
+}
+
+// ─── contenteditable ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+interface Pieza {
+  nodo: Text;
+  ini: number;
+}
+
+const BLOQUE = /^(block|list-item|table|table-row|table-cell|flex|grid|flow-root)/;
+const MUDOS = new Set(['CODE', 'PRE', 'KBD', 'SAMP', 'SCRIPT', 'STYLE', 'IMG', 'SVG', 'svg', 'VIDEO', 'AUDIO', 'IFRAME', 'CANVAS', 'BUTTON', 'SELECT', 'INPUT', 'TEXTAREA', 'MATH', 'math']);
+
+export class CampoEditable implements Campo {
+  private piezas: Pieza[] = [];
+
+  constructor(readonly el: HTMLElement) {}
+
+  /** Recorre el editor y arma su texto: una línea por bloque, y un hueco donde hay algo que no es texto. */
+  texto(): string {
+    const p: Pieza[] = [];
+    let t = '';
+    const salto = (): void => {
+      if (t && !t.endsWith('\n')) t += '\n';
+    };
+    const baja = (n: Node, pre: boolean): void => {
+      if (n.nodeType === Node.TEXT_NODE) {
+        const x = n as Text;
+        if (x.data) {
+          p.push({ nodo: x, ini: t.length });
+          // Fuera de los bloques preformateados, un salto de línea en el HTML es un espacio.
+          t += pre ? x.data : x.data.replace(/[\n\r\t]/g, ' ');
+        }
+        return;
+      }
+      if (n.nodeType !== Node.ELEMENT_NODE) return;
+      const e = n as HTMLElement;
+      if (e.tagName === 'BR') {
+        t += '\n';
+        return;
+      }
+      const c = getComputedStyle(e);
+      if (c.display === 'none' || c.visibility === 'hidden') return;
+      const bloque = e !== this.el && BLOQUE.test(c.display);
+      if (bloque) salto();
+      if (MUDOS.has(e.tagName) || (e !== this.el && e.getAttribute('contenteditable') === 'false')) t += HUECO;
+      else for (const h of e.childNodes) baja(h, c.whiteSpace.startsWith('pre') || c.whiteSpace === 'break-spaces');
+      if (bloque) salto();
+    };
+    baja(this.el, false);
+    this.piezas = p;
+    // El espacio duro lo pone el propio editor al teclear dos espacios o al final de línea.
+    return t.replace(/\u00a0/g, ' ');
+  }
+
+  private punto(i: number, fin: boolean): { nodo: Text; en: number } | null {
+    let [a, b] = [0, this.piezas.length - 1];
+    while (a <= b) {
+      const m = (a + b) >> 1;
+      const p = this.piezas[m];
+      if (!p) return null;
+      const f = p.ini + p.nodo.length;
+      if (fin ? i <= p.ini : i < p.ini) b = m - 1;
+      else if (fin ? i > f : i >= f) a = m + 1;
+      else return { nodo: p.nodo, en: i - p.ini };
+    }
+    return null;
+  }
+
+  private tramo(ini: number, fin: number): Range | null {
+    const [a, b] = [this.punto(ini, false), this.punto(fin, true)];
+    if (!a || !b) return null;
+    if (!a.nodo.isConnected || !b.nodo.isConnected) return null;
+    const r = this.el.ownerDocument.createRange();
+    try {
+      r.setStart(a.nodo, a.en);
+      r.setEnd(b.nodo, b.en);
+    } catch {
+      return null;
+    }
+    return r;
+  }
+
+  rects(ini: number, fin: number): DOMRect[] {
+    const r = this.tramo(ini, fin);
+    return r ? Array.from(r.getClientRects()).filter((x) => x.width > 0) : [];
+  }
+
+  private seleccion(): Selection | null {
+    const raiz = this.el.getRootNode() as Document | (ShadowRoot & { getSelection?: () => Selection | null });
+    return ('getSelection' in raiz && raiz.getSelection ? raiz.getSelection() : null) ?? this.el.ownerDocument.getSelection();
+  }
+
+  async cambia(ini: number, fin: number, nuevo: string): Promise<boolean> {
+    const antes = this.texto();
+    const bien = antes.slice(0, ini) + nuevo + antes.slice(fin);
+    const r = this.tramo(ini, fin);
+    const s = this.seleccion();
+    if (!r || !s) return false;
+    this.el.focus({ preventScroll: true });
+    s.removeAllRanges();
+    s.addRange(r);
+    // Los editores se enteran de la selección por un suceso que llega después; Slate, además, se toma una décima de segundo.
+    await espera(this.el.matches('[data-slate-editor]') ? 160 : 40);
+    // Como al teclear: primero se avisa al editor de lo que va a pasar; si no lo hace él, lo hace el navegador.
+    const init: InputEventInit = { bubbles: true, cancelable: true, composed: true, inputType: 'insertText', data: nuevo, targetRanges: [new StaticRange(r)] };
+    // En Firefox la página no puede leer un objeto hecho por una extensión: allí va como texto tecleado, sin él.
+    if (!('wrappedJSObject' in globalThis)) {
+      init.inputType = 'insertReplacementText';
+      init.dataTransfer = new DataTransfer();
+      init.dataTransfer.setData('text/plain', nuevo);
+    }
+    const aviso = new InputEvent('beforeinput', init);
+    this.el.dispatchEvent(aviso);
+    if (!aviso.defaultPrevented) inserta(this.el, nuevo);
+    for (let i = 0; i < 10 && this.texto() === antes; i++) await espera(20);
+    return this.texto() === bien;
+  }
+
+  cursor(): number | null {
+    const s = this.seleccion();
+    if (!s || !s.isCollapsed || !s.anchorNode || !this.el.contains(s.anchorNode)) return null;
+    const p = this.piezas.find((x) => x.nodo === s.anchorNode);
+    return p ? p.ini + s.anchorOffset : null;
+  }
+
+  suelta(): void {
+    this.piezas = [];
+  }
+}
+
+// ─── qué se vigila ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const PRIVADO = /user|usuario|login|mail|correo|phone|tel[eé]?f|url|web|search|buscar|busca|query|code|c[oó]digo|captcha|zip|postal|card|tarjeta|iban|cvc|address|direcci|city|ciudad|country|pa[ií]s|first.?name|last.?name|nombre|apellido|dni|nif|token|clave|pass/i;
+
+/** El elemento editable que hay que vigilar al enfocar `e`, o null. */
+export function editable(e: EventTarget | null): HTMLElement | null {
+  if (!(e instanceof HTMLElement)) return null;
+  if (e.getAttribute('data-lucio') === 'no' || e.closest('[data-lucio="no"]')) return null;
+  if (e instanceof HTMLTextAreaElement) {
+    // Los editores de código esconden un textarea por donde entra el teclado.
+    const codigo = e.closest('.monaco-editor, .CodeMirror, .ace_editor, .xterm');
+    return e.readOnly || e.disabled || codigo || e.offsetHeight < 12 ? null : e;
+  }
+  if (e instanceof HTMLInputElement) {
+    if (e.type !== 'text' || e.readOnly || e.disabled || e.getAttribute('spellcheck') === 'false') return null;
+    if (e.getAttribute('role') === 'combobox' || e.list || e.inputMode === 'numeric' || e.inputMode === 'url' || e.inputMode === 'email') return null;
+    const pista = [e.name, e.id, e.autocomplete, e.placeholder, e.getAttribute('aria-label')].filter((x) => x && x !== 'off' && x !== 'on').join(' ');
+    // Un título sí; un buscador, un nombre o una contraseña, no.
+    return PRIVADO.test(pista) || e.offsetWidth < 160 ? null : e;
+  }
+  if (!e.isContentEditable) return null;
+  let r = e;
+  while (r.parentElement?.isContentEditable) r = r.parentElement;
+  if (r.closest('.cm-editor, .monaco-editor, .ace_editor') || r.matches('[role="combobox"], [role="searchbox"]')) return null;
+  const terco = r.matches('[data-lexical-editor], [data-slate-editor], .ql-editor, .ProseMirror, .ck-editor__editable, .mce-content-body, .public-DraftEditor-content, .editor-styles-wrapper *') || /^(mail\.google|outlook\.)/.test(location.hostname);
+  return r.getAttribute('spellcheck') === 'false' && !terco ? null : r;
+}

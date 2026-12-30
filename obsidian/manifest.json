@@ -1,0 +1,10 @@
+{
+  "id": "lucio",
+  "name": "Lucio",
+  "version": "1.0.0",
+  "minAppVersion": "1.14.0",
+  "description": "Ortografía, tildes y gramática del español mientras escribes. Todo ocurre en tu ordenador.",
+  "author": "CasaAmarillaRoja",
+  "authorUrl": "https://github.com/CasaAmarillaRoja",
+  "isDesktopOnly": false
+}
