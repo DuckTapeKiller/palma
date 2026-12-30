@@ -1,0 +1,11 @@
+[package]
+name = "lucio-core"
+description = "Motor de Lucio: ortografía, tildes, gramática y puntuación del español."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+fst = { version = "0.4.7", features = ["levenshtein"] }
+pulldown-cmark = { version = "0.13.3", default-features = false }

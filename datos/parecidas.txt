@@ -1,0 +1,220 @@
+# Palabras que suenan igual, o casi, y se confunden al escribir. Cada línea es un grupo entre cuyas formas decide el contexto.
+# Las formas que solo se distinguen por la tilde se añaden solas. Dos palabras separadas cuentan como una forma (si no / sino).
+a | ha | ah
+e | he | eh
+as | has | haz
+hay | ahí | ay
+haber | a ver
+haya | halla
+hayas | hallas
+hayan | hallan
+hallamos | hayamos
+hecho | echo
+hecha | echa
+hechas | echas
+hechos | echos
+vez | ves
+voz | vos
+vaya | valla
+vayas | vallas
+vayan | vallan
+tuvo | tubo
+tuve | tube
+tuvieron | tubieron
+tuviera | tubiera
+hola | ola
+holas | olas
+hasta | asta
+hora | ora
+onda | honda
+ondas | hondas
+hojear | ojear
+abría | habría
+abrían | habrían
+abrías | habrías
+abrá | habrá
+abrán | habrán
+abré | habré
+abre | habré
+hubo | uvo
+huso | uso
+husos | usos
+bello | vello
+bellos | vellos
+bienes | vienes
+bota | vota
+botar | votar
+botas | votas
+botan | votan
+boto | voto
+botos | votos
+botó | votó
+botaron | votaron
+botando | votando
+botado | votado
+botante | votante
+cayó | calló
+cayo | callo
+cayos | callos
+cayado | callado
+cayeron | callaron
+rayado | rallado
+rayar | rallar
+rayo | rallo
+raya | ralla
+desecho | deshecho
+desechos | deshechos
+desecha | deshecha
+grabar | gravar
+grabado | gravado
+grabe | grave
+graba | grava
+rebelar | revelar
+rebeló | reveló
+rebela | revela
+rebelado | revelado
+rebelan | revelan
+rebelarse | revelarse
+cabo | cavo
+cabe | cave
+baca | vaca
+bacas | vacas
+bacilo | vacilo
+basta | vasta
+basto | vasto
+bastos | vastos
+varón | barón
+varones | barones
+baya | vaya
+rebaño | revaño
+sabia | savia
+tubos | tuvos
+vine | bine
+vino | bino
+haremos | aremos
+arte | harte
+hala | ala
+halas | alas
+hojas | ojas
+errar | herrar
+yerro | hierro
+yerba | hierba
+hierba | hierva
+ojo | hojo
+hoya | olla
+arrollo | arroyo
+pollo | poyo
+malla | maya
+mallas | mayas
+gira | jira
+ingerir | injerir
+cien | sien
+cienes | sienes
+casa | caza
+casas | cazas
+casar | cazar
+casado | cazado
+casados | cazados
+cocer | coser
+cocido | cosido
+cocida | cosida
+cima | sima
+tasa | taza
+tasas | tazas
+ciervo | siervo
+ciervos | siervos
+cegar | segar
+consciente | consiente
+cesión | sesión
+cesiones | sesiones
+losa | loza
+masa | maza
+masas | mazas
+cede | sede
+cedes | sedes
+ceda | seda
+meses | meces
+reciente | resiente
+recientes | resientes
+abrasar | abrazar
+abrasado | abrazado
+abraso | abrazo
+braza | brasa
+brazas | brasas
+brazo | braso
+pozo | poso
+pozos | posos
+roza | rosa
+rozas | rosas
+roce | rose
+rozar | rosar
+vocear | vosear
+veces | beses
+bazar | basar
+bazo | vaso
+bazos | vasos
+cenado | senado
+cerrar | serrar
+cerrado | serrado
+cierra | sierra
+cierras | sierras
+cierro | sierro
+cebo | sebo
+ciego | siego
+cena | sena
+ciento | siento
+cientos | sientos
+concejo | consejo
+concejos | consejos
+encima | enzima
+encimas | enzimas
+faces | fases
+heces | eses
+hoz | os
+intención | intensión
+lazo | laso
+liza | lisa
+paces | pases
+pacer | paser
+poza | posa
+pozas | posas
+rebosar | rebozar
+risa | riza
+rizo | riso
+seta | ceta
+sidra | cidra
+sueco | zueco
+sumo | zumo
+veraz | veras
+vez | vés
+zeta | seta
+desasón | desazón
+haz | as
+quizo | quiso
+hiso | hizo
+dise | dice
+dises | dices
+desir | decir
+ase | hace
+asen | hacen
+aser | hacer
+asía | hacía
+a cerca | acerca
+a fin | afín
+a parte | aparte
+apunto | a punto
+aveces | a veces
+conque | con que
+demás | de más
+en torno | entorno
+enserio | en serio
+osea | o sea
+porque | por que | porqué | por qué
+si no | sino
+si quiera | siquiera
+sobretodo | sobre todo
+también | tan bien
+tampoco | tan poco
+hace | ace
+haces | aces
+vayamos | vallamos
