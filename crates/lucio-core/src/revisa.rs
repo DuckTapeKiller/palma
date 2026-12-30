@@ -207,6 +207,11 @@ impl Lucio {
         self.citas(f, &mut muda);
         let hueco = |x: &Ficha| x.tipo == Tipo::Intocable && x.txt.starts_with(crate::texto::HUECO);
         for (i, x) in f.iter().enumerate() {
+            // Lo que no ocupa sitio solo estorba si parte una palabra.
+            if x.txt.starts_with(crate::texto::NADA) && !x.sep && i > 0 && f.get(i + 1).is_some_and(|s| !s.sep && s.palabra()) && f[i - 1].palabra() {
+                muda[i - 1] = true;
+                muda[i + 1] = true;
+            }
             // Pegado a un hueco solo hay un trozo de palabra.
             if i > 0 && !x.sep && hueco(&f[i - 1]) || f.get(i + 1).is_some_and(|s| !s.sep && hueco(s)) {
                 muda[i] = true;
@@ -228,28 +233,41 @@ impl Lucio {
 
     /// Calla en lo que se cita en otra lengua, entre comillas o paréntesis, y en los nombres científicos.
     fn citas(&self, f: &[Ficha], muda: &mut [bool]) {
-        // No está en el diccionario ni con mayúscula, ni es una falta de una palabra española.
-        let extrana = |t: &str| {
+        let lx = &self.datos.lexico;
+        let falta = |w: &str| lx.busca(w).is_none_or(|e| e.origen == Origen::Vista);
+        // Lo que parece una falta de una palabra española corriente no es de otra lengua.
+        let cercana = |b: &str| self.falta_segura(b).is_some() || self.propuestas(b).iter().any(|p| p.coste <= 0.5 || p.coste <= 1.05 && p.frec >= 9);
+        // 2: seguro que no es español; 1: quizá; 0: español o casi.
+        let peso = |t: &str| {
             let b = t.to_lowercase();
-            ajena(&b) && !matches!(b.as_str(), "no" | "la" | "un" | "a" | "se" | "me") || !es_sigla(t) && b.chars().count() > 2 && self.datos.lexico.busca(t).is_none_or(|e| e.origen == Origen::Vista) && self.datos.lexico.busca(&b).is_none_or(|e| e.origen == Origen::Vista) && self.falta_segura(&b).is_none() && !derivada(&self.datos.lexico, &b) && self.propuestas(&b).first().is_none_or(|p| p.coste > 0.5)
+            if ajena(&b) && !matches!(b.as_str(), "no" | "la" | "un" | "a" | "se" | "me") {
+                2
+            } else if es_sigla(t) || b.chars().count() < 3 || !falta(t) || !falta(&b) || derivada(lx, &b) || cercana(&b) {
+                0
+            } else if self.propuestas(&b).is_empty() || ["ss", "tt", "ff", "pp", "mm", "ph", "th", "ck", "w", "ç", "à", "è", "ì", "ò", "ù", "â", "ê", "î", "ô", "û"].iter().any(|x| b.contains(x)) {
+                2
+            } else {
+                1
+            }
         };
         let mut abre: Option<(usize, &str)> = None;
         for i in 0..f.len() {
             let t = f[i].txt.as_str();
             if let Some((a, cierra)) = abre && t == cierra {
                 let w: Vec<usize> = (a + 1..i).filter(|j| f[*j].palabra()).collect();
-                if !w.is_empty() && w.len() <= 12 && w.iter().filter(|j| extrana(&f[**j].txt)).count() * 2 >= w.len() {
+                if w.len() > 1 && w.len() <= 12 && w.iter().map(|j| peso(&f[*j].txt)).sum::<usize>() >= w.len() {
                     muda[a + 1..i].fill(true);
                 }
                 abre = None;
             } else if let Some(c) = match t { "«" => Some("»"), "“" => Some("”"), "\"" => Some("\""), "(" => Some(")"), "‘" => Some("’"), _ => None } {
                 abre = Some((i, c));
             }
-            // «Anisakis simplex», «A. simplex».
-            if i > 0 && f[i].palabra() && f[i].sep && t.chars().all(char::is_lowercase) && self.datos.lexico.busca(t).is_none() {
-                let genero = f[i - 1].palabra() && empieza_mayuscula(&f[i - 1].txt) && extrana(&f[i - 1].txt);
+            // «Zerynthia rumina», «A. simplex»: el segundo nombre va en minúscula y acaba como en latín.
+            const LATIN: [&str; 14] = ["us", "a", "um", "is", "i", "ae", "ex", "ix", "ax", "ens", "er", "or", "e", "ops"];
+            if i > 0 && f[i].palabra() && f[i].sep && t.chars().all(|c| c.is_ascii_lowercase()) && LATIN.iter().any(|x| t.ends_with(x)) && lx.busca(t).is_none() {
+                let genero = f[i - 1].palabra() && empieza_mayuscula(&f[i - 1].txt) && LATIN.iter().any(|x| f[i - 1].txt.ends_with(x)) && peso(&f[i - 1].txt) > 0 && !cercana(t);
                 let letra = i > 1 && f[i - 1].es(".") && f[i - 2].palabra() && f[i - 2].fin - f[i - 2].ini == 1 && empieza_mayuscula(&f[i - 2].txt);
-                if (genero || letra) && self.falta_segura(t).is_none() && self.propuestas(t).first().is_none_or(|p| p.coste > 0.4) {
+                if genero || letra {
                     muda[i] = true;
                 }
             }
@@ -355,7 +373,7 @@ impl Lucio {
             // «En él Apolo grababa…»: delante de un nombre propio no hace falta artículo.
             ("él", _) if matches!(ant, "en" | "con" | "por" | "para" | "de" | "a" | "sin" | "sobre" | "contra" | "hacia" | "ante" | "tras") && x.f.get(u.en + 1).is_some_and(|f| empieza_mayuscula(&f.txt)) => return,
             // «Se la practica», «te lo publico»: entre el pronombre y el nombre no cabe otro pronombre.
-            _ if matches!(ant, "la" | "lo" | "las" | "los" | "le" | "les") && u.en > 1 && matches!(x.t(u.en - 2), "se" | "me" | "te" | "nos" | "os") && x.c(u.en).is_some_and(|c| c.verbal) => return,
+            _ if matches!(ant, "la" | "lo" | "las" | "los" | "le" | "les") && u.en > 1 && matches!(x.t(u.en - 2), "se" | "me" | "te" | "nos" | "os") && x.c(u.en).is_some_and(|c| c.verbal) && x.lx.clase(bien).is_none_or(|c| !c.verbal) => return,
             // «Él vino ayer»: antes que el nombre del vino está el verbo.
             ("él", _) if sig == "vino" => return,
             // «Bajó la voz» y «bajo la voz»: quien puso esa tilde quería el verbo.
@@ -367,7 +385,7 @@ impl Lucio {
             // Una palabra sola entre comillas o paréntesis se está nombrando, no usando.
             _ if matches!(ant, "\"" | "“" | "«" | "(" | "'" | "‘") && matches!(sig, "\"" | "”" | "»" | ")" | "'" | "’") => return,
             // «Ola de calor», «la función de echo».
-            ("ola", _) if matches!(sig, "de" | "del") => return,
+            ("ola", _) if matches!(sig, "de" | "del") && !matches!(x.t(u.en + 2), "nuevo" | "parte") => return,
             ("echo", "hecho") if ant == "de" => return,
             // El sobretodo que abriga.
             ("sobretodo", _) if matches!(ant, "un" | "el" | "su" | "mi" | "tu" | "del" | "al" | "este" | "ese" | "con") => return,

@@ -5,6 +5,8 @@ use pulldown_cmark::{LinkType, Event, Options, Parser, Tag, TagEnd};
 
 /// Ocupa el lugar de algo que no se revisa: código, una fórmula, una imagen.
 pub const HUECO: char = '\u{FFFC}';
+/// Ocupa el lugar de algo que está en la página y no se ve ni se lee: un ancla vacía, un comentario.
+pub const NADA: char = '\u{FFFB}';
 
 /// Un párrafo: sus letras y el sitio de cada una en el texto original, en unidades UTF-16, como cuenta el navegador.
 #[derive(Clone, Debug, Default)]
@@ -218,7 +220,13 @@ pub fn fichas(l: &[char]) -> Vec<Ficha> {
     // Hasta dónde llega un trozo larguísimo que ya se ha mirado: no se vuelve a mirar en cada signo.
     let mut visto = 0;
     let mut pon = |ini: usize, fin: usize, tipo: Tipo, sep: &mut bool| {
-        o.push(Ficha { ini, fin, tipo, txt: compone(&l[ini..fin]), sep: *sep });
+        let t = compone(&l[ini..fin]);
+        let (tipo, txt) = match t.as_str() {
+            "&iquest;" => (Tipo::Signo, "¿".into()),
+            "&iexcl;" => (Tipo::Signo, "¡".into()),
+            _ => (tipo, t),
+        };
+        o.push(Ficha { ini, fin, tipo, txt, sep: *sep });
         *sep = false;
     };
     while i < l.len() {
@@ -279,7 +287,7 @@ pub fn fichas(l: &[char]) -> Vec<Ficha> {
             if c == '.' && l.get(i + 1) == Some(&'.') && l.get(i + 2) == Some(&'.') {
                 j = i + 3;
             }
-            pon(i, j, if c == HUECO { Tipo::Intocable } else { Tipo::Signo }, &mut sep);
+            pon(i, j, if c == HUECO || c == NADA { Tipo::Intocable } else { Tipo::Signo }, &mut sep);
         }
         i = j;
     }

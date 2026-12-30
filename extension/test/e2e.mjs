@@ -358,6 +358,25 @@ await prueba('una tarjeta tapada no guarda nada', '/campos', async (p) => {
   await cuantas(p, 0);
 });
 
+await prueba('un tema parecido a un secreto sí se mira, y un comentario pegado no estorba', '/campos', async (p) => {
+  await p.evaluate(() => {
+    for (const [t, x] of [['textarea', 'Descripción del token'], ['textarea', 'pin-draft-note'], ['div', 'Cuerpo'], ['textarea', 'PIN'], ['textarea', 'txtPin_1']]) {
+      const e = document.createElement(t);
+      e.setAttribute('aria-label', x);
+      e.className = 'tema';
+      e.style.cssText = 'display:block;width:300px;height:40px';
+      if (t === 'div') { e.contentEditable = 'true'; e.innerHTML = '<p><!---->Una <!---->cansion<a id="x"></a> bonita.</p>'; } else e.value = 'Una cansion bonita.';
+      document.body.prepend(e);
+    }
+  });
+  // Los dos primeros de la página son los del secreto: se añaden por delante.
+  for (const [i, n] of [[0, 0], [1, 0], [2, 1], [3, 2], [4, 3]]) {
+    await p.locator('.tema').nth(i).focus();
+    await p.waitForTimeout(900);
+    assert.equal((await marcas(p)).length, n, `campo ${i}`);
+  }
+});
+
 await prueba('las anclas vacías y los comentarios no se borran', '/campos', async (p) => {
   await p.evaluate(() => {
     const e = document.createElement('div');
@@ -394,8 +413,8 @@ await prueba('no escribe en otro campo ni mira los secretos', '/campos', async (
     const o = document.createElement('textarea');
     o.id = 'otro';
     document.body.append(o);
-    document.querySelector('#area').addEventListener('focus', () => { o.focus(); });
-    o.focus();
+    document.querySelector('#area').addEventListener('focus', () => { o.focus({ preventScroll: true }); });
+    o.focus({ preventScroll: true });
   });
   await boton(p);
   await p.waitForTimeout(300);

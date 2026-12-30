@@ -4,6 +4,7 @@ import iniciar, { Lucio, reglas as listaDeReglas } from '../../motor/lucio_wasm.
 import type { Aviso, Peticion, Regla } from './tipos';
 
 let motor: Promise<{ lucio: Lucio; reglas: Regla[] }> | null = null;
+let fallos = 0;
 
 function carga(): Promise<{ lucio: Lucio; reglas: Regla[] }> {
   motor ??= (async () => {
@@ -39,8 +40,9 @@ async function atiende(p: Peticion, tab: number | undefined, url: string | undef
       try {
         return JSON.parse(lucio.revisa(p.texto, p.markdown)) as Aviso[];
       } catch (e) {
-        // Un motor que ha fallado no se vuelve a usar: la próxima petición abre otro.
-        motor = null;
+        // Un motor que ha fallado puede haberse quedado a medias: se hace otro, pero no sin fin, que cada uno ocupa sitio.
+        fallos++;
+        if (fallos <= 3) motor = null;
         throw e;
       }
     }

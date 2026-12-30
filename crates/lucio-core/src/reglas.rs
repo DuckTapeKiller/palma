@@ -156,7 +156,7 @@ const LOCUCIONES: &[Loc] = &[
     Loc("vamos a haber que", &["vamos a ver qué"], PARECIDA, "Para mirar algo se escribe «a ver».", "", ""),
     Loc("vamos a haber qué", &["vamos a ver qué"], PARECIDA, "Para mirar algo se escribe «a ver».", "", ""),
     Loc("vamos a haber si", &["vamos a ver si"], PARECIDA, "Para mirar algo se escribe «a ver».", "", ""),
-    Loc("a echo", &["ha hecho"], PARECIDA, "Del verbo «hacer»: «ha hecho».", "voy vas va vamos van fue iba ir", "de en"),
+    Loc("a echo", &["ha hecho"], PARECIDA, "Del verbo «hacer»: «ha hecho».", "voy vas va vamos van fue iba ir", ""),
     Loc("ha echo", &["ha hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
     Loc("he echo", &["he hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
     Loc("has echo", &["has hecho"], PARECIDA, "«Hecho», del verbo «hacer», lleva hache.", "", ""),
@@ -235,8 +235,9 @@ fn locuciones(x: &Frase, o: &mut Vec<Hallazgo>) {
             && !(l.starts_with("mi mism") && !mi_mismo(x, i))
             && !(*l == "a parte de" && !a_parte(x, i))
             // «El hecho de menos importancia», «la función de echo».
-            && !(*l == "hecho de menos" && !(i == 0 || en(&x.b[i - 1], "te me os nos lo la los las")))
-            && !(*l == "de echo" && !(x.abre(i) || x.t(i + 2) == ","))
+            && !(*l == "hecho de menos" && i > 0 && (nombre(x, i - 1) || en(&x.b[i - 1], "el un del al otro este ese aquel mismo he has ha hemos habéis han había habían haber")))
+            && !(*l == "de echo" && i > 0 && nombre(x, i - 1) && x.t(i + 2) != ",")
+            && !(*l == "a echo" && en(x.t(i + 2), "de en") && !(i > 0 && en(&x.b[i - 1], "se lo la los las le les me te nos os")))
             && !(no_despues.len() > 1 && x.b.get(i + k).is_some_and(|w| en(w, no_despues) || w.starts_with(|c: char| c.is_ascii_digit())))
         {
             x.pon(o, i, i + k, regla, *msg, bien);
@@ -245,17 +246,24 @@ fn locuciones(x: &Frase, o: &mut Vec<Hallazgo>) {
     }
 }
 
+/// Una palabra que puede ser nombre.
+fn nombre(x: &Frase, i: usize) -> bool {
+    x.llana(i) && x.c(i).is_some_and(|c| c.tiene("N") && c.verbo < 2) && !en(&x.b[i], "yo tú él ella siempre ya hoy ayer mañana nada todo mucho tanto y")
+}
+
 /// «A parte de eso, …», pero no «a parte de los vecinos les molesta» ni «afecta a parte de la población».
 fn a_parte(x: &Frase, i: usize) -> bool {
     let resto = &x.b[i + 3..];
-    x.abre(i) && (en(x.t(i + 3), "eso esto ello que") || resto.iter().take(8).any(|t| t == ",") && !resto.iter().any(|t| en(t, "le les")))
+    let coma = resto.iter().take(8).position(|t| t == ",");
+    let le = resto[..coma.unwrap_or(resto.len())].iter().any(|t| en(t, "le les"));
+    x.abre(i) && (en(x.t(i + 3), "eso esto ello que") || !le && (coma.is_some() || resto.iter().take(5).any(|t| t == "no")))
 }
 
 /// «Para mí mismo», «conmigo y con mí misma», pero «en mi mismo edificio», «mi misma edad».
 fn mi_mismo(x: &Frase, i: usize) -> bool {
     let sigue = x.t(i + 2);
     // «En mi mismo y pequeño pueblo».
-    let otro = x.ant(i, 1) == "en" && en(sigue, "y e o");
+    let otro = x.ant(i, 1) == "en" && (sigue == "o" || en(sigue, "y e") && x.palabra(i + 3) && !en(x.t(i + 3), "en a de por para con sin no nada nadie yo tú él ella lo la le me te se nos solo sólo también ya así eso") && !x.c(i + 3).is_some_and(|c| c.verbo == 2));
     !otro && en(x.ant(i, 1), "a de en por para sin hacia sobre contra ante entre") && (sigue.is_empty() || !x.palabra(i + 2) || en(sigue, "y e o que no me se si cuando como porque pero ni con en a de por para sin al del desde hasta"))
 }
 
@@ -323,6 +331,10 @@ fn seguras(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     // «Dime cuanto cuesta», «no entiendo como se hace», «me pregunto donde está».
     if en(w, "como cuanto donde") && en(ant, "pregunto preguntaba preguntas sé dime dígame decirme explícame explicarme entiendo entender averiguar curiosidad") && !(w == "como" && ant == "curiosidad")
         && match w {
+            // «Dime cuanto te debo», pero «dime cuanto te apetezca».
+            "cuanto" if en(ant, "dime dígame explícame decirme sé") && en(sig, "te le les me") => x.llana(i + 2) && !x.c(i + 2).is_some_and(|c| c.tiene("VS")),
+            // «No entiendo como lo hace», pero «la libertad que entiendo como la suma de…».
+            "como" if (en(ant, "dime dígame explícame explicarme decirme pregunto") || en(ant, "sé entiendo") && x.ant(i, 2) == "no") && en(sig, "lo le les me te") => true,
             "cuanto" => en(sig, "cuesta cuestan vale valen mide pesa dura falta tarda cobra cobran gana ganan") || ant == "curiosidad" && en(sig, "me te le les"),
             "como" => en(sig, "se está están funciona funcionan hacer hacerlo hacerla puedo puede pueden llegar llamas llama va van"),
             _ => en(sig, "está están vive viven queda quedan se vas va hay"),

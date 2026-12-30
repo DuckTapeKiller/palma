@@ -124,7 +124,7 @@ export class Capa {
       if (!(n instanceof Element)) continue;
       const c = getComputedStyle(n);
       opaco *= Number(c.opacity);
-      if (/opacity|brightness|contrast/.test(c.filter) || c.clipPath !== 'none' || !/^(none|)$/.test(c.maskImage)) return false;
+      if (/opacity|(brightness|contrast)\(0?\.[0-4]|(brightness|contrast)\(0\)/.test(c.filter) || c.clipPath !== 'none' || !/^(none|)$/.test(c.maskImage)) return false;
     }
     // Lo que se guarda para siempre pide algo más: que haya dado tiempo a leerlo y que nada de la página tape la tarjeta.
     return opaco > 0.5 && (!guarda || (performance.now() - this.desde > 350 && !this.tapada));
@@ -153,7 +153,7 @@ export class Capa {
       b.addEventListener('click', (e) => { 
         if (!e.isTrusted) return;
         if (this.aLaVista(guarda)) f();
-        else if (guarda) this.nota('Algo de la página estorba. Espera un momento y pulsa otra vez.');
+        else this.nota('La página tapa o cambia esta tarjeta. Espera un momento y pulsa otra vez; si no, el diccionario y las reglas están también en los ajustes de Lucio.');
       });
       return b;
     };

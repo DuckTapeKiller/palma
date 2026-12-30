@@ -146,6 +146,8 @@ function revisor(casa: Casa): Extension {
       private otra = false;
 
       constructor(private readonly vista: EditorView) {
+        // Desde ya, para que se le avise si el motor se cae antes de la primera revisión.
+        casa.cuenta(vista, 0);
         this.luego(50);
       }
 

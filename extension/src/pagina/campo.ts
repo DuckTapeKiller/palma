@@ -16,6 +16,8 @@ export interface Campo {
 
 /** Ocupa el lugar de lo que no se revisa: código, imágenes, menciones. El motor lo conoce. */
 const HUECO = '\uFFFC';
+/** Ocupa el lugar de lo que está y no se ve ni se lee: un ancla vacía, un comentario. No estorba a la palabra de al lado. */
+const NADA = '\uFFFB';
 
 /**
  * `execCommand` está anticuado, pero no tiene sustituto: es lo único que cambia un campo respetando el «deshacer» y avisando a la
@@ -173,7 +175,7 @@ export class CampoEditable implements Campo {
         return;
       }
       // Un comentario del HTML no se ve, pero está: tampoco se puede pasar por encima.
-      if (n.nodeType === Node.COMMENT_NODE) t += HUECO;
+      if (n.nodeType === Node.COMMENT_NODE) t += NADA;
       if (n.nodeType !== Node.ELEMENT_NODE) return;
       const e = n as HTMLElement;
       if (e.tagName === 'BR') {
@@ -190,7 +192,8 @@ export class CampoEditable implements Campo {
       if (bloque) salto();
       // Un ancla vacía, como las que deja Word al pegar.
       const vacio = !bloque && !e.hasChildNodes() && e.tagName !== 'WBR';
-      if (vacio || MUDOS.has(e.tagName) || (e !== this.el && e.getAttribute('contenteditable') === 'false')) t += HUECO;
+      if (vacio && !MUDOS.has(e.tagName)) t += e.getClientRects().length && e.offsetWidth > 1 ? HUECO : NADA;
+      else if (MUDOS.has(e.tagName) || (e !== this.el && e.getAttribute('contenteditable') === 'false')) t += HUECO;
       else for (const h of e.childNodes) baja(h, c.whiteSpace.startsWith('pre') || c.whiteSpace === 'break-spaces');
       if (bloque) salto();
     };
@@ -290,8 +293,11 @@ export class CampoEditable implements Campo {
 // ─── qué se vigila ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const PRIVADO = /user|usuario|login|mail|correo|phone|tel[eé]?f|url|web|search|buscar|busca|query|code|c[oó]digo|captcha|zip|postal|card|tarjeta|iban|cvc|address|direcci|city|ciudad|country|pa[ií]s|first.?name|last.?name|nombre|apellido|dni|nif|token|clave|pass|contrase|secret|\bpin\b|\botp\b|cvv|n[uú]mero de cuenta|frase de recuperaci/i;
-/** Lo que pide un secreto, en cualquier clase de campo. Se compara con las palabras ya separadas: «txtPin» → «txt Pin». */
-const SECRETO = /password|passphrase|passcode|contrase[ñn]|mnemonic|(seed|recovery|secret|backup).?(phrase|words?|codes?|key)|(private|secret|api|ssh|access|encryption).?key|clave (privada|secreta|de acceso|ssh|api|de cifrado)|(frase|palabras|c[oó]digos?) (semilla|de recuperaci|de seguridad|secret)|token de|(access|auth|bearer).?token|\b(pwd|pin|nip|cvv|cvc|otp|2fa|token)\b/i;
+/** Lo que pide un secreto, en cualquier clase de campo. */
+const SECRETO = /password|passphrase|passcode|contrase[ñn]|mnemonic|(seed|recovery|secret|backup).?(phrase|words?|codes?|keys?)\b|(private|secret|api|ssh|access|encryption).?keys?\b|clave (privada|secreta|de acceso|ssh|api|de cifrado)|(frase|palabras|c[oó]digos?) (semilla|de recuperaci|de seguridad|secret)|token de acceso|(access|auth|bearer).?token\b/i;
+/** Palabras que en una casilla piden un secreto y en un cuadro grande pueden ser el tema: allí han de ser toda la etiqueta. */
+const CORTO = /\b(pwd|pin|nip|cvv|cvc|otp|2fa|token)\b/i;
+const CORTO_SOLO = /(^|\|) *((txt|input|field|campo|el|tu|your|enter|introduce|escribe|c[oó]digo|clave|code) +)*(pwd|pin|nip|cvv|cvc|otp|2fa|token)( +(code|number))? *(\||$)/i;
 /** Los campos que alguna vez fueron de contraseña siguen siéndolo aunque se pulse «mostrar». */
 const contrasenas = new WeakSet<HTMLInputElement>();
 export function apuntaContrasenas(d: Document): void {
@@ -301,10 +307,15 @@ const pistas = (e: HTMLElement): string => {
   const f = e instanceof HTMLInputElement || e instanceof HTMLTextAreaElement ? [e.name, e.autocomplete, e.placeholder, ...Array.from(e.labels ?? [], (l) => l.textContent)] : [];
   const d = e.getRootNode() as Document | ShadowRoot;
   const nombres = (e.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean).map((i) => d.getElementById(i)?.textContent);
-  return [e.id, e.title, e.getAttribute('aria-label'), e.getAttribute('data-placeholder'), ...f, ...nombres].filter((x) => x && x !== 'off' && x !== 'on').join(' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\-.\d]+/g, ' ');
+  const xs = [e.id, e.title, e.getAttribute('aria-label'), e.getAttribute('data-placeholder'), ...f, ...nombres].filter((x): x is string => !!x && x !== 'off' && x !== 'on');
+  // Tal cual y con las palabras separadas: «txtPin_1» → «txt Pin».
+  return xs.flatMap((x) => [x, x.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\-.\d]+/g, ' ')]).join(' | ');
 };
 /** Un campo que pide un secreto, o que lo escribe con puntos. */
-const secreto = (e: HTMLElement): boolean => SECRETO.test(pistas(e)) || !/^(none)?$/.test(getComputedStyle(e).getPropertyValue('-webkit-text-security'));
+const secreto = (e: HTMLElement): boolean => {
+  const p = pistas(e);
+  return SECRETO.test(p) || (e instanceof HTMLInputElement ? CORTO : CORTO_SOLO).test(p) || !/^(none)?$/.test(getComputedStyle(e).getPropertyValue('-webkit-text-security'));
+};
 
 /** El elemento editable que hay que vigilar al enfocar `e`, o null. */
 export function editable(e: EventTarget | null): HTMLElement | null {
