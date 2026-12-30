@@ -118,6 +118,13 @@ function tarjeta(casa: Casa, a: Aviso, foco: boolean): Tooltip {
       return {
         dom,
         overlap: true,
+        // Que no se salga del panel, que la cortaría.
+        getCoords: (pos) => {
+          const c = vista.coordsAtPos(pos) ?? vista.dom.getBoundingClientRect();
+          const e = vista.dom.getBoundingClientRect();
+          const left = Math.max(e.left + 4, Math.min(c.left, e.right - dom.offsetWidth - 12));
+          return { left, right: left, top: c.top, bottom: c.bottom };
+        },
         mount: () => {
           if (foco) dom.querySelector('button')?.focus();
         },

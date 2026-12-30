@@ -61,6 +61,7 @@ await prueba('pulsar, corregir y deshacer', async () => {
   await hasta(() => js(() => document.querySelector('.lucio-tarjeta')?.innerText.includes('mañana')), 'la tarjeta');
   await duerme(200);
   await foto('tarjeta');
+  assert.ok(await js(() => { const [a, b] = ['.lucio-tarjeta', '.workspace-leaf.mod-active .cm-editor'].map((x) => document.querySelector(x).getBoundingClientRect()); return a.left >= b.left && a.right <= b.right; }), 'la tarjeta se sale del panel');
   const b = await js(() => { const r = document.querySelector('.lucio-propuestas button').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
   await pulsa(...b);
   await hasta(async () => (await texto()).includes('vienes mañana,'), 'el cambio');
