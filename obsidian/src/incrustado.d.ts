@@ -1,4 +1,4 @@
-/** Lo que construye.mjs mete dentro de main.js. */
+/** Lo que se mete dentro de main.js al construirlo. */
 declare module 'incrustado:obrero' {
   const codigo: string;
   export default codigo;

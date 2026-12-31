@@ -1,6 +1,14 @@
 Palma, corrector de español e inglés
 Se publica con la licencia Apache 2.0 (archivo LICENSE).
 
+Las rutas que se citan aquí son las del repositorio principal, https://github.com/DuckTapeKiller/palma. En el del plugin de Obsidian,
+https://github.com/DuckTapeKiller/palma-obsidian, los datos y el motor están comprimidos en motor/ y las licencias de otros, en licencias/.
+Los textos de las demás licencias que se nombran:
+  MPL 1.1       https://www.mozilla.org/MPL/1.1/
+  CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/legalcode
+  CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0/legalcode
+  CC BY 4.0     https://creativecommons.org/licenses/by/4.0/legalcode
+
 CÓDIGO DE OTROS
 
 Harper, de Automattic (Apache-2.0) — https://github.com/Automattic/harper

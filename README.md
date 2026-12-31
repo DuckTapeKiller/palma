@@ -50,7 +50,7 @@ You can choose:
 - **Your English**: British, American, Canadian, Australian or Indian.
 - **Your quotation marks in Spanish**: «angled» or “curly”.
 - **The language of the menus**, whatever you write in.
-- **Which rules you want.** Any of them can be turned off, from the card or from the settings.
+- **Which rules you want.** The card turns off any rule. In the settings, Spanish rules are listed one by one and English rules by group.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="imagenes/settings-dark.png">
@@ -81,7 +81,7 @@ Reload any web page that was already open. In the browser, <kbd>Ctrl</kbd> <kbd>
 
 ## Build it yourself
 
-You need [Rust](https://rustup.rs), [Node](https://nodejs.org) and `zsh`. These steps were tried on a Mac, starting from a clean copy of the repository.
+You need [Rust](https://rustup.rs), [Node](https://nodejs.org) 22.22.2 or later and `zsh`. These steps were tried on a Mac, starting from a clean copy of the repository.
 
 **1. Get the tools.** Run this once, from the repository's folder.
 

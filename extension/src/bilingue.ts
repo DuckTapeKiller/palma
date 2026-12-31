@@ -31,7 +31,7 @@ export async function revisa(palma: Palma, texto: string, markdown: boolean, l: 
       o.push(...(JSON.parse(m.revisa(t.texto, t.sitios, t.buenas)) as Aviso[]));
       // Un libro entero en inglés lleva muchos segundos: de vez en cuando se deja sitio a las demás páginas.
       if (performance.now() - u > 200) {
-        await new Promise((r) => setTimeout(r, 0));
+        await new Promise((r) => self.setTimeout(r, 0));
         u = performance.now();
       }
     }

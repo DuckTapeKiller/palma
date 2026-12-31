@@ -19,11 +19,14 @@ const dentro = {
   reglas: `export default ${reglas()};`,
 };
 
+const banner = `/*! Palma, by DuckTapeKiller. Apache-2.0. Source, licences and credits: https://github.com/DuckTapeKiller/palma-obsidian
+It contains Harper (Apache-2.0), rules and dictionaries from LanguageTool (LGPL-2.1-or-later) and data under CC BY-SA 4.0. */`;
 await build({
   ...comun,
   entryPoints: [join(aqui, 'src/main.ts')],
   outfile: join(aqui, 'main.js'),
   format: 'cjs',
+  banner: { js: banner },
   external: ['obsidian', '@codemirror/state', '@codemirror/view'],
   plugins: [
     {

@@ -42,6 +42,18 @@ El inglés se puede medir solo: `cargo run --release -p palma-ingles --example m
 
 Licencia Apache 2.0; los datos, CC BY-SA 4.0, salvo `languagetool.dat` y `languagetool-en.dat`, LGPL 2.1 o posterior. Los créditos están en `NOTICE`.
 
+## El repositorio del plugin de Obsidian
+
+Obsidian pide que `manifest.json`, `README.md` y `LICENSE` estén en la raíz, así que el plugin se publica en un repositorio aparte, `palma-obsidian`. Lo llena un programa desde aquí, y allí no se cambia nada a mano:
+
+```zsh
+herramientas/motor.sh                                   # si ha cambiado el motor
+node herramientas/publica-obsidian.mjs <carpeta>        # con todo guardado en git, para que diga de qué commit sale
+node herramientas/prueba-publica.mjs                    # si ha cambiado ese programa
+```
+
+Lo que solo existe allí (su README, `construye.mjs` y lo de GitHub Actions) está en `obsidian/publica`. El programa no borra nada, y se para si alguien ha cambiado a mano algo de lo que puso. Para sacar una versión: subir el número en `obsidian/manifest.json`, llenar la carpeta, guardar allí el cambio y subir una etiqueta con ese mismo número. GitHub construye el plugin y deja un borrador para publicar.
+
 ## Colaborar
 
 Las frases que Palma corrige mal, o que se le escapan, son lo que más ayuda: [github.com/DuckTapeKiller/palma](https://github.com/DuckTapeKiller/palma). Si te sirve, puedes [invitar a un café](https://ko-fi.com/ducktapekiller).

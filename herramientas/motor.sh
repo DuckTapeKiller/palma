@@ -3,9 +3,9 @@
 set -e
 B="${0:A:h:h}"; cd "$B"
 export CARGO_HOME="$B/.herramientas/cargo" RUSTUP_AUTO_INSTALL=0
-# Que las rutas de este ordenador no viajen dentro del motor. El separador es el que pide cargo, porque la carpeta lleva espacios.
+# Que las rutas de este ordenador no viajen dentro del motor. Si valen varias, rustc usa la última: la más concreta va al final. El separador es el que pide cargo, porque la carpeta lleva espacios.
 S=$'\x1f'
-export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$B/.herramientas/cargo=cargo${S}--remap-path-prefix=$B=palma${S}--remap-path-prefix=$HOME=casa"
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=casa${S}--remap-path-prefix=$B=palma${S}--remap-path-prefix=$B/.herramientas/cargo=cargo"
 cargo build --release -p palma-wasm -p palma-ingles --target wasm32-unknown-unknown
 rm -rf "$B/motor"; mkdir -p "$B/motor"
 # El inglés, que es Harper, va aparte: pesa más y solo se carga si hace falta.
@@ -21,5 +21,5 @@ cp "$B/datos/palma.dat" "$B/datos/languagetool.dat" "$B/datos/languagetool-en.da
 ls -la "$B/motor"
 for m in palma_wasm palma_ingles; do
   # El vocabulario de Harper lleva alguna dirección con «/home/»; lo que no puede salir es la carpeta de quien construye.
-  if grep -qaF "$HOME" "$B/motor/${m}_bg.wasm"; then echo "El motor $m lleva dentro rutas de este ordenador." >&2; exit 1; fi
+  if grep -qaF -e "$HOME" -e "${B#$HOME/}" -e "${${B#$HOME/}%%/*}/" "$B/motor/${m}_bg.wasm"; then echo "El motor $m lleva dentro rutas de este ordenador." >&2; exit 1; fi
 done

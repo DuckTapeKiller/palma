@@ -4,14 +4,14 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Corrector de español para Obsidian.",
+  "description": "Corrector de español y de inglés para Obsidian.",
   "scripts": {
     "lint": "eslint . --max-warnings=0 && stylelint styles.css --max-warnings=0",
     "tipos": "tsc --noEmit",
     "build": "npm run lint && npm run tipos && node ../herramientas/obsidian.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.22.2"
   },
   "devDependencies": {
     "@codemirror/state": "^6.7.6",
