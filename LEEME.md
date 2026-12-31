@@ -52,7 +52,7 @@ node herramientas/publica-obsidian.mjs <carpeta>        # con todo guardado en g
 node herramientas/prueba-publica.mjs                    # si ha cambiado ese programa
 ```
 
-Lo que solo existe allí (su README, `construye.mjs` y lo de GitHub Actions) está en `obsidian/publica`. El programa no borra nada, y se para si alguien ha cambiado a mano algo de lo que puso. Para sacar una versión: subir el número en `obsidian/manifest.json`, llenar la carpeta, guardar allí el cambio y subir una etiqueta con ese mismo número. GitHub construye el plugin y deja un borrador para publicar.
+Lo que solo existe allí (su README, `construye.mjs` y lo de GitHub Actions) está en `obsidian/publica`. El programa no borra nada, y se para si alguien ha cambiado a mano algo de lo que puso. Para sacar una versión: subir el número en `obsidian/manifest.json`, llenar la carpeta, guardar allí el cambio y subirlo; después, en GitHub, **Actions → Release → Run workflow** construye el plugin y deja un borrador para publicar.
 
 ## Colaborar
 

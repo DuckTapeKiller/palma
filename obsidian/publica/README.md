@@ -76,7 +76,7 @@ This repository holds what Obsidian needs. The checker itself is written in Rust
 
 ### Publish a version
 
-Push a tag with the same number as `version` in `manifest.json`. GitHub then builds the plugin and leaves a draft release for you to publish.
+Raise `version` in `manifest.json`. Then, on GitHub, open **Actions → Release** and choose **Run workflow**. It builds the plugin and leaves a draft in **Releases**, and publishing the draft creates the tag. Running it again before publishing refreshes the same draft.
 
 ## Licence and credits
 

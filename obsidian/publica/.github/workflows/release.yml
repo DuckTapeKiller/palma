@@ -1,10 +1,12 @@
 name: Release
 
+# Run it by hand from the Actions page. It leaves a draft release; publishing the draft creates the tag.
 on:
-  push:
-    tags: ['*']
+  workflow_dispatch:
 
 permissions: {}
+
+concurrency: release
 
 jobs:
   # Other people's packages run here, so this job cannot write to the repository.
@@ -12,8 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    env:
-      TAG: ${{ github.ref_name }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -21,8 +23,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - name: Check that the tag is the version in the manifest
-        run: test "$TAG" = "$(node -p "require('./manifest.json').version")"
+      - name: Read the version from the manifest
+        id: version
+        run: |
+          version="$(node -p "require('./manifest.json').version")"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: npm ci
       - name: Lint, check the types and build
         run: npm run build
@@ -54,12 +60,24 @@ jobs:
             main.js
             manifest.json
             styles.css
-      - name: Create a draft release
+      - name: Create the draft release, or refresh it
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-        run: >-
-          gh release create "$TAG" --verify-tag --draft --title "$TAG"
-          --notes "The licences and credits are in NOTICE and in the licencias folder of the source code below."
-          main.js manifest.json styles.css
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          case "$(gh release view "$VERSION" --json isDraft --jq .isDraft 2>/dev/null || true)" in
+            true)
+              gh release upload "$VERSION" --clobber main.js manifest.json styles.css
+              gh release edit "$VERSION" --draft --target "$GITHUB_SHA"
+              ;;
+            false)
+              echo "::error::$VERSION is already published. Raise the version in manifest.json."
+              exit 1
+              ;;
+            *)
+              gh release create "$VERSION" --draft --target "$GITHUB_SHA" --title "$VERSION" \
+                --notes "The licences and credits are in NOTICE and in the licencias folder of the source code below." \
+                main.js manifest.json styles.css
+              ;;
+          esac
