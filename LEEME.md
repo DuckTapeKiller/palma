@@ -1,5 +1,7 @@
 # Palma
 
+*La presentación, la instalación y cómo añadir una lengua están en [README.md](README.md), en inglés. Esto son las notas técnicas.*
+
 Corrector de español y de inglés, que reconoce por su cuenta en qué lengua está cada frase. En español mira la ortografía, las tildes (también las que dependen de la frase: *esta/está*, *hablo/habló*), las confusiones, la concordancia y los signos; en inglés trabajan juntos el motor de Harper, las reglas de LanguageTool y las propias. Todo ocurre en el ordenador de quien escribe: no hay servidor, ni cuenta, ni se guarda lo escrito. Cuando duda, calla.
 
 | Carpeta | Qué hay |
@@ -18,10 +20,10 @@ Corrector de español y de inglés, que reconoce por su cuenta en qué lengua es
 
 ## Construir
 
-Las herramientas están en `.herramientas`, dentro de esta carpeta; fuera solo hace falta Rust, Node y Python.
+Hacen falta Rust, Node y zsh, y Python solo para rehacer los datos. Las herramientas van en `.herramientas`, dentro de esta carpeta, y no están en el repositorio: en una copia nueva hay que ponerlas antes, con el primer paso de [README.md](README.md#build-it-yourself).
 
 ```zsh
-herramientas/entrega.sh     # todo: motor, extensión, plugin y la carpeta «4 – Palma lista para usar»
+herramientas/entrega.sh     # todo: motor, extensión, plugin y, junto a esta carpeta, «4 – Palma lista para usar»
 ```
 
 ## Probar
