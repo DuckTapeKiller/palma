@@ -1,38 +1,34 @@
 /* Los colores salen del logo: noche, hoja, arena y coral. */
 :host {
   all: initial;
-  --papel: #f3f8ee;
-  --noche: #16243d;
+  --papel: #fafcf8;
   --tinta: #16243d;
-  --suave: #4f5f6d;
-  --raya: #cddbc8;
-  --borde: #16243d;
+  --suave: #566372;
+  --raya: #d3dbd3;
+  --linea: #a9b4b4;
   --hoja: #0b7a55;
-  --hoja-viva: #086343;
-  --hoja-tinta: #f3f8ee;
-  --roce: #e0eed9;
-  --sombra: rgb(22 36 61 / 26%);
+  --roce: #e9f1ea;
+  --coral: #b8322b;
   --grafia: #c72a26;
   --frase: #2563c9;
   --signo: #a86400;
+  --sombra: rgb(22 36 61 / 18%);
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :host {
-    --papel: #1b2c49;
-    --noche: #16243d;
-    --tinta: #f6f2e2;
-    --suave: #b4bfd0;
-    --raya: #34486d;
-    --borde: #fff0cf;
-    --hoja: #4fc06a;
-    --hoja-viva: #74d58a;
-    --hoja-tinta: #0d1729;
-    --roce: #28406a;
-    --sombra: rgb(0 0 0 / 50%);
+    --papel: #1a2842;
+    --tinta: #edf0ea;
+    --suave: #a5b2c4;
+    --raya: #2f4163;
+    --linea: #4a5d80;
+    --hoja: #6fd08b;
+    --roce: #23344f;
+    --coral: #ff8f89;
     --grafia: #ff7a74;
     --frase: #82b1ff;
     --signo: #ffb627;
+    --sombra: rgb(0 0 0 / 45%);
   }
 }
 [hidden] {
@@ -81,46 +77,37 @@
 .marca.viva {
   background-color: rgb(79 192 106 / 30%);
 }
+/* La tarjeta: qué pasa, la palabra buena en el color de acento y lo demás en voz baja. */
 .tarjeta {
   position: fixed;
   box-sizing: border-box;
-  width: 372px;
+  width: 336px;
   max-width: calc(100vw - 16px);
   max-height: calc(100vh - 16px);
   overflow: auto;
-  border: 2px solid var(--borde);
+  border: 1px solid var(--linea);
   background: var(--papel);
   color: var(--tinta);
-  box-shadow: 5px 5px 0 var(--sombra);
-  font: 14px/1.4 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 8px 28px var(--sombra);
+  font: 14px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif;
   text-align: left;
   pointer-events: auto;
 }
 .cabeza {
   display: grid;
-  grid-template-columns: 64px 1fr;
-  border-bottom: 2px solid var(--borde);
-}
-/* La columna del logo llega a los bordes, y crece con el mensaje. */
-.logo {
-  display: block;
-  padding: 8px;
-  background: var(--noche);
+  grid-template-columns: 1fr 32px;
+  gap: 14px;
+  padding: 14px 16px 6px;
 }
 .logo svg {
   display: block;
 }
-.dice {
-  align-self: center;
-  padding: 9px 14px 10px;
-}
 .clase {
   display: inline-block;
-  margin: 0 0 3px;
+  margin: 0 0 4px;
   padding-bottom: 3px;
-  color: var(--tinta);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   background-position: left bottom;
   background-repeat: repeat-x;
 }
@@ -139,6 +126,7 @@
 }
 .mensaje {
   margin: 0;
+  color: var(--suave);
   overflow-wrap: anywhere;
 }
 button {
@@ -152,25 +140,20 @@ button {
   cursor: pointer;
 }
 button:focus-visible {
-  outline: 2px solid var(--borde);
-  outline-offset: -4px;
+  outline: 2px solid var(--hoja);
+  outline-offset: -2px;
 }
 .propuestas {
   display: flex;
   flex-wrap: wrap;
+  padding: 0 4px 6px;
 }
 .propuestas button {
-  flex: 1 1 auto;
-  min-height: 40px;
-  padding: 6px 14px;
-  border-right: 1px solid var(--raya);
-  font-size: 15px;
-  font-weight: 600;
+  min-height: 32px;
+  padding: 4px 12px;
+  font: 16px/1.3 Palatino, "Palatino Linotype", "Book Antiqua", P052, "TeX Gyre Pagella", Georgia, serif;
   overflow-wrap: anywhere;
   text-align: left;
-}
-.propuestas button:last-child {
-  border-right: 0;
 }
 .propuestas button:hover {
   background: var(--roce);
@@ -178,45 +161,33 @@ button:focus-visible {
 /* La primera, la que casi siempre es, ocupa toda la fila. */
 .propuestas button:first-child {
   flex-basis: 100%;
-  min-height: 48px;
-  border-right: 0;
-  background: var(--hoja);
-  color: var(--hoja-tinta);
-  font-size: 19px;
-}
-.propuestas button:first-child:hover {
-  background: var(--hoja-viva);
-}
-.propuestas button:first-child:focus-visible {
-  outline-color: var(--hoja-tinta);
+  min-height: 34px;
+  color: var(--hoja);
+  font-size: 18px;
 }
 .pie {
   display: flex;
   flex-wrap: wrap;
+  padding: 2px 6px;
   border-top: 1px solid var(--raya);
 }
 .cabeza + .pie {
-  border-top: 0;
+  margin-top: 8px;
 }
 .pie button {
-  flex: 1 1 auto;
-  min-height: 36px;
+  min-height: 34px;
   padding: 4px 10px;
   color: var(--suave);
   font-size: 12.5px;
 }
-.pie button + button {
-  border-left: 1px solid var(--raya);
-}
 .pie button:hover {
-  background: var(--roce);
-  color: var(--tinta);
+  color: var(--hoja);
 }
 .nota {
   margin: 0;
-  padding: 9px 14px;
+  padding: 9px 16px;
   border-top: 1px solid var(--raya);
-  color: var(--grafia);
+  color: var(--coral);
   font-size: 13px;
 }
 @media print {

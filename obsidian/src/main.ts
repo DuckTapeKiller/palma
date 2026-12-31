@@ -157,8 +157,8 @@ export default class PalmaPlugin extends Plugin implements Casa {
     void this.cambia({ ignorados: [...this.ajustes.ignorados, clave].slice(-TOPE_IGNORADOS) });
   }
 
-  apaga(regla: string): void {
-    void this.cambia({ reglas: { ...this.ajustes.reglas, [reglaQueSeApaga(regla)]: false } });
+  apaga(reglas: string[]): void {
+    void this.cambia({ reglas: { ...this.ajustes.reglas, ...Object.fromEntries(reglas.map((r) => [reglaQueSeApaga(r), false])) } });
   }
 
   cuenta(vista: EditorView, cuantos: number): void {

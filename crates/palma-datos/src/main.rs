@@ -22,11 +22,14 @@ fn main() {
         Some("ingles") if a.len() == 3 => prueba::ingles(&a[1], &a[2]),
         Some("lengua") if a.len() == 3 => prueba::lengua(&a[1], &a[2]),
         Some("patrones") if a.len() == 5 => prueba::junta_patrones(&a[1], &a[2], &a[3], &a[4]),
+        Some("patrones-ingles") if a.len() == 5 => prueba::junta_ingles(&a[1], &a[2], &a[3], &a[4]),
+        Some("pasa") if a.len() == 4 => prueba::pasa(&a[1], &a[2], &a[3]),
+        Some("salta") if a.len() == 4 => prueba::salta(&a[1], &a[2], &a[3]),
         Some("cada") if a.len() == 4 => prueba::cada(&a[1], &a[2], &a[3]),
         Some("ejemplos") if a.len() == 4 => prueba::ejemplos(&a[1], &a[2], &a[3]),
         Some("entrena") if a.len() > 3 => entrena::orden(&a[1], &a[2], &opciones(&a[3..])),
         Some("mide") if a.len() > 2 => entrena::solo_mide(&a[1], &opciones(&a[2..])),
-        _ => Err("uso: palma-datos formas <carpeta con es_*.aff y es_*.dic> <salida.tsv> | cuenta <salida.tsv> <mínimo> <textos.tok>… | empaqueta <lexico.tsv> <formas.tsv> <carpeta de listas> <salida> | genero <salida.tsv> <textos.tok>… | patrones <reglas.txt> <correcciones.txt> <es-ES.dict> <salida> | cada <languagetool.dat> <texto> <salida.tsv> | entrena <base> <salida> textos=a.tok*2,b.tok ajuste=… medir=… | mide <datos> ajuste=… medir=…".into()),
+        _ => Err("uso: palma-datos formas <carpeta con es_*.aff y es_*.dic> <salida.tsv> | cuenta <salida.tsv> <mínimo> <textos.tok>… | empaqueta <lexico.tsv> <formas.tsv> <carpeta de listas> <salida> | genero <salida.tsv> <textos.tok>… | patrones <reglas.txt> <correcciones.txt> <es-ES.dict> <salida> | cada <languagetool.dat> <texto> <salida.tsv> | patrones-ingles <reglas.txt> <english.dict> <english_synth.dict> <salida> | pasa <languagetool-en.dat> <ejemplos.tsv> <salida.tsv> | salta <languagetool-en.dat> <texto> <salida.tsv> | entrena <base> <salida> textos=a.tok*2,b.tok ajuste=… medir=… | mide <datos> ajuste=… medir=…".into()),
     };
     if let Err(e) = r {
         eprintln!("{e}");

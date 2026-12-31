@@ -1,6 +1,6 @@
 import type { Ingles } from '../../motor/palma_ingles.js';
 import type { Palma } from '../../motor/palma_wasm.js';
-import { inglesasApagadas, type Aviso, type Dialecto, type Variedad } from './tipos';
+import { inglesasApagadas, type Aviso, type Comillas, type Dialecto, type Variedad } from './tipos';
 
 /** Lo que las dos lenguas necesitan saber de los ajustes. */
 export interface Lenguas {
@@ -8,6 +8,7 @@ export interface Lenguas {
   en: boolean;
   dialecto: Dialecto;
   variedad: Variedad;
+  comillas: Comillas;
 }
 
 /** Lo que se apaga: los grupos y, sueltas, las reglas inglesas. */

@@ -43,7 +43,7 @@ await js(async () => {
   if (app.plugins.enabledPlugins.has('palma')) await app.plugins.disablePluginAndSave('palma');
   await app.plugins.enablePluginAndSave('palma');
   if (!app.plugins.plugins.palma) throw new Error('no se ha encendido');
-  await app.plugins.plugins.palma.cambia({ encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', interfaz: 'es', reglas: {}, palabras: [], ignorados: [] });
+  await app.plugins.plugins.palma.cambia({ encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', comillas: 'angulares', interfaz: 'es', reglas: {}, palabras: [], ignorados: [] });
   const f = app.vault.getAbstractFileByPath('zz Palma.md') ?? (await app.vault.create('zz Palma.md', ''));
   await app.workspace.getLeaf(false).openFile(f, { state: { mode: 'source', source: false } });
   app.workspace.activeEditor.editor.focus();
@@ -63,6 +63,7 @@ await prueba('pulsar, corregir y deshacer', async () => {
   await duerme(200);
   await foto('tarjeta');
   assert.ok(await js(() => { const [a, b] = ['.palma-tarjeta', '.workspace-leaf.mod-active .cm-editor'].map((x) => document.querySelector(x).getBoundingClientRect()); return a.left >= b.left && a.right <= b.right; }), 'la tarjeta se sale del panel');
+  assert.ok(await js(() => document.querySelector('.palma-dice').getBoundingClientRect().width > 200), 'el mensaje no cabe a lo ancho');
   const b = await js(() => { const r = document.querySelector('.palma-propuestas button').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
   await pulsa(...b);
   await hasta(async () => (await texto()).includes('vienes mañana,'), 'el cambio');
@@ -141,10 +142,35 @@ await prueba('el español de cada país y la interfaz en inglés', async () => {
   assert.deepEqual(await js(() => [document.querySelector('.palma-barra').textContent, document.querySelector('.palma-barra').getAttribute('aria-label'), app.commands.commands['palma:siguiente'].name]), ['2 corrections', 'Palma, Spanish and English checker', 'Palma: Go to the next correction']);
   await js(() => { app.setting.open(); app.setting.openTabById('palma'); });
   const x = await hasta(() => js(() => { const y = (app.setting.win ?? window).document.querySelector('.vertical-tab-content')?.innerText ?? ''; return y.includes('The Spanish you write') ? y : ''; }), 'los ajustes en inglés');
-  for (const y of ['Check what I write', 'From Spain', 'British', 'Missing or unnecessary accents', 'Your dictionary']) assert.ok(x.includes(y), y);
+  for (const y of ['Check what I write', 'From Spain', 'British', 'Missing or unnecessary accents', 'Your dictionary', 'Contribute on GitHub', 'Ko-fi']) assert.ok(x.includes(y), y);
+  await foto('ajustes');
+  await js(() => { [...(app.setting.win ?? window).document.querySelectorAll('.vertical-tab-content button')].find((y) => y.textContent === 'Español').click(); });
+  await hasta(() => js(() => ((app.setting.win ?? window).document.querySelector('.vertical-tab-content')?.innerText ?? '').includes('Español que escribes')), 'los ajustes en español');
   await js(() => { app.setting.close(); });
-  await js(() => app.plugins.plugins.palma.cambia({ interfaz: 'es' }));
   assert.equal(await js(() => app.commands.commands['palma:siguiente'].name), 'Palma: Corregir el siguiente aviso');
+  await pon('Un camion en españa.\n');
+  await palabras('camion', 'españa');
+});
+await prueba('las comillas se cambian las dos y se deshacen de una vez', async () => {
+  await pon('Dijo "vamos a casa" y se fue.\n');
+  await palabras('"', '"');
+  for (const cual of [5, 18]) {
+    await js((c) => { app.workspace.activeEditor.editor.setCursor({ line: 0, ch: c }); app.commands.executeCommandById('palma:siguiente'); }, cual);
+    await hasta(() => js(() => !!document.querySelector('.palma-primera')), 'la tarjeta');
+    if (cual === 5) await foto('comillas');
+    await js(() => { document.querySelector('.palma-primera').click(); });
+    await palabras();
+    assert.match(await texto(), /^Dijo «vamos a casa» y se fue\./);
+    await js(() => { app.workspace.activeEditor.editor.undo(); });
+    await palabras('"', '"');
+  }
+  await js(() => app.plugins.plugins.palma.cambia({ comillas: 'inglesas' }));
+  await palabras();
+  await js(() => app.plugins.plugins.palma.cambia({ comillas: 'angulares' }));
+  await palabras('"', '"');
+  await js(() => { app.commands.executeCommandById('palma:siguiente'); [...document.querySelectorAll('.palma-tarjeta button')].find((x) => x.textContent === 'Ignorar').click(); });
+  await palabras();
+  await js(() => app.plugins.plugins.palma.cambia({ ignorados: [] }));
   await pon('Un camion en españa.\n');
   await palabras('camion', 'españa');
 });

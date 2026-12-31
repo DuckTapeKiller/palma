@@ -32,6 +32,82 @@ pub fn junta_patrones(reglas: &str, correcciones: &str, dic: &str, salida: &str)
     fs::write(salida, b).map_err(|e| e.to_string())
 }
 
+/// Orden «patrones-ingles»: lo mismo con las reglas y los dos diccionarios del inglés.
+pub fn junta_ingles(reglas: &str, dic: &str, formas: &str, salida: &str) -> Result<(), String> {
+    let lee = |a: &str| std::fs::read(a).map_err(|e| format!("{a}: {e}"));
+    let b = palma_core::datos::junta(&[("diccionario", &lee(dic)?), ("formas", &lee(formas)?), ("reglas", &lee(reglas)?)]);
+    let n = Patrones::lee(&b)?.cuantas();
+    println!("{n} reglas, {:.1} MB", b.len() as f64 / 1e6);
+    std::fs::write(salida, b).map_err(|e| e.to_string())
+}
+
+/// Lo que encuentra cada regla inglesa en un texto: nombre, principio, fin y propuestas.
+fn en_ingles(p: &Patrones, t: &str) -> Vec<(String, usize, usize, Vec<String>, String)> {
+    use palma_core::texto_ingles::{fichas, tramos};
+    let l: Vec<char> = t.chars().collect();
+    let mut o = vec![];
+    for (a, b) in tramos(&l) {
+        let f = fichas(&l, a, b, |w| p.conoce(w));
+        o.extend(p.todos(&f, &vec![false; f.len()]).into_iter().map(|(h, n)| (n.to_string(), h.ini, h.fin, h.propuestas, h.mensaje)));
+    }
+    o
+}
+
+/// Orden «pasa»: cada regla inglesa contra las frases con que la prueba LanguageTool.
+/// Salida: regla, mal señaladas, mal bien corregidas, mal en total, bien señaladas, bien en total, primer fallo.
+pub fn pasa(datos: &str, ejemplos: &str, salida: &str) -> Result<(), String> {
+    let p = patrones(datos)?;
+    let t = std::fs::read_to_string(ejemplos).map_err(|e| e.to_string())?;
+    let mut v: std::collections::BTreeMap<&str, ([usize; 5], String)> = Default::default();
+    for l in t.lines() {
+        let c: Vec<&str> = l.split('\t').collect();
+        let [r, k, frase, resto @ ..] = &c[..] else { continue };
+        let h: Vec<_> = en_ingles(&p, frase).into_iter().filter(|x| x.0 == *r).collect();
+        let x = v.entry(r).or_default();
+        let nota = if *k == "bien" {
+            x.0[4] += 1;
+            x.0[3] += usize::from(!h.is_empty());
+            h.first().map(|h| format!("salta: {frase} → {:?}", h.3))
+        } else {
+            let buenas: Vec<&str> = resto.first().map_or(vec![], |x| x.split('|').collect());
+            let ini: usize = resto.get(1).and_then(|x| x.parse().ok()).unwrap_or(0);
+            let fin = ini + resto.get(2).and_then(|x| x.parse().ok()).unwrap_or(0);
+            let todo: Vec<char> = frase.chars().collect();
+            let con = |a: usize, b: usize, w: &str| format!("{}{w}{}", todo[..a].iter().collect::<String>(), todo[b..].iter().collect::<String>()).replace('’', "'");
+            let queda: Vec<String> = buenas.iter().map(|b| con(ini, fin, b)).collect();
+            let bien = h.iter().any(|h| h.3.iter().any(|w| queda.contains(&con(h.1, h.2, w))));
+            x.0[2] += 1;
+            x.0[0] += usize::from(!h.is_empty());
+            x.0[1] += usize::from(bien);
+            (!bien).then(|| format!("{}: {frase} → {:?} y no {buenas:?}", if h.is_empty() { "calla" } else { "propone" }, h.first().map(|h| &h.3)))
+        };
+        if x.1.is_empty() && let Some(n) = nota {
+            x.1 = n;
+        }
+    }
+    let o: String = v.iter().map(|(r, (n, x))| format!("{r}\t{}\t{x}\n", n.map(|n| n.to_string()).join("\t"))).collect();
+    let limpias = v.values().filter(|x| x.0[0] == x.0[2] && x.0[1] == x.0[2] && x.0[3] == 0 && x.0[2] > 0).count();
+    println!("{} reglas con ejemplos, {limpias} los pasan todos", v.len());
+    std::fs::write(salida, o).map_err(|e| e.to_string())
+}
+
+/// Orden «salta»: qué reglas inglesas saltan en cada línea, una por una y sin contar con las demás.
+pub fn salta(datos: &str, archivo: &str, salida: &str) -> Result<(), String> {
+    use std::fmt::Write;
+    let p = patrones(datos)?;
+    let t = std::fs::read_to_string(archivo).map_err(|e| e.to_string())?;
+    let t0 = std::time::Instant::now();
+    let l: Vec<&str> = t.lines().collect();
+    let mut o = String::new();
+    for (i, x) in l.iter().enumerate() {
+        for (n, a, b, w, m) in en_ingles(&p, x) {
+            let _ = writeln!(o, "{i}\t{n}\t{a}\t{b}\t{}\t{}\t{x}\t{m}", x.chars().skip(a).take(b - a).collect::<String>(), w.join("|"));
+        }
+    }
+    println!("{} palabras, {:.0} por segundo", t.split_whitespace().count(), t.split_whitespace().count() as f64 / t0.elapsed().as_secs_f64());
+    std::fs::write(salida, o).map_err(|e| e.to_string())
+}
+
 /// Orden «cada»: qué reglas de LanguageTool saltan en cada línea, una por una y sin contar con las demás.
 pub fn cada(datos: &str, archivo: &str, salida: &str) -> Result<(), String> {
     let p = patrones(datos)?;

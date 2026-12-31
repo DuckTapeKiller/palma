@@ -40,9 +40,10 @@ impl Palma {
     /// `apagadas` y `propias`: una por línea.
     /// `solo_ingles`: la persona no quiere corregir español.
     /// `variedad`: `ES`, `MX`, `RP` (Argentina, Paraguay y Uruguay) o `AM` (el resto de América).
-    pub fn ajusta(&mut self, apagadas: &str, propias: &str, solo_ingles: bool, variedad: &str) {
+    /// `inglesas`: las comillas que se prefieren son “estas” y no «estas».
+    pub fn ajusta(&mut self, apagadas: &str, propias: &str, solo_ingles: bool, variedad: &str, inglesas: bool) {
         let l = |t: &str| t.lines().map(str::trim).filter(|x| !x.is_empty()).map(String::from).collect::<Vec<_>>();
-        self.0.ajusta(Ajustes { apagadas: l(apagadas).into_iter().collect(), propias: l(propias).into_iter().map(|x| x.to_lowercase()).collect(), solo_ingles, variedad: palma_core::variedad::Variedad::de(variedad) });
+        self.0.ajusta(Ajustes { apagadas: l(apagadas).into_iter().collect(), propias: l(propias).into_iter().map(|x| x.to_lowercase()).collect(), solo_ingles, variedad: palma_core::variedad::Variedad::de(variedad), inglesas });
     }
 
     /// `[{ini, fin, regla, clase, mensaje, escrito, propuestas}]`, con las posiciones en unidades UTF-16.

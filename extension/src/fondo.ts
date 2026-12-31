@@ -17,13 +17,22 @@ async function ajustaIngles(m: Ingles, reglas: Regla[]): Promise<void> {
   m.ajusta(apagadas(reglas, a), a.dialecto);
 }
 
+const trae = (f: string): Promise<ArrayBuffer> => fetch(ext.runtime.getURL(`motor/${f}`)).then((r) => r.arrayBuffer());
+
 /** `null` si no se puede usar: el español se revisa igual. */
 async function cargaIngles(reglas: Regla[]): Promise<Ingles | null> {
   if (fallosIngles > 3) return null;
   ingles ??= (async () => {
     try {
       await iniciarIngles({ module_or_path: ext.runtime.getURL('motor/palma_ingles_bg.wasm') });
-      const m = new Ingles('GB');
+      let m = new Ingles('GB');
+      try {
+        m.completa(new Uint8Array(await trae('languagetool-en.dat')));
+      } catch (e) {
+        // Sin las reglas de LanguageTool, el inglés se revisa con lo de Harper. El que ha fallado puede haberse quedado a medias.
+        console.warn('Palma: no se ha podido leer languagetool-en.dat.', e);
+        m = new Ingles('GB');
+      }
       await ajustaIngles(m, reglas);
       return m;
     } catch (e) {
@@ -43,7 +52,6 @@ function fallaIngles(e: unknown): void {
 
 function carga(): Promise<{ palma: Palma; reglas: Regla[] }> {
   motor ??= (async () => {
-    const trae = (f: string) => fetch(ext.runtime.getURL(`motor/${f}`)).then((r) => r.arrayBuffer());
     const [datos, languagetool] = await Promise.all([
       trae('palma.dat'),
       trae('languagetool.dat').catch(() => null),
@@ -70,7 +78,7 @@ function carga(): Promise<{ palma: Palma; reglas: Regla[] }> {
 
 async function ajusta(palma: Palma, reglas: Regla[]): Promise<void> {
   const a = await lee();
-  palma.ajusta(apagadas(reglas, a), a.palabras.join('\n'), a.en && !a.es, a.variedad);
+  palma.ajusta(apagadas(reglas, a), a.palabras.join('\n'), a.en && !a.es, a.variedad, a.comillas === 'inglesas');
 }
 
 async function alDia(): Promise<void> {
@@ -101,7 +109,7 @@ async function atiende(p: Peticion, tab: number | undefined, url: string | undef
       await aprende(p.palabra);
       return alDia();
     case 'apaga':
-      await pon(reglaQueSeApaga(p.regla), false);
+      for (const r of p.reglas) await pon(reglaQueSeApaga(r), false);
       return alDia();
     case 'ignora':
       return ignora(p.clave);

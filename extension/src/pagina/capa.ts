@@ -106,7 +106,9 @@ export class Capa {
   en(x: number, y: number): Aviso | null {
     const o = this.huesped.getBoundingClientRect();
     const [a, b] = [x - o.left, y - o.top];
-    return this.pintadas.find((p) => a >= p.x - 1 && a <= p.x + p.w + 1 && b >= p.y - 1 && b <= p.y + p.h + 3)?.aviso ?? null;
+    // Un signo mide tres o cuatro píxeles: se le da más sitio, si no hay otra marca justo ahí.
+    const cae = (aire: number): Aviso | undefined => this.pintadas.find((p) => a >= p.x - Math.max(1, aire - p.w / 2) && a <= p.x + p.w + Math.max(1, aire - p.w / 2) && b >= p.y - 1 && b <= p.y + p.h + 3)?.aviso;
+    return cae(1) ?? cae(7) ?? null;
   }
 
   get actual(): Aviso | null {
@@ -164,14 +166,14 @@ export class Capa {
     };
     const cabeza = el('div', 'cabeza', '');
     const dibujo = el('div', 'logo', '');
-    dibujo.append(logo(d, 48));
+    dibujo.append(logo(d, 32));
     const dice = el('div', 'dice', '');
     const clase = el('p', `clase ${TRAZO[a.clase]}`, rotulo(a));
     const mensaje = el('p', 'mensaje', a.mensaje);
     mensaje.id = 'mensaje';
     this.tarjeta.setAttribute('aria-labelledby', 'mensaje');
     dice.append(clase, mensaje);
-    cabeza.append(dibujo, dice);
+    cabeza.append(dice, dibujo);
     const props = el('div', 'propuestas', '');
     for (const p of a.propuestas) {
       const b = boton(p.trim() === '' ? di('espacio') : visible(p, idioma), () => {
@@ -244,7 +246,7 @@ export class Capa {
 
 /** Una propuesta como se lee en el botón: un signo solo casi no se vería. */
 function visible(p: string, i: Idioma): string {
-  if (!/^[.,;:?!¿¡(] ?$/.test(p)) return p;
+  if (!/^[.,;:?!¿¡(—«»“”‘’-]{1,2} ?$|^[»”’)]\.$/.test(p) || (i === 'es' && /[«»]/.test(p))) return p;
   const s = p.replace(' ', '␣');
   return i === 'en' ? `“${s}”` : `«${s}»`;
 }

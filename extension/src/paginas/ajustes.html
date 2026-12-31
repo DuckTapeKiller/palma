@@ -7,54 +7,45 @@
     <link rel="icon" href="iconos/32.png" />
     <link rel="stylesheet" href="estilo.css" />
   </head>
-  <body>
+  <body class="pagina">
+    <header>
+      <h1><img src="iconos/palma.svg" alt="" width="32" height="32" />Palma</h1>
+      <fieldset id="interfaz" class="lengua">
+        <legend class="dicho" data-t="interfaz"></legend>
+        <label><input id="i-es" type="radio" name="interfaz" value="es" /><span lang="es">Español</span></label>
+        <label><input id="i-en" type="radio" name="interfaz" value="en" /><span lang="en">English</span></label>
+      </fieldset>
+    </header>
     <main class="ajustes">
-      <header>
-        <img src="iconos/palma.svg" width="96" height="96" alt="" />
-        <div>
-          <h1><svg viewBox="0 0 29 7" width="145" height="35" shape-rendering="crispEdges" role="img" aria-label="Palma"><path d="M0 0h4v1h-4zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h4v1h-4zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM7 2h3v1h-3zM10 3h1v1h-1zM7 4h4v1h-4zM6 5h1v1h-1zM10 5h1v1h-1zM7 6h4v1h-4zM12 0h2v1h-2zM13 1h1v1h-1zM13 2h1v1h-1zM13 3h1v1h-1zM13 4h1v1h-1zM13 5h1v1h-1zM13 6h2v1h-2zM16 2h3v1h-3zM20 2h2v1h-2zM16 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM16 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM22 6h1v1h-1zM25 2h3v1h-3zM28 3h1v1h-1zM25 4h4v1h-4zM24 5h1v1h-1zM28 5h1v1h-1zM25 6h4v1h-4z"/></svg></h1>
-          <p class="suave" data-t="lema"></p>
-        </div>
-      </header>
-      <p id="fallo" class="caja" role="alert" hidden></p>
-      <section class="caja">
-        <h2 id="t-prueba" data-t="pruebalo"></h2>
-        <p class="suave"><span data-t="pruebaloAyuda"></span> <kbd id="tecla">Ctrl .</kbd></p>
-        <textarea id="prueba" aria-labelledby="t-prueba" lang="es" spellcheck="false"></textarea>
-      </section>
-      <section class="caja">
+      <p class="lema" data-t="lema"></p>
+      <p id="fallo" class="fallo" role="alert" hidden></p>
+      <div>
+        <section>
+          <h2 id="t-prueba" data-t="pruebalo"></h2>
+          <p class="suave"><span data-t="pruebaloAyuda"></span> <kbd id="tecla">Ctrl .</kbd></p>
+          <textarea id="prueba" aria-labelledby="t-prueba" lang="es" spellcheck="false"></textarea>
+        </section>
+        <section>
+          <h2 data-t="diccionario"></h2>
+          <p class="suave" data-t="diccionarioAyuda"></p>
+          <form id="nueva" class="fila" data-palma="no">
+            <input id="palabra" type="text" data-etiqueta="palabraNueva" autocomplete="off" spellcheck="false" />
+            <button class="fuerte" type="submit" data-t="anade"></button>
+          </form>
+          <ul id="palabras" class="lista"></ul>
+          <p id="sin-palabras" class="suave" data-t="sinPalabras"></p>
+        </section>
+      </div>
+      <section>
         <h2 data-t="lenguas"></h2>
         <p class="suave" data-t="lenguasAyuda"></p>
-        <label class="regla"><span data-t="corrigeEs"></span><input id="es" type="checkbox" role="switch" /></label>
-        <label class="regla"><span data-t="corrigeEn"></span><input id="en" type="checkbox" role="switch" /></label>
-        <label class="regla"><span data-t="variedad"></span><span class="suave" data-t="variedadAyuda"></span><select id="variedad"></select></label>
-        <label class="regla"><span data-t="dialecto"></span><select id="dialecto"></select></label>
-        <label class="regla"><span data-t="interfaz"></span><span class="suave" data-t="interfazAyuda"></span><select id="interfaz"></select></label>
+        <label class="regla"><input id="es" type="checkbox" role="switch" /><span data-t="corrigeEs"></span></label>
+        <label class="regla"><input id="en" type="checkbox" role="switch" /><span data-t="corrigeEn"></span></label>
+        <label class="elige"><span data-t="variedad"></span><select id="variedad"></select><span class="suave" data-t="variedadAyuda"></span></label>
+        <label class="elige"><span data-t="comillas"></span><select id="comillas"></select><span class="suave" data-t="comillasAyuda"></span></label>
+        <label class="elige"><span data-t="dialecto"></span><select id="dialecto"></select></label>
       </section>
-      <div class="dos">
-          <section class="caja">
-            <h2 data-t="diccionario"></h2>
-            <p class="suave" data-t="diccionarioAyuda"></p>
-            <form id="nueva" class="fila" data-palma="no">
-              <input id="palabra" type="text" data-etiqueta="palabraNueva" autocomplete="off" spellcheck="false" />
-              <button class="fuerte" type="submit" data-t="anade"></button>
-            </form>
-            <ul id="palabras" class="lista"></ul>
-            <p id="sin-palabras" class="suave" data-t="sinPalabras"></p>
-          </section>
-          <section class="caja">
-            <h2 data-t="sitios"></h2>
-            <p class="suave" data-t="sitiosAyuda"></p>
-            <ul id="sitios" class="lista"></ul>
-            <p id="sin-sitios" class="suave" data-t="sinSitios"></p>
-          </section>
-          <section class="caja">
-            <h2 data-t="ignorados"></h2>
-            <p id="ignorados" class="suave"></p>
-            <div class="fila"><button id="recupera" type="button" data-t="recupera"></button></div>
-          </section>
-      </div>
-      <section class="caja">
+      <section class="ancha">
         <h2 data-t="reglas"></h2>
         <div id="reglas"></div>
         <div id="caja-inglesas" hidden>
@@ -63,6 +54,27 @@
           <p id="sin-inglesas" hidden></p>
         </div>
       </section>
+      <div class="ancha pies">
+        <section>
+          <h2 data-t="sitios"></h2>
+          <p class="suave" data-t="sitiosAyuda"></p>
+          <ul id="sitios" class="lista"></ul>
+          <p id="sin-sitios" class="suave" data-t="sinSitios"></p>
+        </section>
+        <section>
+          <h2 data-t="ignorados"></h2>
+          <p id="ignorados" class="suave"></p>
+          <div class="fila"><button id="recupera" type="button" data-t="recupera"></button></div>
+        </section>
+        <section class="libre">
+          <h2 data-t="libre"></h2>
+          <p class="suave" data-t="libreAyuda"></p>
+          <div class="fila">
+            <a class="boton" data-enlace="github" data-t="github"></a>
+            <a class="boton" data-enlace="kofi" data-t="kofi"></a>
+          </div>
+        </section>
+      </div>
     </main>
     <script src="ajustes.js"></script>
   </body>

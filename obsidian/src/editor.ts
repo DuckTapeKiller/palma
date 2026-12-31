@@ -1,7 +1,7 @@
 import { type Extension, Prec, type Range, StateEffect, StateField, type Text } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, keymap, showTooltip, type Tooltip, ViewPlugin, type ViewUpdate } from '@codemirror/view';
-import { claveDe, recoloca } from '../../extension/src/edicion';
-import { fondoDe, trazos } from '../../extension/src/logo';
+import { claveDe, pareja, recoloca } from '../../extension/src/edicion';
+import { trazos } from '../../extension/src/logo';
 import { idiomaDelAviso, rotulo, texto, type Clave } from '../../extension/src/textos';
 import { seAprende, type Aviso, type Clase } from '../../extension/src/tipos';
 
@@ -12,7 +12,7 @@ export interface Casa {
   ignorado(clave: string): boolean;
   aprende(palabra: string): void;
   ignora(clave: string): void;
-  apaga(regla: string): void;
+  apaga(reglas: string[]): void;
   cuenta(vista: EditorView, cuantos: number): void;
   /** Este editor se ha cerrado. */
   olvida(vista: EditorView): void;
@@ -67,7 +67,6 @@ function tarjetas(casa: Casa): StateField<Tooltip | null> {
 /** El logo, en un tamaño múltiplo de 16 para que cada píxel sea un cuadrado entero. */
 export function logo(en: HTMLElement, lado: number): void {
   const s = en.createSvg('svg', { attr: { viewBox: '0 0 16 16', width: lado, height: lado, 'shape-rendering': 'crispEdges', 'aria-hidden': 'true' } });
-  s.createSvg('rect', { attr: { width: 16, height: 16, fill: fondoDe() } });
   for (const t of trazos()) s.createSvg('rect', { attr: { ...t, height: 1 } });
 }
 
@@ -90,20 +89,26 @@ function tarjeta(casa: Casa, a: Aviso, foco: boolean): Tooltip {
         vista.focus();
       };
       const boton = (en: HTMLElement, texto: string, cls: string, f: () => void): void => {
-        en.createEl('button', { text: texto, cls }).addEventListener('click', f);
+        const b = en.createEl('button', { cls });
+        b.createSpan({ text: texto, cls: 'palma-palabra' });
+        b.addEventListener('click', f);
       };
       const cabeza = dom.createDiv({ cls: 'palma-cabeza' });
-      logo(cabeza.createDiv({ cls: 'palma-logo' }), 48);
       const dice = cabeza.createDiv({ cls: 'palma-dice' });
       dice.createDiv({ cls: `palma-clase palma-${TRAZO[a.clase]}`, text: rotulo(a) });
       // Con «aria-label», Obsidian repetiría el mensaje en un globo.
       dice.createDiv({ cls: 'palma-mensaje', text: a.mensaje, attr: { id } });
+      logo(cabeza.createDiv({ cls: 'palma-logo' }), 32);
       if (a.propuestas.length) {
         const ps = dom.createDiv({ cls: 'palma-propuestas' });
         a.propuestas.forEach((p, i) => {
           boton(ps, p.trim() === '' ? di('espacio') : p, i ? 'palma-otra' : 'palma-primera', () => {
             if (vista.state.sliceDoc(a.ini, a.fin) !== a.escrito) return;
-            vista.dispatch({ changes: { from: a.ini, to: a.fin, insert: p }, selection: { anchor: a.ini + p.length }, userEvent: 'input.complete', effects: abre.of(null) });
+            // Unas comillas o unas rayas se cambian las dos, y se deshacen de una vez.
+            const o = i ? null : pareja(vista.state.field(campo).avisos, a);
+            const otro = o && vista.state.sliceDoc(o.ini, o.fin) === o.escrito ? { from: o.ini, to: o.fin, insert: o.propuestas[0] ?? '' } : null;
+            const antes = otro && otro.from < a.ini ? otro.insert.length - (otro.to - otro.from) : 0;
+            vista.dispatch({ changes: [{ from: a.ini, to: a.fin, insert: p }, ...(otro ? [otro] : [])], selection: { anchor: a.ini + p.length + antes }, userEvent: 'input.complete', effects: abre.of(null) });
             vista.focus();
           });
         });
@@ -116,12 +121,16 @@ function tarjeta(casa: Casa, a: Aviso, foco: boolean): Tooltip {
         });
       }
       boton(pie, di('ignora'), 'palma-accion', () => {
+        const otro = pareja(vista.state.field(campo).avisos, a);
+        const claves = [a, ...(otro ? [otro] : [])].map((x) => claveDe(lineas(vista.state.doc), x));
         cierra();
-        casa.ignora(claveDe(lineas(vista.state.doc), a));
+        claves.forEach((k) => {
+          casa.ignora(k);
+        });
       });
       boton(pie, di('apaga'), 'palma-accion', () => {
         cierra();
-        casa.apaga(a.regla);
+        casa.apaga([a.regla, ...(a.tambien ?? [])]);
       });
       // Pulsar en la tarjeta no quita el cursor del texto.
       dom.addEventListener('mousedown', (e) => {

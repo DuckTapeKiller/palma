@@ -67,7 +67,7 @@ async function prueba(nombre, ruta, f) {
   await p.close();
 }
 
-const BIEN = 'Hola Ana, mañana iré a la estación con mi hermano.';
+const BIEN = 'Hola, Ana, mañana iré a la estación con mi hermano.';
 
 await prueba('un textarea: subraya, abre, corrige y deshace', '/campos', async (p) => {
   await p.focus('#area');
@@ -142,7 +142,7 @@ await prueba('un div editable y sus partes', '/campos', async (p) => {
     await boton(p);
     await p.waitForTimeout(200);
   }
-  assert.equal((await p.innerText('#gmail')).replace(/\u00a0/g, ' ').replace(/\n+/g, '\n'), 'Hola Ana,\nMañana iré a la estación con mi hermano.\nUn camion grande y un árbol.\nFirma: camion');
+  assert.equal((await p.innerText('#gmail')).replace(/\u00a0/g, ' ').replace(/\n+/g, '\n'), 'Hola, Ana:\nMañana iré a la estación con mi hermano.\nUn camion grande y un árbol.\nFirma: camion');
   await cuantas(p, 0);
 });
 
@@ -469,8 +469,8 @@ await prueba('las dos lenguas en un mismo campo', '/campos', async (p) => {
   await boton(p, 'Turn off this rule');
   await cuantas(p, 1);
   const r = (await fondo.evaluate(() => chrome.storage.local.get('reglas'))).reglas;
-  assert.equal(Object.keys(r).length, 1);
-  assert.match(Object.keys(r)[0], /^en:/);
+  // Tres reglas ven ese error: se apagan las tres, o seguiría señalado.
+  assert.deepEqual(Object.keys(r).sort(), ['en:COULD_OF', 'en:MODAL_OF', 'en:ModalOf']);
   // Con una lengua apagada queda la otra.
   await fondo.evaluate(() => chrome.storage.local.set({ reglas: {}, es: false }));
   // Sin tocar el texto: los subrayados se ponen al día solos.
@@ -576,13 +576,18 @@ await prueba('el español de cada país', '/campos', async (p) => {
 await prueba('la interfaz en inglés', `chrome-extension://${id}/ajustes.html`, async (p) => {
   await hasta(async () => (await marcas(p)).length > 8, 'marcas');
   assert.equal(await p.innerText('h2 >> nth=0'), 'Pruébalo aquí');
-  assert.deepEqual([await p.inputValue('#variedad'), await p.inputValue('#dialecto'), await p.inputValue('#interfaz')], ['ES', 'GB', 'es']);
-  await p.selectOption('#interfaz', 'en');
+  assert.deepEqual([await p.inputValue('#variedad'), await p.inputValue('#dialecto'), await p.inputValue('#comillas')], ['ES', 'GB', 'angulares']);
+  assert.ok(await p.locator('#i-es').isChecked());
+  // La lengua, arriba a la derecha.
+  const l = await p.locator('#interfaz').boundingBox();
+  assert.ok(l.y < 60 && l.x + l.width > (await p.evaluate(() => innerWidth)) - 60, JSON.stringify(l));
+  await p.locator('#interfaz label', { hasText: 'English' }).click();
   await hasta(async () => (await p.innerText('h2 >> nth=0')) === 'Try it here', 'el inglés');
   assert.equal(await p.evaluate(() => document.documentElement.lang + document.title), 'enPalma: settings');
   // No queda nada en español salvo los ejemplos y los nombres de las cosas.
   const resto = await p.evaluate(() => [...document.querySelectorAll('h2, h3, .regla > span:first-child, p, button, option, li')].map((x) => x.textContent).filter((x) => /[áéíóúñ¿¡«]/.test(x.replace(/“[^”]*”/g, ''))));
-  assert.deepEqual(resto, ['Español']);
+  assert.deepEqual(resto, ['«Angled»']);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('a')].map((a) => [a.textContent, a.href, a.rel])), [['Contribute on GitHub', 'https://github.com/DuckTapeKiller/palma', 'noopener noreferrer'], ['Buy me a coffee', 'https://ko-fi.com/ducktapekiller', 'noopener noreferrer']]);
   assert.deepEqual([await p.inputValue('#variedad'), await p.inputValue('#dialecto')], ['ES', 'GB']);
   await p.screenshot({ path: join(fotos, 'ajustes-en.png'), fullPage: true });
   // Las tarjetas siguen hablando la lengua del texto.
@@ -596,13 +601,36 @@ await prueba('la interfaz en inglés', `chrome-extension://${id}/ajustes.html`, 
   await p.screenshot({ path: join(fotos, 'menu-en.png') });
 });
 
+await prueba('las comillas se cambian las dos', '/campos', async (p) => {
+  const mal = 'Dijo "vamos a casa" y se fue.';
+  for (const c of [0, 1]) {
+    await p.fill('#area', mal);
+    await p.focus('#area');
+    await cuantas(p, 2);
+    await pulsa(p, c);
+    if (!c) await p.screenshot({ path: join(fotos, 'comillas.png'), clip: { x: 0, y: 0, width: 640, height: 330 } });
+    await boton(p, c ? '»' : '«');
+    await cuantas(p, 0);
+    assert.equal(await p.inputValue('#area'), 'Dijo «vamos a casa» y se fue.');
+  }
+  await p.fill('#area', mal);
+  await cuantas(p, 2);
+  await fondo.evaluate(() => chrome.storage.local.set({ comillas: 'inglesas' }));
+  await cuantas(p, 0);
+  await fondo.evaluate(() => chrome.storage.local.set({ comillas: 'angulares' }));
+  await cuantas(p, 2);
+  await pulsa(p, 0);
+  await boton(p, 'Ignorar');
+  await cuantas(p, 0);
+});
+
 await prueba('el menú', `chrome-extension://${id}/menu.html`, async (p) => {
   await p.setViewportSize({ width: 310, height: 330 });
   await hasta(() => p.locator('#encendido').isChecked(), 'encendido');
-  await p.locator('label').first().click();
+  await p.locator('.regla').first().click();
   await hasta(async () => (await fondo.evaluate(() => chrome.storage.local.get('encendido'))).encendido === false, 'apagado');
   assert.equal(await p.innerText('#estado'), 'Apagada');
-  await p.locator('label').first().click();
+  await p.locator('.regla').first().click();
   for (const c of ['light', 'dark']) {
     await p.emulateMedia({ colorScheme: c, reducedMotion: 'reduce' });
     await p.screenshot({ path: join(fotos, `menu-${c}.png`) });

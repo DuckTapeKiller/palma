@@ -1,17 +1,16 @@
-/* Los colores salen del logo: noche, hoja, arena y coral. Ninguna esquina redonda, como sus píxeles. */
+/* Una página tranquila: un solo color de acento, líneas finas y aire. Lo único de píxeles es el logo. Ninguna esquina redonda. */
 :root {
-  --fondo: #dfead9;
-  --papel: #f3f8ee;
+  --fondo: #f2f5f1;
+  --papel: #fafcf8;
   --tinta: #16243d;
-  --suave: #4f5f6d;
-  --raya: #cddbc8;
-  --borde: #16243d;
+  --suave: #566372;
+  --raya: #d3dbd3;
+  --linea: #8f9ca0;
   --hoja: #0b7a55;
-  --hoja-viva: #086343;
-  --hoja-tinta: #f3f8ee;
-  --roce: #e0eed9;
-  --coral: #c72a26;
-  --sombra: rgb(22 36 61 / 22%);
+  --hoja-viva: #075b3f;
+  --hoja-tinta: #fafcf8;
+  --coral: #b8322b;
+  --titulo: Palatino, "Palatino Linotype", "Book Antiqua", P052, "TeX Gyre Pagella", Georgia, serif;
   color-scheme: light dark;
   background: var(--fondo);
   color: var(--tinta);
@@ -19,18 +18,16 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #101b30;
-    --papel: #1b2c49;
-    --tinta: #f6f2e2;
-    --suave: #b4bfd0;
-    --raya: #34486d;
-    --borde: #fff0cf;
-    --hoja: #4fc06a;
-    --hoja-viva: #74d58a;
-    --hoja-tinta: #0d1729;
-    --roce: #28406a;
-    --coral: #ff8a84;
-    --sombra: rgb(0 0 0 / 45%);
+    --fondo: #131e33;
+    --papel: #1a2842;
+    --tinta: #edf0ea;
+    --suave: #a5b2c4;
+    --raya: #2a3a58;
+    --linea: #6b7d99;
+    --hoja: #5cc47a;
+    --hoja-viva: #85d99b;
+    --hoja-tinta: #0f1a2e;
+    --coral: #ff8f89;
   }
 }
 [hidden] {
@@ -46,93 +43,183 @@ body {
 }
 h1,
 h2,
-h3 {
+h3,
+p,
+fieldset {
   margin: 0;
-  font-weight: 700;
-  line-height: 1.2;
-  text-wrap: balance;
 }
-h1 svg {
+h1,
+h2 {
+  font-family: var(--titulo);
+  font-weight: 400;
+  line-height: 1.2;
+}
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 30px;
+}
+h1 img {
   display: block;
-  fill: currentcolor;
+}
+h2 {
+  margin-bottom: 6px;
+  font-size: 23px;
 }
 h3 {
+  margin: 0 0 4px;
   color: var(--hoja);
   font-size: 14px;
+  font-weight: 600;
 }
-p {
-  margin: 0;
+.dicho {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .suave {
   color: var(--suave);
   font-size: 13.5px;
 }
-button,
-select {
-  min-height: 38px;
-  padding: 6px 14px;
-  border: 2px solid var(--borde);
-  border-radius: 0;
-  background: var(--papel);
-  color: var(--tinta);
-  font: inherit;
-  font-weight: 600;
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 24px 16px;
+}
+
+/* La lengua de Palma, en la esquina: la elegida va subrayada. */
+.lengua {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  padding: 0;
+  border: 0;
+}
+.lengua span {
+  display: block;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--suave);
   cursor: pointer;
 }
-button:hover {
-  background: var(--roce);
+.lengua input {
+  position: absolute;
+  opacity: 0;
+}
+.lengua span:hover {
+  color: var(--tinta);
+}
+.lengua input:checked + span {
+  border-color: var(--hoja);
+  color: var(--tinta);
+}
+.lengua input:focus-visible + span {
+  outline: 2px solid var(--hoja);
+  outline-offset: 3px;
+}
+
+button,
+.boton {
+  display: inline-block;
+  min-height: 38px;
+  padding: 7px 16px;
+  border: 1px solid var(--linea);
+  border-radius: 0;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover,
+.boton:hover {
+  border-color: var(--hoja);
+  color: var(--hoja);
+}
+button:disabled {
+  opacity: 0.45;
+  pointer-events: none;
 }
 button.fuerte {
+  border-color: var(--hoja);
   background: var(--hoja);
   color: var(--hoja-tinta);
 }
 button.fuerte:hover {
+  border-color: var(--hoja-viva);
   background: var(--hoja-viva);
 }
 :focus-visible {
   outline: 2px solid var(--hoja);
   outline-offset: 2px;
 }
+select {
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 22px 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--linea);
+  border-radius: 0;
+  background: linear-gradient(45deg, transparent 50%, var(--linea) 50%) right 6px center / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, var(--linea) 50%) right 1px center / 5px 5px no-repeat;
+  color: var(--tinta);
+  font: inherit;
+  appearance: none;
+  cursor: pointer;
+}
+select:hover {
+  border-color: var(--hoja);
+}
+select:disabled {
+  opacity: 0.45;
+}
+option {
+  background: var(--papel);
+  color: var(--tinta);
+}
 input[type="text"],
 textarea {
   width: 100%;
   padding: 8px 12px;
-  border: 2px solid var(--borde);
+  border: 1px solid var(--raya);
   border-radius: 0;
   background: var(--papel);
   color: var(--tinta);
   font: inherit;
 }
+input[type="text"]:focus-visible,
+textarea:focus-visible {
+  border-color: var(--hoja);
+  outline: 1px solid var(--hoja);
+  outline-offset: 0;
+}
 
-/* Interruptor: una casilla de verdad con otra cara. */
+/* Interruptor: una casilla de verdad con otra cara, pegada a lo que enciende. */
 .regla {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 2px 16px;
-  padding: 10px 0;
+  grid-template-columns: 30px 1fr;
+  gap: 0 12px;
+  padding: 6px 0;
   cursor: pointer;
 }
-.regla + .regla {
-  border-top: 1px solid var(--raya);
+.regla > span {
+  grid-column: 2;
 }
 .regla .suave {
-  grid-column: 1;
   white-space: pre-wrap;
-}
-/* Con explicación debajo, la lista queda a la altura de las dos líneas. */
-.regla .suave + select {
-  grid-row: 1 / span 2;
-  grid-column: 2;
 }
 .regla input {
   position: relative;
-  grid-row: 1 / span 2;
-  grid-column: 2;
-  width: 44px;
-  height: 24px;
-  margin: 0;
-  border: 2px solid var(--borde);
+  grid-row: 1;
+  align-self: start;
+  width: 30px;
+  height: 16px;
+  margin: 3px 0 0;
+  border: 1px solid var(--linea);
   border-radius: 0;
   background: transparent;
   appearance: none;
@@ -140,20 +227,21 @@ textarea {
 }
 .regla input::after {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 14px;
-  height: 14px;
-  background: var(--suave);
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  background: var(--linea);
   content: "";
-  transition: transform 0.15s;
+  transition: transform 0.14s ease-out;
 }
 .regla input:checked {
+  border-color: var(--hoja);
   background: var(--hoja);
 }
 .regla input:checked::after {
   background: var(--hoja-tinta);
-  transform: translateX(20px);
+  transform: translateX(14px);
 }
 .regla input:disabled {
   opacity: 0.45;
@@ -163,82 +251,74 @@ textarea {
     transition: none;
   }
 }
-
-/* La ventanita del botón. */
-.menu {
-  width: 320px;
-  padding: 0 16px 14px;
-  background: var(--papel);
-}
-.menu header,
-.ajustes header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.menu header {
-  gap: 14px;
-  margin: 0 -16px 4px;
-  border-bottom: 2px solid var(--borde);
-}
-.menu footer {
+.elige {
   display: grid;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--raya);
+  gap: 2px;
+  padding: 9px 0;
 }
-.menu footer button {
-  width: 100%;
+.elige > span:first-child {
+  color: var(--suave);
+  font-size: 13.5px;
 }
 
 /* Los ajustes. */
 .ajustes {
   display: grid;
-  gap: 16px;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 20px 20px 32px;
+  gap: 32px 64px;
+  padding: 0 24px 48px;
 }
-.ajustes header {
-  gap: 18px;
+.ajustes > div:not(.pies) > section + section {
+  margin-top: 30px;
 }
-.menu h1 {
-  margin-bottom: 6px;
+.lema {
+  max-width: 70ch;
+  color: var(--suave);
+  font-size: 16px;
 }
-.ajustes h1 {
-  margin-bottom: 6px;
-}
-.ajustes h2 {
-  margin-bottom: 6px;
-  font-size: 19px;
-}
-.dos {
-  display: grid;
-  gap: 16px;
-}
-.caja {
-  padding: 16px 18px;
-  border: 2px solid var(--borde);
+.fallo {
+  padding: 12px 14px;
+  border-left: 3px solid var(--coral);
   background: var(--papel);
-  box-shadow: 5px 5px 0 var(--sombra);
+}
+.ajustes textarea {
+  min-height: 12em;
+  margin-top: 10px;
+  padding: 14px 16px;
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.ancha {
+  padding-top: 26px;
+  border-top: 1px solid var(--raya);
+}
+.pies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 28px 40px;
 }
 #reglas {
-  columns: 290px;
+  margin-top: 10px;
+  columns: 262px;
   column-gap: 40px;
 }
 .grupo {
-  padding: 6px 0 10px;
-  break-inside: avoid;
+  padding-bottom: 20px;
 }
-.caja textarea {
-  min-height: 9.5em;
-  margin-top: 10px;
-  resize: vertical;
+.grupo h3 {
+  break-after: avoid;
+}
+.grupo .regla {
+  break-inside: avoid;
 }
 .fila {
   display: flex;
-  gap: 8px;
-  margin-top: 10px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+form.fila {
+  flex-wrap: nowrap;
 }
 .lista {
   display: flex;
@@ -248,13 +328,19 @@ textarea {
   padding: 0;
   list-style: none;
 }
+.lista:empty {
+  display: none;
+}
+.lista + .suave {
+  margin-top: 8px;
+}
 .lista li {
   display: flex;
   align-items: center;
   max-width: 100%;
-  padding-left: 12px;
-  border: 1px solid var(--borde);
-  background: var(--roce);
+  padding-left: 10px;
+  border: 1px solid var(--raya);
+  background: var(--papel);
   overflow-wrap: anywhere;
 }
 .lista button {
@@ -262,28 +348,69 @@ textarea {
   min-height: 30px;
   padding: 0 10px 0 8px;
   border: 0;
-  background: none;
   color: var(--suave);
 }
 .lista button:hover {
   color: var(--coral);
 }
 kbd {
-  padding: 1px 6px;
-  border: 1px solid var(--suave);
-  background: var(--roce);
-  font: 0.9em ui-monospace, Menlo, Consolas, monospace;
+  padding: 0 5px;
+  border: 1px solid var(--raya);
+  font: inherit;
 }
-@media (min-width: 860px) {
-  .dos {
-    grid-template-columns: 1.4fr 1fr 1fr;
+@media (min-width: 900px) {
+  header {
+    padding: 28px 40px 18px;
   }
-}
-@media (max-width: 480px) {
   .ajustes {
-    padding: 14px 10px 24px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+    padding: 0 40px 56px;
   }
-  .caja {
-    padding: 14px;
+  .lema,
+  .fallo,
+  .ancha {
+    grid-column: 1 / -1;
   }
+}
+
+/* La ventanita del botón. */
+.menu {
+  width: 320px;
+}
+.menu header {
+  padding: 14px 18px 12px;
+}
+.menu h1 {
+  font-size: 24px;
+}
+.menu .lengua {
+  gap: 12px;
+  font-size: 13.5px;
+}
+.menu main {
+  padding: 0 18px 16px;
+}
+.estado {
+  margin-bottom: 6px;
+  color: var(--suave);
+}
+.ayuda {
+  margin: 8px 0 14px;
+}
+.menu button {
+  width: 100%;
+}
+.menu nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  font-size: 13.5px;
+}
+.menu nav a {
+  color: var(--suave);
+  text-decoration-color: var(--raya);
+  text-underline-offset: 4px;
+}
+.menu nav a:hover {
+  color: var(--hoja);
 }

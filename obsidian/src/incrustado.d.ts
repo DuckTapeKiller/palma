@@ -11,6 +11,8 @@ declare module 'incrustado:motor' {
   export const languagetool: string;
   /** El motor de inglés, que es Harper. */
   export const ingles: string;
+  /** Las reglas y los diccionarios ingleses de LanguageTool (LGPL). */
+  export const reglasIngles: string;
 }
 declare module 'incrustado:reglas' {
   const reglas: import('../../extension/src/tipos').Regla[];

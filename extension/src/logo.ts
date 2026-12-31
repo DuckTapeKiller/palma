@@ -1,10 +1,10 @@
 /**
- * El logo, píxel a píxel: 16 por 16. Un punto es fondo; cada letra, un color. Para cambiarlo, se cambia `ELEGIDO` y se construye con
+ * El logo, píxel a píxel: 16 por 16. Un punto no se pinta; cada letra, un color. Para cambiarlo, se cambia `ELEGIDO` y se construye con
  * `node herramientas-iconos.mjs`. Se pinta a tamaños múltiplos de 16, para que cada píxel sea un cuadrado entero.
  */
-const COLORES: Record<string, string> = { K: '#16243d', G: '#0b7a55', L: '#4fc06a', T: '#a3532b', Y: '#ffb627', R: '#ff4f4a', W: '#fff0cf', S: '#ffc9c2', A: '#1f9fb0' };
-export const DIBUJOS: Record<string, { nombre: string; fondo: string; d: string }> = {
-  isla: { nombre: 'Isla', fondo: '#ffc9c2', d: `
+const COLORES: Record<string, string> = { N: '#000000', K: '#16243d', G: '#0b7a55', L: '#4fc06a', T: '#a3532b', Y: '#ffb627', R: '#ff4f4a', W: '#fff0cf', S: '#ffc9c2', A: '#1f9fb0' };
+export const DIBUJOS: Record<string, { nombre: string; d: string }> = {
+  isla: { nombre: 'Isla', d: `
 ....GGG...GG....
 ..GGLLGG.GLLGG..
 .GLLGGGLGLGGLLG.
@@ -21,7 +21,7 @@ G...GLGTTGGLG...
 ................
 .RR..RR..RR..RR.
 R..RR..RR..RR..R`.trim() },
-  ene: { nombre: 'Eñe', fondo: '#fff0cf', d: `
+  ene: { nombre: 'Eñe', d: `
 ................
 ...LLLL......LL.
 ..LLGGLLL...LLG.
@@ -38,7 +38,7 @@ R..RR..RR..RR..R`.trim() },
 ....KK....KK....
 ...KKKK..KKKK...
 ................`.trim() },
-  cursor: { nombre: 'Cursor', fondo: '#16243d', d: `
+  cursor: { nombre: 'Cursor', d: `
 ................
 ...LLL....LLL...
 ..LGGGLLLLGGGL..
@@ -55,7 +55,7 @@ R..RR..RR..RR..R`.trim() },
 .....WW..WW.....
 ....RR.RR.RR....
 ................`.trim() },
-  mano: { nombre: 'Mano', fondo: '#1f9fb0', d: `
+  mano: { nombre: 'Mano', d: `
 ................
 .......WW.......
 ....WW.WW.WW....
@@ -72,7 +72,7 @@ R..RR..RR..RR..R`.trim() },
 ......WWWWWW....
 ......RRRRRR....
 ......WWWWWW....`.trim() },
-  letra: { nombre: 'Letra', fondo: '#ffb627', d: `
+  letra: { nombre: 'Letra', d: `
 ....GG..GGG.....
 ..GGLLGGLLLGG...
 .GLLGGLLGGLLLG..
@@ -100,11 +100,12 @@ export interface Trazo {
   fill: string;
 }
 
-export const fondoDe = (id = ELEGIDO): string => DIBUJOS[id]?.fondo ?? 'none';
-
-/** Las tiras de píxeles de un mismo color. */
+/** Las tiras de píxeles de un mismo color, con el contorno negro que separa el dibujo de cualquier fondo: el suyo es transparente. */
 export function trazos(id = ELEGIDO): Trazo[] {
-  return (DIBUJOS[id]?.d ?? '').split('\n').flatMap((l, y) => [...l.matchAll(/([A-Z])\1*/g)].map((m) => ({ x: m.index, y, width: m[0].length, fill: COLORES[m[1] ?? ''] ?? 'none' })));
+  const d = (DIBUJOS[id]?.d ?? '').split('\n');
+  const pinta = (x: number, y: number): boolean => /[A-Z]/.test(d[y]?.charAt(x) ?? '');
+  const con = d.map((l, y) => l.replace(/\./g, (c, x: number) => (pinta(x - 1, y) || pinta(x + 1, y) || pinta(x, y - 1) || pinta(x, y + 1) ? 'N' : c)));
+  return con.flatMap((l, y) => [...l.matchAll(/([A-Z])\1*/g)].map((m) => ({ x: m.index, y, width: m[0].length, fill: COLORES[m[1] ?? ''] ?? 'none' })));
 }
 
 /** El logo como elemento, para la tarjeta de la página. */

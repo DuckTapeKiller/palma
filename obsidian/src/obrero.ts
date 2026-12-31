@@ -4,16 +4,17 @@ import type { Aviso } from '../../extension/src/tipos';
 import { Ingles, initSync as abreIngles } from '../../motor/palma_ingles.js';
 import { initSync, Palma } from '../../motor/palma_wasm.js';
 
-export type Orden = { tipo: 'arranca'; wasm: string; datos: string; languagetool: string; ingles: string } | { tipo: 'ajusta'; apagadas: string; propias: string; lenguas: Lenguas } | { tipo: 'revisa'; n: number; texto: string };
+export type Orden = { tipo: 'arranca'; wasm: string; datos: string; languagetool: string; ingles: string; reglasIngles: string } | { tipo: 'ajusta'; apagadas: string; propias: string; lenguas: Lenguas } | { tipo: 'revisa'; n: number; texto: string };
 export type Respuesta = { tipo: 'listo' } | { tipo: 'fallo'; que: string } | { tipo: 'avisos'; n: number; avisos: Aviso[] };
 
 const hilo = self as unknown as { postMessage(r: Respuesta): void; onmessage: ((e: MessageEvent<Orden>) => void) | null };
 let palma: Palma | null = null;
 let apagadas = '';
-let lenguas: Lenguas = { es: true, en: true, dialecto: 'GB', variedad: 'ES' };
+let lenguas: Lenguas = { es: true, en: true, dialecto: 'GB', variedad: 'ES', comillas: 'angulares' };
 
 /** El inglés pesa: se queda comprimido hasta que una nota lo pide. */
 let comprimido = '';
+let reglasIngles = '';
 let ingles: Ingles | null = null;
 let fallos = 0;
 
@@ -22,7 +23,14 @@ async function daIngles(): Promise<Ingles | null> {
   if (!ingles) {
     try {
       abreIngles({ module: (await abre(comprimido)) as Uint8Array<ArrayBuffer> });
-      ingles = new Ingles(lenguas.dialecto);
+      let m = new Ingles(lenguas.dialecto);
+      try {
+        m.completa(await abre(reglasIngles));
+      } catch {
+        // Sin las reglas de LanguageTool, el inglés se revisa con lo de Harper.
+        m = new Ingles(lenguas.dialecto);
+      }
+      ingles = m;
       ingles.ajusta(apagadas, lenguas.dialecto);
     } catch (e) {
       falla(e);
@@ -56,6 +64,7 @@ async function atiende(o: Orden): Promise<void> {
   if (o.tipo === 'arranca') {
     const [wasm, datos, languagetool] = await Promise.all([abre(o.wasm), abre(o.datos), abre(o.languagetool)]);
     comprimido = o.ingles;
+    reglasIngles = o.reglasIngles;
     initSync({ module: wasm as Uint8Array<ArrayBuffer> });
     palma = new Palma(datos);
     try {
@@ -67,7 +76,7 @@ async function atiende(o: Orden): Promise<void> {
     hilo.postMessage({ tipo: 'listo' });
   } else if (o.tipo === 'ajusta') {
     ({ apagadas, lenguas } = o);
-    palma?.ajusta(apagadas, o.propias, lenguas.en && !lenguas.es, lenguas.variedad);
+    palma?.ajusta(apagadas, o.propias, lenguas.en && !lenguas.es, lenguas.variedad, lenguas.comillas === 'inglesas');
     try {
       ingles?.ajusta(apagadas, lenguas.dialecto);
     } catch (e) {

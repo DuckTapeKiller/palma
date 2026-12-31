@@ -1,4 +1,4 @@
-import { claveDe, recoloca } from '../edicion';
+import { claveDe, pareja, recoloca } from '../edicion';
 import type { Aviso, Peticion } from '../tipos';
 import { ext } from '../ext';
 import { apuntaContrasenas, CampoEditable, CampoForma, editable, type Campo } from './campo';
@@ -254,7 +254,7 @@ export class Vigila {
     }
     // La palabra a medio escribir no se señala hasta que la persona se para.
     const c = e === this.activo && Date.now() - e.tecla < CALMA ? e.campo.cursor() : null;
-    return e.avisos.filter((a) => a.fin !== c && (this.ignorados.size === 0 || !this.ignorados.has(claveDe(ahora, a))));
+    return e.avisos.filter((a) => (a.fin !== c || a === this.capa.actual) && (this.ignorados.size === 0 || !this.ignorados.has(claveDe(ahora, a))));
   }
 
   private dibuja(): void {
@@ -339,7 +339,12 @@ export class Vigila {
           // El texto puede haber cambiado desde que se abrió la tarjeta.
           const ahora = st.campo.texto();
           if (ahora.slice(x.ini, x.fin) !== x.escrito) return false;
+          // Unas comillas o unas rayas se cambian las dos, primero la de detrás, que no mueve a la otra.
+          const otro = nuevo === x.propuestas[0] ? pareja(st.avisos, x) : null;
+          const y = otro?.escrito === ahora.slice(otro?.ini, otro?.fin) ? otro : null;
+          if (y && y.ini > x.ini) await st.campo.cambia(y.ini, y.fin, y.propuestas[0] ?? '');
           const bien = await st.campo.cambia(x.ini, x.fin, nuevo);
+          if (y && y.ini < x.ini) await st.campo.cambia(y.ini, y.fin, y.propuestas[0] ?? '');
           if (st.campo.texto() !== ahora) {
             if (bien) suya(x, false);
             void this.revisa(st, false);
@@ -352,13 +357,16 @@ export class Vigila {
           this.otraVez();
         },
         ignora: async (x) => {
-          const k = claveDe(st.campo.texto(), x);
-          await this.pide({ tipo: 'ignora', clave: k });
-          this.ignorados.add(k);
+          for (const y of [x, pareja(st.avisos, x)]) {
+            if (!y) continue;
+            const k = claveDe(st.campo.texto(), y);
+            await this.pide({ tipo: 'ignora', clave: k });
+            this.ignorados.add(k);
+          }
           suya(x, true);
         },
         apaga: async (x) => {
-          await this.pide({ tipo: 'apaga', regla: x.regla });
+          await this.pide({ tipo: 'apaga', reglas: [x.regla, ...(x.tambien ?? [])] });
           suya(x, true);
           this.otraVez();
         },

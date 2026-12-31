@@ -6,7 +6,7 @@ import '@wordpress/format-library';
 import css from '@wordpress/block-editor/build-style/content.css';
 
 registerCoreBlocks();
-const T = 'Hola Ana, manana ire a la estacion con mi hermano.';
+const T = 'Hola, Ana, manana ire a la estacion con mi hermano.';
 function Editor() {
   const [b, pon] = useState(() => [createBlock('core/heading', { content: 'Un arbol <strong>gran</strong>de', level: 2 }), createBlock('core/paragraph', { content: T }), createBlock('core/list', {}, [createBlock('core/list-item', { content: 'Una cancion' })])]);
   window.modelo = () => serialize(b);

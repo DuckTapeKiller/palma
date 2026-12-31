@@ -155,7 +155,8 @@ fn con_languagetool() {
     // El ejemplo que enseñan los ajustes hace saltar su propia regla.
     for r in palma_core::avisos::REGLAS.iter().filter(|r| r.id.starts_with("patron-")) {
         let (mal, bien) = r.ejemplo.split_once(" → ").unwrap();
-        let a = l.revisa(mal, false);
+        // Los ejemplos son trozos de frase: la mayúscula no cuenta.
+        let a: Vec<_> = l.revisa(mal, false).into_iter().filter(|a| a.regla != "mayuscula").collect();
         assert_eq!(a.iter().map(|a| a.regla).collect::<Vec<_>>(), [r.id], "«{mal}»");
         let c: Vec<char> = mal.chars().collect();
         assert_eq!([c[..a[0].ini as usize].iter().collect::<String>(), a[0].propuestas[0].clone(), c[a[0].fin as usize..].iter().collect()].concat(), bien);
@@ -230,7 +231,7 @@ fn reglas_que_se_estorban() {
     l.ajusta(Ajustes { apagadas: ["patron-ortografia".to_string()].into(), ..Ajustes::default() });
     assert_eq!(l.revisa("Creo que atraves vamos a ir hoy.", false).iter().map(|a| a.regla).collect::<Vec<_>>(), ["palabra"]);
     l.ajusta(Ajustes { apagadas: ["patron-confusion".to_string()].into(), ..Ajustes::default() });
-    assert_eq!(pares(&l, "hola que tal, amigos?"), ["que>¿qué"]);
+    assert_eq!(pares(&l, "hola que tal, amigos?"), ["hola>Hola,", "que>¿qué"]);
 }
 
 #[test]
@@ -475,4 +476,193 @@ fn el_ingles_no_ve_lo_intocable() {
     l.ajusta(Ajustes { solo_ingles: true, ..Ajustes::default() });
     assert_eq!(ingles(l, "helo world").len(), 1);
     assert!(ingles(l, "Ayer hablé con tu hermano en la estación.").is_empty());
+}
+
+/// Los mensajes escritos deprisa: lo que se corrige y lo que se deja en paz.
+#[test]
+fn mensajes() {
+    let Some(l) = palma() else { return };
+    let arregla = |t: &str| {
+        let mut u: Vec<u16> = t.encode_utf16().collect();
+        for a in l.revisa(t, false).iter().rev().filter(|a| !a.propuestas.is_empty()) {
+            u.splice(a.ini as usize..a.fin as usize, a.propuestas[0].encode_utf16());
+        }
+        String::from_utf16(&u).unwrap()
+    };
+    let mut fallos = vec![];
+    for (mal, bien) in [
+        ("oye que haces= ?", "Oye, ¿qué haces?"),
+        ("que haces ?", "¿Qué haces?"),
+        ("que haces .", "¿Qué haces?"),
+        ("oye tu que haces", "Oye, ¿tú qué haces?"),
+        ("😀 que haces= ?", "😀 ¿qué haces?"),
+        ("oye tu sabes donde queda el museo", "Oye, ¿tú sabes donde queda el museo?"),
+        ("cual es tu nombre", "¿Cuál es tu nombre?"),
+        ("Cual es tu nombre.", "¿Cuál es tu nombre?"),
+        ("de donde eres", "¿De dónde eres?"),
+        ("por que no me contestas", "¿Por qué no me contestas?"),
+        ("porque no me contestas?", "¿Por qué no me contestas?"),
+        ("hola juan puedes mandarme el archivo", "Hola, Juan, puedes mandarme el archivo"),
+        ("gracias amigo eso me ayudó mucho", "Gracias, amigo eso me ayudó mucho"),
+        ("no lo se", "No lo sé"),
+        ("hola buenas tengo una duda", "Hola buenas, tengo una duda"),
+        ("estoy en casa. luego te llamo", "Estoy en casa. Luego te llamo"),
+        ("No lo se, quizás mañana.", "No lo sé, quizás mañana."),
+        ("que pena me da", "Qué pena me da"),
+        ("me gusta los perros", "Me gustan los perros"),
+        ("El problema es de que no hay dinero.", "El problema es que no hay dinero."),
+        ("yo creo que no", "Yo creo que no"),
+    ] {
+        if arregla(mal) != bien {
+            fallos.push(format!("{mal} → {}", arregla(mal)));
+        }
+    }
+    for t in [
+        "Hola a todos", "Hola de nuevo, Ana.", "Que tengas buen día", "Como te dije ayer, no puedo.", "Cuando vienes me alegro mucho", "Cómo funciona el motor",
+        "comprar pan y leche", "la casa azul que tiene jardín", "Oye la música que suena.", "Gracias por todo.", "Me gusta los domingos dormir.", "donde k es la constante de Boltzmann.",
+        "Quien es rico no siempre es feliz.", "Unos se van y otros no se quedan.", "x = ?", "Buenas noches a todos.", "La verdad es que no quiero ir.", "Que tienes razón es evidente.", "Que sabes mucho ya lo sabemos.", "Que haces bien en irte es obvio.", "Que vas a venir ya me lo dijo Ana.", "Como estas cosas pasan.", "Como estas no hay dos.", "Cual es mejor no lo sé.", "Quien eres en público importa.", "Cuanto tiempo hace falta depende de ti.", "Alguien sabe algo que no cuenta.", "que tal vez no vaya", "Hola Kitty es una marca japonesa.", "Que tal actriz viva aquí no importa.",
+    ] {
+        if arregla(t) != t {
+            fallos.push(format!("{t} → {}", arregla(t)));
+        }
+    }
+    assert_eq!(fallos, Vec::<String>::new());
+}
+
+/// Hace todas las correcciones de comillas y puntos de un texto.
+fn con_comillas(l: &Palma, t: &str) -> String {
+    let mut u: Vec<u16> = t.encode_utf16().collect();
+    let mut a: Vec<_> = l.revisa(t, false).into_iter().filter(|a| matches!(a.regla, "comillas" | "punto-dentro")).collect();
+    a.sort_by_key(|x| std::cmp::Reverse(x.ini));
+    for x in a {
+        u.splice(x.ini as usize..x.fin as usize, x.propuestas[0].encode_utf16());
+    }
+    String::from_utf16(&u).unwrap()
+}
+
+#[test]
+fn comillas() {
+    let Some(mut l) = palma() else { return };
+    let casos = [
+        ("Me dijo \"no te vayas\" y se fue.", "Me dijo «no te vayas» y se fue."),
+        ("Me dijo “no te vayas” y se fue.", "Me dijo «no te vayas» y se fue."),
+        ("Me dijo: \"No te vayas.\"", "Me dijo: «No te vayas»."),
+        ("Me dijo: «No te vayas.» Y se fue.", "Me dijo: «No te vayas». Y se fue."),
+        ("Me dijo: «No te vayas.».", "Me dijo: «No te vayas»."),
+        ("(Supongo que estaba pensando en otras cosas.)", "(Supongo que estaba pensando en otras cosas)."),
+        ("\"Antonio me dijo: \"Vaya coche se ha comprado Julián\"\"", "«Antonio me dijo: “Vaya coche se ha comprado Julián”»"),
+        ("“Antonio me dijo: «Vaya coche se ha comprado Julián»”", "«Antonio me dijo: “Vaya coche se ha comprado Julián”»"),
+        ("Siempre dice \"see you later\" cuando se va de casa.", "Siempre dice «see you later» cuando se va de casa."),
+        ("Leí «El túnel\" en dos tardes.", "Leí «El túnel» en dos tardes."),
+        ("El \"Che\" Guevara nació en Rosario.", "El «Che» Guevara nació en Rosario."),
+    ];
+    let mal: Vec<_> = casos.iter().map(|(t, b)| (*b, con_comillas(&l, t))).filter(|(b, s)| b != s).collect();
+    assert!(mal.is_empty(), "{mal:#?}");
+    let bien = [
+        "Una pantalla de 15\" y otra de 17\" en la misma mesa.",
+        "He said \"I will be there\" and left the house.",
+        "Me dijo \"no te vayas y se fue.",
+        "Pon <a href=\"casa\"> en la página.",
+        "La clave es {\"nombre\": \"casa\"} en ese archivo.",
+        "Vino mucha gente (músicos, actores, etc.) a la fiesta.",
+        "Vive en Estados Unidos («EE. UU.») desde hace años.",
+        "Me preguntó: «¿Vienes?».",
+        "Se quedó pensando («No sé...») un buen rato.",
+        "«Antonio me dijo: “Vaya ‘cacharro’ se ha comprado Julián”».",
+        "La cita (véase la pág. 3) es muy conocida.",
+    ];
+    let mal: Vec<_> = bien.iter().filter(|t| con_comillas(&l, t) != **t).map(|t| con_comillas(&l, t)).collect();
+    assert!(mal.is_empty(), "{mal:#?}");
+    l.ajusta(Ajustes { inglesas: true, ..Ajustes::default() });
+    assert_eq!(con_comillas(&l, "Me dijo \"no te vayas\" y se fue."), "Me dijo \"no te vayas\" y se fue.");
+    assert_eq!(con_comillas(&l, "Me dijo «no te vayas» y se fue."), "Me dijo “no te vayas” y se fue.");
+    l.ajusta(Ajustes { apagadas: ["comillas".to_string()].into(), ..Ajustes::default() });
+    assert_eq!(con_comillas(&l, "Me dijo: \"No te vayas.\""), "Me dijo: \"No te vayas\".");
+}
+
+/// Lo que el «Libro de estilo» da por error, y lo que se le parece y está bien.
+#[test]
+fn norma() {
+    let Some(mut l) = palma() else { return };
+    let arregla = |l: &Palma, t: &str| {
+        let mut u: Vec<u16> = t.encode_utf16().collect();
+        for a in l.revisa(t, false).iter().rev().filter(|a| !a.propuestas.is_empty()) {
+            u.splice(a.ini as usize..a.fin as usize, a.propuestas[0].encode_utf16());
+        }
+        String::from_utf16(&u).unwrap()
+    };
+    let casos = [
+        ("La gente vinieron pronto a la fiesta.", "La gente vino pronto a la fiesta."),
+        ("Se vende casas en la playa.", "Se venden casas en la playa."),
+        ("Se buscan a los culpables del robo.", "Se busca a los culpables del robo."),
+        ("Ustedes sabéis que esto es así.", "Ustedes saben que esto es así."),
+        ("La dije que viniera a casa.", "Le dije que viniera a casa."),
+        ("No sé qué la pasa a mi hermana.", "No sé qué le pasa a mi hermana."),
+        ("La permitieron ir sola a la fiesta.", "Le permitieron ir sola a la fiesta."),
+        ("No me acordé que era tu cumpleaños.", "No me acordé de que era tu cumpleaños."),
+        ("Te lo iba a decir pero no estaba seguro.", "Te lo iba a decir, pero no estaba seguro."),
+        ("No es rojo sino verde.", "No es rojo, sino verde."),
+        ("Compré libros, cuadernos, etc.. en la tienda.", "Compré libros, cuadernos, etc. en la tienda."),
+        ("Estimados vecinos,", "Estimados vecinos:"),
+        ("La subasta — la mayor del año — cerró en junio.", "La subasta —la mayor del año— cerró en junio."),
+        ("Vivió allí entre 1998–2012 con su familia.", "Vivió allí entre 1998-2012 con su familia."),
+        ("Ayer el Rey Felipe saludó a todos los invitados.", "Ayer el rey Felipe saludó a todos los invitados."),
+        ("Lo escribió en Inglés y luego lo tradujo.", "Lo escribió en inglés y luego lo tradujo."),
+        ("Cuesta 6’5 € en la tienda.", "Cuesta 6,5 € en la tienda."),
+        ("Llegamos a las 15'34 h a la estación.", "Llegamos a las 15:34 h a la estación."),
+        ("La música de los 80's era mejor.", "La música de los 80 era mejor."),
+        ("Las ONG's trabajan en la zona.", "Las ONG trabajan en la zona."),
+        ("Nació el Octubre 30, 2020 en Madrid.", "Nació el 30 de octubre de 2020 en Madrid."),
+        ("Pesa 3 kgs. y mide dos metros.", "Pesa 3 kg y mide dos metros."),
+    ];
+    let mal: Vec<_> = casos.iter().map(|(t, b)| (*b, arregla(&l, t))).filter(|(b, s)| b != s).collect();
+    assert!(mal.is_empty(), "{mal:#?}");
+    let bien = [
+        "Es un trabajo lento pero seguro.",
+        "La gente vino pronto. Estaban deseando ver el concierto.",
+        "Se vende casa con jardín.",
+        "Se dirigen a los vecinos del barrio.",
+        "La pregunta que hizo era difícil.",
+        "La dije sin pensar.",
+        "Se acordó que la reunión sería el martes.",
+        "Se me olvidó que mañana es fiesta.",
+        "No hace sino llorar.",
+        "No se dio cuenta sino cuando llegó.",
+        "Tuvo sutiles pero irrevocables casualidades que lo llevaron allí.",
+        "Lo dice el archivo (también conocido como .)",
+        "Vive en la isla del Príncipe Eduardo.",
+        "Trabaja en CNN en Español desde hace años.",
+        "La temperatura es de 40°25'10 en ese punto.",
+        "Fue al McDonald's de la esquina.",
+        "El 50% de la gente vota.",
+        "Sólo vino éste.",
+        "Se detuvieron a las tres de la mañana.",
+        "Se detuvieron a los pocos metros.",
+        "Se invitaron a dos copas cada uno.",
+        "Mi hijo es muy sociable. Se hace amigos enseguida.",
+        "Se busca problemas sin necesidad.",
+        "Se compra zapatos todos los meses.",
+        "El tren Madrid – Barcelona y el Valencia – Sevilla salen a la vez.",
+        "Resultado: Real Madrid – Barcelona – Atlético.",
+        "Abre de lunes – viernes y de 9 – 14 horas.",
+        "Ayer estuvimos en el Reina Sofía con los niños.",
+        "Mi prima estudia en la Rey Juan Carlos.",
+        "Quedamos en el Príncipe Pío a las ocho.",
+        "Anoche volvimos a ver la Princesa Prometida.",
+        "El extremo le pasó el balón al Chino.",
+        "Al final le dieron el premio al Alemán.",
+        "Siempre pone un pero cuando le pides algo.",
+        "Me gusta estos meses salir a correr temprano.",
+        "Nos gusta los veranos pasear por la playa.",
+        "¿Qué te acuerdas que dijo tu madre?",
+        "Esa frase la dijo que yo sepa Cervantes.",
+        "Escribe print(\"hola\") en la consola.",
+        "La nota lleva <% tp.date.now(\"YYYY\") %> al principio.",
+    ];
+    let mal: Vec<_> = bien.iter().filter(|t| arregla(&l, t) != **t).map(|t| arregla(&l, t)).collect();
+    assert!(mal.is_empty(), "{mal:#?}");
+    // Lo que discute una costumbre extendida viene apagado.
+    l.ajusta(Ajustes { apagadas: Default::default(), ..Ajustes::default() });
+    assert_eq!(arregla(&l, "El 50% de la gente vota a las 15h."), "El 50 % de la gente vota a las 15 h.");
+    assert_eq!(arregla(&l, "Sólo vino éste."), "Solo vino este.");
 }

@@ -1,6 +1,6 @@
 //! Lee y aplica las reglas de LanguageTool, que viajan con su diccionario en un archivo aparte (`languagetool.dat`).
 //! Este código es propio; las reglas y el diccionario son de LanguageTool (LGPL 2.1 o posterior). Sin ese archivo, Palma funciona igual.
-//! El formato de las reglas se explica en `datos/languagetool/convierte.py`.
+//! El formato de las reglas se explica en `datos/languagetool/convierte.py` y, lo que solo tiene el inglés, en `datos/languagetool-en/convierte.py`.
 use crate::avisos::{PATRON_CONFUSION, PATRON_GRAMATICA, PATRON_ORTOGRAFIA, PATRON_TILDE};
 use crate::letras::{empieza_mayuscula, mayuscula};
 use crate::reglas::Hallazgo;
@@ -22,6 +22,10 @@ struct Automata {
     b: Vec<u8>,
     letras: Vec<u8>,
     raiz: usize,
+    /// Lo que separa la palabra, el lema y la etiqueta.
+    corte: u8,
+    /// Si detrás de la etiqueta va una letra con lo corriente que es la palabra.
+    frecuencia: bool,
 }
 
 struct Arco {
@@ -36,14 +40,14 @@ const ULTIMO: u8 = 64;
 const JUNTO: u8 = 128;
 
 impl Automata {
-    fn nuevo(b: &[u8]) -> Result<Self, String> {
+    fn nuevo(b: &[u8], ingles: bool) -> Result<Self, String> {
         let mal = || "diccionario de LanguageTool dañado".to_string();
         if b.get(..5) != Some(b"\\fsa\xc6") {
             return Err(mal());
         }
         let n = usize::from(*b.get(7).ok_or_else(mal)?);
         let letras = b.get(8..8 + n).ok_or_else(mal)?.to_vec();
-        let mut a = Automata { b: b[8 + n..].to_vec(), letras, raiz: 0 };
+        let mut a = Automata { b: b[8 + n..].to_vec(), letras, raiz: 0, corte: if ingles { b'+' } else { b'_' }, frecuencia: !ingles };
         a.raiz = a.arco(0).and_then(|x| a.destino(&x)).ok_or_else(mal)?;
         Ok(a)
     }
@@ -127,7 +131,7 @@ impl Automata {
     /// Las lecturas de una palabra: lema y etiqueta.
     fn lecturas(&self, w: &str) -> Vec<(String, String)> {
         let mut k = w.as_bytes().to_vec();
-        k.push(b'_');
+        k.push(self.corte);
         let Some(n) = self.baja(self.raiz, &k) else { return vec![] };
         let mut o = vec![];
         self.finales(n, &mut vec![], &mut o, &mut 4000);
@@ -135,10 +139,10 @@ impl Automata {
         o.iter()
             .filter_map(|x| {
                 let (quita, resto) = x.split_first()?;
-                let c = resto.iter().position(|b| *b == b'_')?;
+                let c = resto.iter().position(|b| *b == self.corte).unwrap_or(resto.len());
                 let mut l = w.as_bytes().get(..w.len().checked_sub(usize::from(quita.checked_sub(b'A')?))?)?.to_vec();
                 l.extend(&resto[..c]);
-                let e = resto.get(c + 1..resto.len() - 1)?;
+                let e = resto.get((c + 1).min(resto.len())..resto.len() - usize::from(self.frecuencia))?;
                 Some((String::from_utf8(l).ok()?, String::from_utf8(e.to_vec()).ok()?))
             })
             .collect()
@@ -164,6 +168,8 @@ enum Texto {
     Una(String),
     Varias(usize),
     Expresion(usize),
+    /// Lo mismo que otra ficha de la regla.
+    Cita(Trozo),
 }
 
 #[derive(Default, Clone, Copy)]
@@ -203,6 +209,30 @@ struct Pieza {
 enum Trozo {
     Fijo(String),
     Ficha { n: usize, caja: char, cambio: Option<(Expresion, String)> },
+    /// Otra forma de la palabra de esa ficha, o de `lema`.
+    Forma { n: usize, caja: char, etiqueta: Expresion, exacta: bool, lema: String, cambio: String },
+}
+
+/// Lo que hace con las lecturas de una palabra una regla de las que se miran antes.
+#[derive(Clone, Copy, PartialEq)]
+enum Accion {
+    /// Deja solo las lecturas con esa etiqueta, si hay alguna.
+    Filtra,
+    /// Lo mismo en cada ficha, con la etiqueta que le pide la regla.
+    FiltraTodas,
+    Quita,
+    Pone,
+    Cambia,
+}
+
+/// Decide qué es una palabra según lo que la rodea: «watch» es verbo en «I watch» y nombre en «my watch».
+struct Previa {
+    accion: Accion,
+    etiqueta: Option<Expresion>,
+    /// Lema (vacío, el de la palabra) y etiqueta que se ponen o se quitan en cada ficha.
+    lecturas: Vec<(String, Option<u16>)>,
+    patron: Vec<Pieza>,
+    anulan: Vec<Vec<Pieza>>,
 }
 
 struct Regla {
@@ -220,6 +250,14 @@ struct Etiqueta(Expresion, RefCell<Vec<u8>>);
 
 type Lecturas = Rc<Vec<(String, u16)>>;
 
+/// Bajo qué palabras y lemas se mira cada regla.
+#[derive(Default)]
+struct Indice {
+    por_palabra: HashMap<String, Vec<u32>>,
+    por_lema: HashMap<String, Vec<u32>>,
+    siempre: Vec<u32>,
+}
+
 pub struct Patrones {
     dic: Automata,
     reglas: Vec<Regla>,
@@ -228,10 +266,14 @@ pub struct Patrones {
     etiquetas: Vec<Etiqueta>,
     nombres: Vec<String>,
     numero: HashMap<String, u16>,
-    /// Qué reglas mirar cuando sale una palabra, o una forma de un lema.
-    por_palabra: HashMap<String, Vec<u32>>,
-    por_lema: HashMap<String, Vec<u32>>,
-    siempre: Vec<u32>,
+    ingles: bool,
+    /// Para formar palabras: `go|VBZ` → `goes`.
+    formas: Option<Automata>,
+    previas: Vec<Previa>,
+    /// Nombres y expresiones de varias palabras con su etiqueta, por la primera.
+    expresiones_hechas: HashMap<String, Vec<(String, u16)>>,
+    indice: Indice,
+    indice_previas: Indice,
     /// Palabras que siempre están mal, con lo que se quiso decir.
     malas: HashMap<String, Vec<String>>,
     recuerda: RefCell<HashMap<String, Lecturas>>,
@@ -264,6 +306,7 @@ impl Lector<'_> {
         let texto = match texto.chars().next() {
             None => Texto::Nada,
             Some('=') => Texto::Una(texto[1..].into()),
+            Some('@') => Texto::Cita(trozo(&texto[1..])?),
             Some('#') => Texto::Varias(texto[1..].parse().ok()?),
             Some('~') => {
                 let l = self.expresiones.len();
@@ -311,18 +354,22 @@ impl Lector<'_> {
     }
 }
 
+fn trozo(x: &str) -> Option<Trozo> {
+    if let Some(t) = x.strip_prefix('=') {
+        return Some(Trozo::Fijo(t.into()));
+    }
+    let (forma, x) = x.strip_prefix('*').map_or((false, x), |x| (true, x));
+    let mut p = x.splitn(3, ':');
+    let (n, caja, c) = (p.next()?.parse().ok()?, p.next()?.chars().next()?, p.next()?);
+    if forma {
+        let [etiqueta, modo, lema, cambio] = c.split('\u{1f}').collect::<Vec<_>>()[..] else { return None };
+        return Some(Trozo::Forma { n, caja, etiqueta: Expresion::nueva(etiqueta), exacta: modo == "e", lema: lema.into(), cambio: cambio.into() });
+    }
+    Some(Trozo::Ficha { n, caja, cambio: c.split_once('\u{1f}').map(|(a, b)| (Expresion::nueva(a), b.to_string())) })
+}
+
 fn trozos(l: &str) -> Option<Vec<Trozo>> {
-    l.split('\t')
-        .skip(1)
-        .map(|x| {
-            if let Some(t) = x.strip_prefix('=') {
-                return Some(Trozo::Fijo(t.into()));
-            }
-            let mut p = x.splitn(3, ':');
-            let (n, caja, c) = (p.next()?.parse().ok()?, p.next()?.chars().next()?, p.next()?);
-            Some(Trozo::Ficha { n, caja, cambio: c.split_once('\u{1f}').map(|(a, b)| (Expresion::nueva(a), b.to_string())) })
-        })
-        .collect()
+    l.split('\t').skip(1).map(trozo).collect()
 }
 
 impl Patrones {
@@ -331,8 +378,10 @@ impl Patrones {
         let s = crate::datos::separa(b)?;
         let sec = |n: &str| s.iter().find(|x| x.0 == n).map(|x| x.1).ok_or_else(|| format!("falta la sección «{n}»"));
         let t = std::str::from_utf8(sec("reglas")?).map_err(|e| e.to_string())?;
-        let mut p = Self::nuevo(sec("diccionario")?, t)?;
-        let c = std::str::from_utf8(sec("correcciones")?).map_err(|e| e.to_string())?;
+        let formas = s.iter().find(|x| x.0 == "formas").map(|x| x.1);
+        let mut p = Self::nuevo(sec("diccionario")?, t, formas)?;
+        let Ok(c) = sec("correcciones") else { return Ok(p) };
+        let c = std::str::from_utf8(c).map_err(|e| e.to_string())?;
         p.malas = c.lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split_once('\t')).map(|(m, b)| (m.into(), b.split('|').map(String::from).collect())).collect();
         Ok(p)
     }
@@ -342,36 +391,75 @@ impl Patrones {
         self.malas.get(w).map(Vec::as_slice)
     }
 
-    pub fn nuevo(dic: &[u8], reglas: &str) -> Result<Self, String> {
+    /// Con `formas`, el diccionario y las reglas son los del inglés.
+    pub fn nuevo(dic: &[u8], reglas: &str, formas: Option<&[u8]>) -> Result<Self, String> {
+        let ingles = formas.is_some();
         let mut l = Lector { lineas: reglas.lines().peekable(), expresiones: vec![], etiquetas: vec![], n_expresion: HashMap::new(), n_etiqueta: HashMap::new() };
         let mut p = Patrones {
-            dic: Automata::nuevo(dic)?,
+            dic: Automata::nuevo(dic, ingles)?,
             reglas: vec![],
             conjuntos: vec![],
             expresiones: vec![],
             etiquetas: vec![],
             nombres: vec![],
             numero: HashMap::new(),
-            por_palabra: HashMap::new(),
-            por_lema: HashMap::new(),
-            siempre: vec![],
+            ingles,
+            formas: formas.map(|b| Automata::nuevo(b, true)).transpose()?,
+            previas: vec![],
+            expresiones_hechas: HashMap::new(),
+            indice: Indice::default(),
+            indice_previas: Indice::default(),
             malas: HashMap::new(),
             recuerda: RefCell::default(),
         };
+        let mut en_previa = false;
         while let Some(x) = l.lineas.next() {
             let mal = || format!("línea de las reglas mal formada: {x}");
             let c: Vec<&str> = x.split('\t').collect();
             match c[..] {
-                ["L", e] => p.nombres = e.split(' ').chain(["Z", "_PUNCT", "UNKNOWN", PRINCIPIO, FIN]).map(String::from).collect(),
+                ["L", e] => {
+                    p.nombres = e.split(' ').chain(["Z", "_PUNCT", "UNKNOWN", PRINCIPIO, FIN]).map(String::from).collect();
+                    p.numero = p.nombres.iter().enumerate().map(|(i, n)| (n.clone(), i as u16)).collect();
+                }
+                ["F", w, e] => {
+                    let e = *p.numero.get(e).ok_or_else(mal)?;
+                    p.expresiones_hechas.entry(w.split(' ').next().unwrap_or(w).to_lowercase()).or_default().push((w.into(), e));
+                }
+                ["D", _, accion, e] => {
+                    let accion = match accion {
+                        "filter" => Accion::Filtra,
+                        "filterall" => Accion::FiltraTodas,
+                        "remove" => Accion::Quita,
+                        "add" => Accion::Pone,
+                        "replace" => Accion::Cambia,
+                        _ => return Err(mal()),
+                    };
+                    en_previa = true;
+                    p.previas.push(Previa { accion, etiqueta: (!e.is_empty()).then(|| Expresion::nueva(e)), lecturas: vec![], patron: vec![], anulan: vec![] });
+                }
+                ["W", lema, e] => {
+                    let e = if e.is_empty() { None } else { Some(*p.numero.get(e).ok_or_else(mal)?) };
+                    p.previas.last_mut().ok_or_else(mal)?.lecturas.push((lema.into(), e));
+                }
                 ["C", w] => p.conjuntos.push(w.split(' ').map(String::from).collect()),
                 ["R", nombre, g, pr] => {
+                    en_previa = false;
                     let grupo = match g {
+                        "c" if ingles => "en-confusiones",
+                        "o" if ingles => "en-ortografia",
+                        "s" if ingles => "en-signos",
+                        _ if ingles => "en-gramatica",
                         "t" => PATRON_TILDE,
                         "c" => PATRON_CONFUSION,
                         "o" => PATRON_ORTOGRAFIA,
                         _ => PATRON_GRAMATICA,
                     };
                     p.reglas.push(Regla { nombre: nombre.into(), grupo, prioridad: pr.parse().map_err(|_| mal())?, mensaje: vec![], propuestas: vec![], patron: vec![], anulan: vec![] });
+                }
+                [k @ ("P" | "A"), ..] if en_previa => {
+                    let q = l.piezas().ok_or_else(mal)?;
+                    let r = p.previas.last_mut().ok_or_else(mal)?;
+                    if k == "P" { r.patron = q } else { r.anulan.push(q) }
                 }
                 [k @ ("M" | "S" | "P" | "A"), ..] => {
                     let r = p.reglas.last_mut().ok_or_else(mal)?;
@@ -390,17 +478,20 @@ impl Patrones {
         }
         p.expresiones = l.expresiones;
         p.etiquetas = l.etiquetas;
-        p.numero = p.nombres.iter().enumerate().map(|(i, n)| (n.clone(), i as u16)).collect();
-        p.indice();
+        if p.previas.iter().any(|r| r.patron.is_empty()) {
+            return Err("una regla de las que se miran antes no tiene patrón".into());
+        }
+        p.indice = p.indice(p.reglas.iter().map(|r| &r.patron));
+        p.indice_previas = p.indice(p.previas.iter().map(|r| &r.patron));
         Ok(p)
     }
 
     /// Cada regla se apunta bajo las palabras de su ficha obligatoria con menos posibilidades.
-    fn indice(&mut self) {
-        for (i, r) in self.reglas.iter().enumerate() {
+    fn indice<'a>(&self, patrones: impl Iterator<Item = &'a Vec<Pieza>>) -> Indice {
+        let mut o = Indice::default();
+        for (i, patron) in patrones.enumerate() {
             let i = i as u32;
-            let mejor = r
-                .patron
+            let mejor = patron
                 .iter()
                 .filter(|p| p.min > 0)
                 .filter_map(|p| match &p.que {
@@ -413,10 +504,10 @@ impl Patrones {
                 })
                 .min_by_key(|x| x.0);
             let Some((_, lema, w)) = mejor else {
-                self.siempre.push(i);
+                o.siempre.push(i);
                 continue;
             };
-            let donde = if lema { &mut self.por_lema } else { &mut self.por_palabra };
+            let donde = if lema { &mut o.por_lema } else { &mut o.por_palabra };
             for x in w {
                 let v = donde.entry(x.to_lowercase()).or_default();
                 if v.last() != Some(&i) {
@@ -424,11 +515,12 @@ impl Patrones {
                 }
             }
         }
+        o
     }
 
     /// Si el diccionario de LanguageTool conoce la palabra, escrita así.
     pub fn conoce(&self, w: &str) -> bool {
-        !w.contains('_') && !self.dic.lecturas(w).is_empty()
+        !w.contains(char::from(self.dic.corte)) && !self.dic.lecturas(w).is_empty()
     }
     pub fn cuantas(&self) -> usize {
         self.reglas.len()
@@ -441,7 +533,9 @@ impl Patrones {
         }
         let n = |e: &str| self.numero.get(e).copied();
         let mut o: Vec<(String, u16)> = vec![];
-        if f.palabra() {
+        if self.ingles {
+            o = self.lecturas_inglesas(&f.txt);
+        } else if f.palabra() {
             let b = f.txt.to_lowercase();
             for w in std::iter::once(&f.txt).chain((b != f.txt).then_some(&b)) {
                 o.extend(self.dic.lecturas(w).into_iter().filter_map(|(l, e)| Some((l, n(&e)?))));
@@ -449,6 +543,7 @@ impl Patrones {
         }
         if o.is_empty() {
             let e = match f.tipo {
+                _ if self.ingles => "UNKNOWN",
                 Tipo::Signo => "_PUNCT",
                 Tipo::Cifra => "Z",
                 Tipo::Intocable if f.txt.starts_with(|c: char| c.is_ascii_digit()) => "Z",
@@ -468,6 +563,24 @@ impl Patrones {
         o
     }
 
+    /// Como lee LanguageTool las palabras inglesas: también en minúsculas, y «FRANCE» como «France».
+    fn lecturas_inglesas(&self, t: &str) -> Vec<(String, u16)> {
+        let b = t.to_lowercase();
+        let resto: String = t.chars().skip(1).collect();
+        let grita = t == t.to_uppercase() && t != b;
+        let mut o = self.dic.lecturas(t);
+        if t != b && (grita || resto == resto.to_lowercase()) {
+            o.extend(self.dic.lecturas(&b));
+        }
+        if o.is_empty() && grita {
+            o = self.dic.lecturas(&mayuscula(&b));
+        }
+        if o.is_empty() && b.ends_with("in'") {
+            o = self.dic.lecturas(&format!("{}g", &b[..b.len() - 1]));
+        }
+        o.into_iter().filter_map(|(l, e)| Some((l, *self.numero.get(&e)?))).collect()
+    }
+
     fn etiqueta(&self, k: usize, e: u16) -> bool {
         let Etiqueta(x, sabe) = &self.etiquetas[k];
         let mut s = sabe.borrow_mut();
@@ -481,24 +594,29 @@ impl Patrones {
         *v == 1
     }
 
-    fn texto(&self, c: &Condicion, exacto: &str, baja: &str) -> bool {
+    fn texto(&self, c: &Condicion, exacto: &str, baja: &str, s: &[Vista], m: &[(usize, usize)]) -> bool {
         let t = if c.m.caja { exacto } else { baja };
         match &c.texto {
             Texto::Nada => true,
             Texto::Una(w) => w == t,
             Texto::Varias(k) => self.conjuntos.get(*k).is_some_and(|s| s.contains(t)),
             Texto::Expresion(k) => self.expresiones[*k].va(t),
+            Texto::Cita(x) => {
+                let w = self.compon(std::slice::from_ref(x), m, s, 1).pop().unwrap_or_default();
+                if c.m.caja { w == t } else { w.to_lowercase() == t }
+            }
         }
     }
 
-    fn cumple(&self, c: &Condicion, v: &Vista, excepcion: bool) -> bool {
+    fn cumple(&self, c: &Condicion, s: &[Vista], i: usize, m: &[(usize, usize)], excepcion: bool) -> bool {
+        let v = &s[i];
         if c.m.con_espacio && !v.sep || c.m.sin_espacio && v.sep {
             return false;
         }
         let hay = !matches!(c.texto, Texto::Nada);
-        let lema = |l: &str| self.texto(c, l, &l.to_lowercase());
+        let lema = |l: &str| self.texto(c, l, &l.to_lowercase(), s, m);
         if hay {
-            let va = !v.principio && if c.m.lema { v.lecturas.iter().any(|x| lema(&x.0)) } else { self.texto(c, &v.txt, &v.baja) };
+            let va = !v.principio && if c.m.lema { v.lecturas.iter().any(|x| lema(&x.0)) } else { self.texto(c, &v.txt, &v.baja, s, m) };
             if va == c.m.niega {
                 return false;
             }
@@ -510,21 +628,33 @@ impl Patrones {
         }
     }
 
-    fn pieza(&self, p: &Pieza, s: &[Vista], i: usize) -> bool {
+    fn pieza(&self, p: &Pieza, s: &[Vista], i: usize, m: &[(usize, usize)]) -> bool {
         let va = match &p.que {
-            Que::Una(c) => self.cumple(c, &s[i], false),
-            Que::Todas(v) => v.iter().all(|x| self.pieza(x, s, i)),
-            Que::Alguna(v) => v.iter().any(|x| self.pieza(x, s, i)),
+            Que::Una(c) => self.cumple(c, s, i, m, false),
+            Que::Todas(v) => v.iter().all(|x| self.pieza(x, s, i, m)),
+            Que::Alguna(v) => v.iter().any(|x| self.pieza(x, s, i, m)),
         };
-        va && !p.excepciones.iter().any(|(d, c)| i.checked_add_signed(isize::from(*d)).and_then(|j| s.get(j)).is_some_and(|v| self.cumple(c, v, true)))
+        va && !p.excepciones.iter().any(|(d, c)| i.checked_add_signed(isize::from(*d)).filter(|j| *j < s.len()).is_some_and(|j| self.cumple(c, s, j, m, true)))
+    }
+
+    /// Si la ficha `i` es de las que no pueden ir entre esta pieza y la siguiente.
+    fn estorba(&self, p: Option<&Pieza>, s: &[Vista], i: usize, m: &[(usize, usize)]) -> bool {
+        p.is_some_and(|p| p.salto > 0 && p.excepciones.iter().any(|(d, c)| *d == 1 && self.cumple(c, s, i, m, true)))
     }
 
     /// Encaja las piezas desde la ficha `i`; en `o` queda el tramo de cada una.
     fn encaja(&self, p: &[Pieza], s: &[Vista], i: usize, libres: usize, o: &mut Vec<(usize, usize)>, quedan: &mut u32) -> bool {
+        self.encaja_tras(None, p, s, i, libres, o, quedan)
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn encaja_tras(&self, antes: Option<&Pieza>, p: &[Pieza], s: &[Vista], i: usize, libres: usize, o: &mut Vec<(usize, usize)>, quedan: &mut u32) -> bool {
         let Some((d, resto)) = p.split_first() else { return true };
         for a in i..s.len().min(i + libres + 1) {
+            if self.estorba(antes, s, a, o) {
+                break;
+            }
             let mut b = a;
-            while b < s.len() && b - a < d.max && self.pieza(d, s, b) {
+            while b < s.len() && b - a < d.max && self.pieza(d, s, b, o) {
                 b += 1;
             }
             while b > a && b - a >= d.min {
@@ -533,7 +663,7 @@ impl Patrones {
                 }
                 *quedan -= 1;
                 o.push((a, b));
-                if self.encaja(resto, s, b, d.salto, o, quedan) {
+                if self.encaja_tras(Some(d), resto, s, b, d.salto, o, quedan) {
                     return true;
                 }
                 o.pop();
@@ -542,7 +672,7 @@ impl Patrones {
         }
         if d.min == 0 {
             o.push((i, i));
-            if self.encaja(resto, s, i, libres, o, quedan) {
+            if self.encaja_tras(antes, resto, s, i, libres, o, quedan) {
                 return true;
             }
             o.pop();
@@ -571,17 +701,11 @@ impl Patrones {
             l.push((u.txt.clone(), *e));
             u.lecturas = Rc::new(l);
         }
-        let mut mira: Vec<u32> = self.siempre.clone();
-        for v in &s[1..] {
-            mira.extend(self.por_palabra.get(&v.baja).into_iter().flatten());
-            for (l, _) in v.lecturas.iter() {
-                mira.extend(self.por_lema.get(&l.to_lowercase()).into_iter().flatten());
-            }
+        if self.ingles {
+            self.decide(&mut s);
         }
-        mira.sort_unstable();
-        mira.dedup();
         let mut o: Vec<(i32, Hallazgo, &str)> = vec![];
-        for k in mira {
+        for k in self.indice.mira(&s) {
             let r = &self.reglas[k as usize];
             let mut quedan = VUELTAS;
             for i in 0..s.len() {
@@ -593,6 +717,98 @@ impl Patrones {
         }
         o.sort_by_key(|x| (std::cmp::Reverse(x.0), x.1.ini));
         o.into_iter().map(|(_, h, n)| (h, n)).collect()
+    }
+
+    /// Reduce las lecturas de cada palabra a las que caben en la frase.
+    fn decide(&self, s: &mut [Vista]) {
+        let mut i = 1;
+        while i < s.len() {
+            let mejor = self.expresiones_hechas.get(&s[i].baja).into_iter().flatten().filter_map(|(w, e)| {
+                let n = w.split(' ').count();
+                let va = i + n <= s.len()
+                    && w.split(' ').zip(&s[i..i + n]).enumerate().all(|(k, (a, v))| (k == 0 || v.sep) && (a == v.txt || k == 0 && mayuscula(a) == v.txt || a.to_uppercase() == v.txt));
+                va.then_some((n, *e))
+            });
+            let Some((n, e)) = mejor.max_by_key(|x| x.0) else {
+                i += 1;
+                continue;
+            };
+            for v in &mut s[i..i + n] {
+                v.pon(vec![(v.txt.clone(), e)], self.numero.get(FIN));
+            }
+            i += n;
+        }
+        let fin = self.numero.get(FIN).copied();
+        for k in self.indice_previas.mira(s) {
+            let r = &self.previas[k as usize];
+            let mut quedan = VUELTAS;
+            for i in 0..s.len() {
+                let mut m = vec![];
+                if !self.encaja(&r.patron, s, i, 0, &mut m, &mut quedan) {
+                    continue;
+                }
+                let todo = (m[0].0, m.iter().map(|x| x.1).max().unwrap_or(0));
+                if self.anulada(&r.anulan, s, todo, &mut quedan) || quedan == 0 {
+                    continue;
+                }
+                let hay_marca = r.patron.iter().any(|p| p.marcada);
+                let suyas: Vec<(&Pieza, usize)> = r.patron.iter().zip(&m).filter(|(p, _)| p.marcada || !hay_marca).flat_map(|(p, x)| (x.0..x.1).map(move |j| (p, j))).collect();
+                let Some((_, primera)) = suyas.first().copied() else { continue };
+                let casa = |e: &Expresion, x: u16| e.va(&self.nombres[usize::from(x)]);
+                match r.accion {
+                    Accion::Filtra => {
+                        if let Some(e) = &r.etiqueta {
+                            s[primera].deja(fin, |x| casa(e, x.1));
+                        }
+                    }
+                    Accion::FiltraTodas => {
+                        for (p, j) in suyas {
+                            if let Que::Una(Condicion { etiqueta: Some(k), .. }) = &p.que {
+                                s[j].deja(fin, |x| self.etiqueta(*k, x.1));
+                            }
+                        }
+                    }
+                    Accion::Quita if r.lecturas.is_empty() => {
+                        if let Some(e) = &r.etiqueta {
+                            s[primera].deja(fin, |x| !casa(e, x.1));
+                        }
+                    }
+                    _ if r.lecturas.is_empty() => {
+                        // Una etiqueta y nada más: la palabra pasa a ser solo eso.
+                        if let Some(n) = r.etiqueta.as_ref().and_then(|e| self.numero.get(&e.0)) {
+                            let l = s[primera].lecturas.iter().find(|x| x.1 == *n).or(s[primera].lecturas.first()).map_or(String::new(), |x| x.0.clone());
+                            s[primera].pon(vec![(l, *n)], fin.as_ref());
+                        }
+                    }
+                    a if r.lecturas.len() == suyas.len() => {
+                        for ((lema, e), (_, j)) in r.lecturas.iter().zip(suyas) {
+                            let l = if lema.is_empty() { s[j].txt.clone() } else { lema.clone() };
+                            match (a, e) {
+                                (Accion::Quita, e) => s[j].deja(fin, |x| !(e.is_none_or(|e| e == x.1) && (lema.is_empty() || *lema == x.0))),
+                                (Accion::Pone, Some(e)) => {
+                                    let mut v = (*s[j].lecturas).clone();
+                                    v.push((l, *e));
+                                    s[j].lecturas = Rc::new(v);
+                                }
+                                (_, Some(e)) => s[j].pon(vec![(l, *e)], fin.as_ref()),
+                                _ => {}
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    /// Si alguna de las excepciones de una regla toca el tramo que ha encontrado.
+    fn anulada(&self, anulan: &[Vec<Pieza>], s: &[Vista], todo: (usize, usize), quedan: &mut u32) -> bool {
+        anulan.iter().any(|p| {
+            (0..todo.1).any(|j| {
+                let mut q = vec![];
+                self.encaja(p, s, j, 0, &mut q, quedan) && q.first().is_some_and(|x| x.0 < todo.1) && q.iter().any(|x| x.1 > todo.0)
+            })
+        })
     }
 
     fn aviso(&self, r: &Regla, s: &[Vista], f: &[Ficha], muda: &[bool], m: &[(usize, usize)], quedan: &mut u32) -> Option<Hallazgo> {
@@ -610,75 +826,166 @@ impl Patrones {
         if a >= b || (c..d).any(|i| habla(i) && muda[i - 1]) {
             return None;
         }
-        for p in &r.anulan {
-            for j in 0..todo.1 {
-                let mut q = vec![];
-                if self.encaja(p, s, j, 0, &mut q, quedan) && q[0].0 < todo.1 && q.iter().any(|x| x.1 > todo.0) {
-                    return None;
-                }
-            }
-        }
         // Sin haber podido mirar todo lo que la anula, mejor callar.
-        if *quedan == 0 {
+        if self.anulada(&r.anulan, s, todo, quedan) || *quedan == 0 {
             return None;
         }
-        let junta = |a: usize, b: usize| {
-            let mut t = String::new();
-            for (i, v) in s[a..b].iter().enumerate() {
-                if i > 0 && v.sep {
-                    t.push(' ');
-                }
-                t.push_str(&v.txt);
-            }
-            t
-        };
-        let escrito = junta(a, b);
+        // Un signo se pega a lo de delante: se cambia también el espacio que lo separa.
+        let pega = self.ingles && s[a].sep && a > 1 && f[a - 1].ini > 0 && !r.propuestas.is_empty() && r.propuestas.iter().all(|p| matches!(p.first(), Some(Trozo::Fijo(t)) if t.starts_with([',', '.', ';', ':', '?', '!', '…'])));
+        let escrito = format!("{}{}", if pega { " " } else { "" }, junta(s, a, b));
         let mut propuestas: Vec<String> = vec![];
         for p in &r.propuestas {
-            let mut w = compon(p, m, &junta);
-            if empieza_mayuscula(&escrito) && !matches!(p.first(), Some(Trozo::Ficha { caja: 'm' | 'L', .. })) {
-                w = mayuscula(&w);
-            }
-            if w != escrito && !propuestas.contains(&w) {
-                propuestas.push(w);
+            for mut w in self.compon(p, m, s, 4) {
+                // Una ficha que no estaba deja dos espacios seguidos.
+                if self.ingles {
+                    w = w.split_whitespace().collect::<Vec<_>>().join(" ");
+                }
+                if w.is_empty() {
+                    continue;
+                }
+                if empieza_mayuscula(&escrito) && !matches!(p.first(), Some(Trozo::Ficha { caja: 'm' | 'L', .. })) {
+                    w = mayuscula(&w);
+                }
+                if w != escrito && !propuestas.contains(&w) {
+                    propuestas.push(w);
+                }
             }
         }
         if propuestas.is_empty() {
             return None;
         }
-        Some(Hallazgo { ini: f[a - 1].ini, fin: f[b - 2].fin, regla: r.grupo, mensaje: compon(&r.mensaje, m, &junta), propuestas })
+        Some(Hallazgo { ini: f[a - 1].ini - usize::from(pega), fin: f[b - 2].fin, regla: r.grupo, mensaje: self.compon(&r.mensaje, m, s, 1).pop().unwrap_or_default(), propuestas })
     }
-}
 
-fn compon(p: &[Trozo], m: &[(usize, usize)], junta: &impl Fn(usize, usize) -> String) -> String {
-    let mut o = String::new();
-    for x in p {
-        match x {
-            Trozo::Fijo(t) => o.push_str(t),
-            Trozo::Ficha { n, caja, cambio } => {
-                // Hay reglas que citan una ficha de más: LanguageTool les da la última.
-                let antes = m.get(n.saturating_sub(1)).or(m.last()).map_or(String::new(), |(a, b)| junta(*a, *b));
-                let t = match cambio {
-                    Some((e, c)) => match e.1.get_or_init(|| Regex::new(&e.0).ok()) {
-                        Some(r) => r.replace_all(&antes, c.as_str()).into_owned(),
-                        None => antes.clone(),
-                    },
-                    None => antes.clone(),
-                };
-                o.push_str(&match caja {
+    /// Las formas de una palabra que casan con la etiqueta: «go», `VBZ` → «goes».
+    fn formas(&self, lecturas: &[(String, u16)], etiqueta: &Expresion, exacta: bool, lema: &str, cambio: &str) -> Vec<String> {
+        let Some(d) = &self.formas else { return vec![] };
+        let mut o: Vec<String> = vec![];
+        let mut busca = |l: &str, e: &str| {
+            for (w, _) in d.lecturas(&format!("{l}|{e}")) {
+                if !w.starts_with('\'') && !matches!(w.as_str(), "n't" | "informations" | "ol'") && !o.contains(&w) {
+                    o.push(w);
+                }
+            }
+        };
+        for (l, e) in lecturas {
+            let l = if lema.is_empty() { l } else { lema };
+            if exacta {
+                busca(l, &etiqueta.0);
+            } else if !cambio.is_empty() {
+                let n = &self.nombres[usize::from(*e)];
+                if etiqueta.va(n) && let Some(Ok(r)) = Some(Regex::new(&format!("^(?:{})$", etiqueta.0))) {
+                    busca(l, &r.replace(n, cambio));
+                }
+            } else {
+                for n in self.nombres.iter().filter(|n| etiqueta.va(n)) {
+                    busca(l, n);
+                }
+            }
+        }
+        o
+    }
+
+    /// Lo que sale de una plantilla: varias cosas si alguna palabra tiene varias formas, y ninguna si a alguna le falta la suya.
+    fn compon(&self, p: &[Trozo], m: &[(usize, usize)], s: &[Vista], tope: usize) -> Vec<String> {
+        let mut o = vec![String::new()];
+        for x in p {
+            let (n, caja) = match x {
+                Trozo::Fijo(t) => {
+                    o.iter_mut().for_each(|o| o.push_str(t));
+                    continue;
+                }
+                Trozo::Ficha { n, caja, .. } | Trozo::Forma { n, caja, .. } => (*n, *caja),
+            };
+            // Hay reglas que citan una ficha de más: LanguageTool les da la última.
+            let sitio = m.get(n.saturating_sub(1)).or(m.last()).copied().unwrap_or_default();
+            let antes = junta(s, sitio.0, sitio.1);
+            let mut formas = match x {
+                Trozo::Ficha { cambio: Some((e, c)), .. } => match e.1.get_or_init(|| Regex::new(&e.0).ok()) {
+                    Some(r) => vec![r.replace_all(&antes, c.as_str()).into_owned()],
+                    None => vec![antes.clone()],
+                },
+                Trozo::Forma { etiqueta, exacta, lema, cambio, .. } => {
+                    // «+INDT» y «+DT» piden el artículo que le toca a la palabra.
+                    if etiqueta.0.starts_with('+') {
+                        let mut v = vec![format!("{} {antes}", articulo(&antes))];
+                        if etiqueta.0 == "+DT" {
+                            v.push(format!("the {antes}"));
+                        }
+                        v
+                    } else {
+                        s.get(sitio.0).map_or(vec![], |v| self.formas(&v.lecturas, etiqueta, *exacta, lema, cambio))
+                    }
+                }
+                _ => vec![antes.clone()],
+            };
+            formas.truncate(tope);
+            for t in &mut formas {
+                *t = match caja {
                     'm' => t.to_lowercase(),
                     'M' => t.to_uppercase(),
-                    'U' => mayuscula(&t),
+                    'U' => mayuscula(t),
                     'L' => {
                         let mut c = t.chars();
                         c.next().map_or(String::new(), |x| x.to_lowercase().chain(c).collect())
                     }
                     'p' if antes.chars().count() > 1 && antes == antes.to_uppercase() => t.to_uppercase(),
-                    'p' if empieza_mayuscula(&antes) => mayuscula(&t),
-                    _ => t,
-                });
+                    'p' if empieza_mayuscula(&antes) => mayuscula(t),
+                    _ => std::mem::take(t),
+                };
             }
+            o = o.iter().flat_map(|a| formas.iter().map(move |b| format!("{a}{b}"))).take(tope * 2).collect();
+        }
+        o
+    }
+}
+
+/// «A» o «an», por cómo empieza la palabra. Solo se usa para proponer.
+fn articulo(w: &str) -> &'static str {
+    let b = w.to_lowercase();
+    let suena = ["hour", "honest", "honour", "honor", "heir"].iter().any(|x| b.starts_with(x));
+    let no_suena = ["uni", "use", "usa", "usu", "eu", "one", "once", "ubi"].iter().any(|x| b.starts_with(x)) && !b.starts_with("unin") && !b.starts_with("unim") && !b.starts_with("unid");
+    if suena || b.starts_with(['a', 'e', 'i', 'o', 'u']) && !no_suena { "an" } else { "a" }
+}
+
+fn junta(s: &[Vista], a: usize, b: usize) -> String {
+    let mut t = String::new();
+    for (i, v) in s[a..b].iter().enumerate() {
+        if i > 0 && v.sep {
+            t.push(' ');
+        }
+        t.push_str(&v.txt);
+    }
+    t
+}
+
+impl Vista {
+    /// Cambia las lecturas sin perder que es la última de la frase.
+    fn pon(&mut self, mut v: Vec<(String, u16)>, fin: Option<&u16>) {
+        v.extend(self.lecturas.iter().filter(|x| Some(&x.1) == fin).cloned());
+        self.lecturas = Rc::new(v);
+    }
+    /// Se queda con las lecturas que valen; si no vale ninguna, con todas.
+    fn deja(&mut self, fin: Option<u16>, vale: impl Fn(&(String, u16)) -> bool) {
+        let v: Vec<(String, u16)> = self.lecturas.iter().filter(|x| Some(x.1) != fin && vale(x)).cloned().collect();
+        if !v.is_empty() {
+            self.pon(v, fin.as_ref());
         }
     }
-    o
+}
+
+impl Indice {
+    /// Las reglas que pueden saltar en una frase, en su orden.
+    fn mira(&self, s: &[Vista]) -> Vec<u32> {
+        let mut o = self.siempre.clone();
+        for v in &s[1..] {
+            o.extend(self.por_palabra.get(&v.baja).into_iter().flatten());
+            for (l, _) in v.lecturas.iter() {
+                o.extend(self.por_lema.get(&l.to_lowercase()).into_iter().flatten());
+            }
+        }
+        o.sort_unstable();
+        o.dedup();
+        o
+    }
 }

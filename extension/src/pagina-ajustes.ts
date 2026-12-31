@@ -1,9 +1,9 @@
 import { CAMBIAN_LOS_AVISOS, cambia, idioma, lee, pon, sitio, type Ajustes } from './ajustes';
-import { campo, por, teclaAyuda, traduce } from './dom';
+import { campo, decora, por, teclaAyuda, traduce } from './dom';
 import { ext } from './ext';
 import { pide } from './pide';
-import { cuantosIgnorados, DIALECTOS as NOMBRE_DIALECTO, GRUPOS, IDIOMAS, noArranca, quita as quitar, texto, tituloDe, VARIEDADES as NOMBRE_VARIEDAD, type Idioma } from './textos';
-import { DIALECTOS, inglesasApagadas, nombreInglesa, VARIEDADES, type Dialecto, type Regla, type Variedad } from './tipos';
+import { cuantosIgnorados, DIALECTOS as NOMBRE_DIALECTO, GRUPOS, noArranca, NOMBRE_COMILLAS, quita as quitar, texto, tituloDe, VARIEDADES as NOMBRE_VARIEDAD, type Idioma } from './textos';
+import { COMILLAS, DIALECTOS, inglesasApagadas, nombreInglesa, VARIEDADES, type Comillas, type Dialecto, type Regla, type Variedad } from './tipos';
 import { Vigila } from './pagina/vigila';
 
 const EJEMPLO = 'Hola, Ana. Ayer hable con tu hermano y me dijo que vendra el sabado. No se si el tren llega a tiempo, haber si hay suerte. La problema es que aun no tengo el billete, y hubieron muchas personas en la estacion.\n\nI recieved your message yesterday, and I would of answered sooner. She have a apple in the kitchen.';
@@ -24,7 +24,7 @@ function ponIdioma(i: Idioma): void {
   por('reglas').replaceChildren();
   lista('dialecto').replaceChildren(...DIALECTOS.map((v) => new Option(NOMBRE_DIALECTO[i][v], v)));
   lista('variedad').replaceChildren(...VARIEDADES.map((v) => new Option(NOMBRE_VARIEDAD[i][v], v)));
-  lista('interfaz').value = i;
+  lista('comillas').replaceChildren(...COMILLAS.map((v) => new Option(NOMBRE_COMILLAS[i][v], v)));
 }
 
 function pintaReglas(a: Ajustes, i: Idioma): void {
@@ -55,20 +55,20 @@ function fila(r: Regla, i: Idioma): HTMLElement {
   c.id = `r-${r.id}`;
   c.setAttribute('role', 'switch');
   c.addEventListener('change', () => void pon(r.id, c.checked));
-  l.append(t, e, c);
+  l.append(c, t, e);
   return l;
 }
 
-function pintaLista(id: string, xs: string[], quita: (x: string) => Promise<void>, nombre = (x: string): string => x): void {
+function pintaLista(id: string, xs: string[], quita: (x: string) => Promise<void>): void {
   por(id).replaceChildren(
     ...xs.map((x) => {
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = '×';
-      b.setAttribute('aria-label', quitar(habla ?? 'es', nombre(x)));
+      b.setAttribute('aria-label', quitar(habla ?? 'es', x));
       b.addEventListener('click', () => void quita(x));
-      li.append(nombre(x), b);
+      li.append(x, b);
       return li;
     }),
   );
@@ -82,8 +82,10 @@ async function pinta(): Promise<void> {
   pintaReglas(a, i);
   pintaLista('palabras', a.palabras, (x) => cambia((b) => ({ palabras: b.palabras.filter((y) => y !== x) })));
   pintaLista('sitios', a.sitios, (x) => sitio(x, true));
+  // Dos reglas que dicen lo mismo pueden llamarse igual: van juntas.
   const apagadas = inglesasApagadas(a.reglas);
-  pintaLista('inglesas', apagadas, (x) => pon(x, true), nombreInglesa);
+  const nombres = [...new Set(apagadas.map(nombreInglesa))];
+  pintaLista('inglesas', nombres, async (x) => { for (const r of apagadas) if (nombreInglesa(r) === x) await pon(r, true); });
   por('caja-inglesas').hidden = apagadas.length === 0;
   campo('es').checked = a.es;
   campo('en').checked = a.en;
@@ -91,6 +93,8 @@ async function pinta(): Promise<void> {
   lista('dialecto').disabled = !a.en;
   lista('variedad').value = a.variedad;
   lista('variedad').disabled = !a.es;
+  lista('comillas').value = a.comillas;
+  lista('comillas').disabled = !a.es || a.reglas.comillas === false;
   const n = a.ignorados.length;
   por('ignorados').textContent = cuantosIgnorados(i, n);
   por('recupera').hidden = n === 0;
@@ -99,7 +103,7 @@ async function pinta(): Promise<void> {
 
 async function empieza(): Promise<void> {
   por('tecla').textContent = teclaAyuda();
-  lista('interfaz').append(...Object.entries(IDIOMAS).map(([v, t]) => new Option(t, v)));
+  decora();
   const a = await lee();
   ponIdioma(idioma(a));
   try {
@@ -113,7 +117,7 @@ async function empieza(): Promise<void> {
   for (const l of ['es', 'en'] as const) campo(l).addEventListener('change', () => void cambia(() => ({ [l]: campo(l).checked })));
   lista('dialecto').addEventListener('change', () => void cambia(() => ({ dialecto: lista('dialecto').value as Dialecto })));
   lista('variedad').addEventListener('change', () => void cambia(() => ({ variedad: lista('variedad').value as Variedad })));
-  lista('interfaz').addEventListener('change', () => void cambia(() => ({ interfaz: lista('interfaz').value as Idioma })));
+  lista('comillas').addEventListener('change', () => void cambia(() => ({ comillas: lista('comillas').value as Comillas })));
   const prueba = por('prueba') as HTMLTextAreaElement;
   prueba.value = EJEMPLO;
   vigila = new Vigila(document, pide);

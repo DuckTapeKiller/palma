@@ -73,3 +73,15 @@ test('todo lo que Palma dice está en los dos idiomas', async () => {
   for (const f of ['ajustes.html', 'menu.html'])
     for (const [, k] of readFileSync(new URL(`../../src/paginas/${f}`, import.meta.url), 'utf8').matchAll(/data-(?:t|etiqueta)="(\w+)"/g)) assert.ok(T.texto('es', k) && T.texto('en', k), k);
 });
+
+test('cada comilla encuentra su pareja, también en objetos nuevos', () => {
+  const a = (ini, regla, p) => ({ ini, fin: ini + 1, regla, clase: 'puntuacion', mensaje: '', escrito: '"', propuestas: [p] });
+  // «Dijo "leí “eso” ayer".»
+  const xs = [a(5, 'comillas', '«'), a(10, 'comillas', '“'), a(12, 'tildes', 'x'), a(14, 'comillas', '”'), a(20, 'punto-dentro', '».')];
+  const ini = (i) => E.pareja(xs, xs[i])?.ini ?? null;
+  assert.deepEqual([0, 1, 2, 3, 4].map(ini), [20, 14, null, 10, 5]);
+  assert.equal(E.pareja(structuredClone(xs), xs[0]).ini, 20);
+  assert.equal(E.pareja([xs[4]], xs[4]), null);
+  const rs = [a(3, 'raya', '—'), a(9, 'raya', '—')];
+  assert.deepEqual([E.pareja(rs, rs[0]).ini, E.pareja(rs, rs[1]).ini], [9, 3]);
+});

@@ -1,8 +1,9 @@
-import { type App, ButtonComponent, Modal, PluginSettingTab, type SettingDefinitionItem, Setting } from 'obsidian';
+import { type App, ButtonComponent, Modal, PluginSettingTab, type SettingDefinitionItem, setIcon, Setting } from 'obsidian';
 import reglas from 'incrustado:reglas';
 import { todasLasApagadas, type Lenguas } from '../../extension/src/bilingue';
-import { cuantosIgnorados, DIALECTOS as NOMBRE_DIALECTO, GRUPOS, IDIOMAS, tituloDe, VARIEDADES as NOMBRE_VARIEDAD, type Clave, type Idioma } from '../../extension/src/textos';
-import { DIALECTOS, inglesasApagadas, nombreInglesa, VARIEDADES, type Dialecto, type Variedad } from '../../extension/src/tipos';
+import { KOFI, REPOSITORIO } from '../../extension/src/enlaces';
+import { cuantosIgnorados, DIALECTOS as NOMBRE_DIALECTO, GRUPOS, IDIOMAS, NOMBRE_COMILLAS, tituloDe, VARIEDADES as NOMBRE_VARIEDAD, type Clave, type Idioma } from '../../extension/src/textos';
+import { COMILLAS, DIALECTOS, inglesasApagadas, nombreInglesa, VARIEDADES, type Dialecto, type Variedad } from '../../extension/src/tipos';
 import type PalmaPlugin from './main';
 
 export interface Ajustes extends Lenguas {
@@ -15,7 +16,7 @@ export interface Ajustes extends Lenguas {
   ignorados: string[];
 }
 
-export const DE_FABRICA: Ajustes = { encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', interfaz: null, reglas: {}, palabras: [], ignorados: [] };
+export const DE_FABRICA: Ajustes = { encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', comillas: 'angulares', interfaz: null, reglas: {}, palabras: [], ignorados: [] };
 
 /** Solo entra lo que tiene la forma debida: el archivo puede venir de otra versión o a medias. */
 export function limpia(x: unknown): Ajustes {
@@ -24,8 +25,9 @@ export function limpia(x: unknown): Ajustes {
   const r = typeof o.reglas === 'object' && o.reglas !== null ? Object.entries(o.reglas).filter((e): e is [string, boolean] => typeof e[1] === 'boolean') : [];
   const d = DIALECTOS.find((x) => x === o.dialecto) ?? 'GB';
   const v = VARIEDADES.find((x) => x === o.variedad) ?? 'ES';
+  const c = COMILLAS.find((x) => x === o.comillas) ?? 'angulares';
   const i = o.interfaz === 'es' || o.interfaz === 'en' ? o.interfaz : null;
-  return { encendido: o.encendido !== false, es: o.es !== false, en: o.en !== false, dialecto: d, variedad: v, interfaz: i, reglas: Object.fromEntries(r), palabras: textos(o.palabras), ignorados: textos(o.ignorados) };
+  return { encendido: o.encendido !== false, es: o.es !== false, en: o.en !== false, dialecto: d, variedad: v, comillas: c, interfaz: i, reglas: Object.fromEntries(r), palabras: textos(o.palabras), ignorados: textos(o.ignorados) };
 }
 
 export class PaginaDeAjustes extends PluginSettingTab {
@@ -40,8 +42,27 @@ export class PaginaDeAjustes extends PluginSettingTab {
     const a = this.palma.ajustes;
     const i = this.palma.idioma;
     const di = (k: Clave): string => this.palma.di(k);
-    const sueltas = inglesasApagadas(a.reglas);
+    // Dos reglas que dicen lo mismo pueden llamarse igual: van juntas.
+    const sueltas = [...new Set(inglesasApagadas(a.reglas).map(nombreInglesa))];
     return [
+      {
+        name: di('interfaz'),
+        desc: di('interfazAyuda'),
+        // Arriba del todo, para quien abre los ajustes en una lengua que no es la suya.
+        render: (s) => {
+          for (const [v, nombre] of Object.entries(IDIOMAS) as [Idioma, string][]) {
+            s.addButton((b) => {
+              b.setButtonText(nombre).onClick(() => {
+                void this.palma.cambia({ interfaz: v }).then(() => {
+                  this.update();
+                });
+              });
+              if (v === i) b.setCta();
+              b.buttonEl.setAttr('aria-pressed', String(v === i));
+            });
+          }
+        },
+      },
       { name: di('revisa'), desc: di('revisaNota'), control: { type: 'toggle', key: 'encendido' } },
       {
         type: 'group',
@@ -50,8 +71,8 @@ export class PaginaDeAjustes extends PluginSettingTab {
           { name: di('corrigeEs'), desc: di('reconoce'), control: { type: 'toggle', key: 'es' } },
           { name: di('corrigeEn'), desc: di('otrasLenguas'), control: { type: 'toggle', key: 'en' } },
           { name: di('variedad'), desc: di('variedadAyuda'), control: { type: 'dropdown', key: 'variedad', options: NOMBRE_VARIEDAD[i] } },
+          { name: di('comillas'), desc: di('comillasAyuda'), control: { type: 'dropdown', key: 'comillas', options: NOMBRE_COMILLAS[i] } },
           { name: di('dialecto'), control: { type: 'dropdown', key: 'dialecto', options: NOMBRE_DIALECTO[i] } },
-          { name: di('interfaz'), desc: di('interfazAyuda'), control: { type: 'dropdown', key: 'interfaz', options: IDIOMAS } },
         ],
       },
       ...Object.entries(GRUPOS[i]).map(([clase, heading]): SettingDefinitionItem => ({
@@ -64,9 +85,9 @@ export class PaginaDeAjustes extends PluginSettingTab {
             {
               type: 'list',
               heading: di('inglesas'),
-              items: sueltas.map((r) => ({ name: nombreInglesa(r), searchable: false })),
+              items: sueltas.map((name) => ({ name, searchable: false })),
               onDelete: (n) => {
-                void this.palma.cambia({ reglas: Object.fromEntries(Object.entries(this.palma.ajustes.reglas).filter(([r]) => r !== sueltas[n])) }).then(() => {
+                void this.palma.cambia({ reglas: Object.fromEntries(Object.entries(this.palma.ajustes.reglas).filter(([r]) => nombreInglesa(r) !== sueltas[n])) }).then(() => {
                   this.update();
                 });
               },
@@ -109,13 +130,32 @@ export class PaginaDeAjustes extends PluginSettingTab {
           });
         },
       },
+      {
+        name: di('libre'),
+        desc: di('libreAyuda'),
+        render: (s) => {
+          s.addButton((b) => {
+            b.setButtonText(di('github')).onClick(() => {
+              window.open(REPOSITORIO);
+            });
+          });
+          s.addButton((b) => {
+            b.setTooltip(di('kofi')).onClick(() => {
+              window.open(KOFI);
+            });
+            b.buttonEl.addClass('palma-kofi');
+            const dentro = b.buttonEl.createSpan({ cls: 'palma-kofi-dentro' });
+            setIcon(dentro.createSpan({ cls: 'palma-corazon' }), 'heart');
+            dentro.createSpan({ text: 'Ko-fi' });
+          });
+        },
+      },
     ];
   }
 
   getControlValue(key: string): unknown {
     const a = this.palma.ajustes;
-    if (key === 'encendido' || key === 'es' || key === 'en' || key === 'dialecto' || key === 'variedad') return a[key];
-    if (key === 'interfaz') return this.palma.idioma;
+    if (key === 'encendido' || key === 'es' || key === 'en' || key === 'dialecto' || key === 'variedad' || key === 'comillas') return a[key];
     const id = key.replace('regla:', '');
     return a.reglas[id] ?? reglas.find((r) => r.id === id)?.encendida ?? true;
   }
@@ -132,9 +172,9 @@ export class PaginaDeAjustes extends PluginSettingTab {
       if (variedad) await this.palma.cambia({ variedad });
       return;
     }
-    if (key === 'interfaz') {
-      if (value === 'es' || value === 'en') await this.palma.cambia({ interfaz: value });
-      this.update();
+    if (key === 'comillas') {
+      const comillas = COMILLAS.find((x) => x === value);
+      if (comillas) await this.palma.cambia({ comillas });
       return;
     }
     await this.palma.cambia(key === 'encendido' || key === 'es' || key === 'en' ? { [key]: v } : { reglas: { ...this.palma.ajustes.reglas, [key.replace('regla:', '')]: v } });

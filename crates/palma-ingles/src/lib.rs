@@ -4,16 +4,23 @@ use harper_core::linting::{Lint, LintGroup, LintKind, Suggestion};
 use harper_core::parsers::{Parser, PlainEnglish};
 use harper_core::spell::FstDictionary;
 use harper_core::{Dialect, Document, Token, TokenKind, remove_overlaps_map};
+use palma_core::texto_ingles::{HUECO, acaba_frase};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 use wasm_bindgen::prelude::*;
 
+mod informal;
+mod reglas;
+
 /// Los grupos de los ajustes (sus títulos están en `palma-core/src/avisos.rs`) y cómo se pinta cada uno.
 const GRUPOS: [(&str, &str); 6] = [("en-ortografia", "ortografia"), ("en-confusiones", "confusiones"), ("en-gramatica", "gramatica"), ("en-signos", "puntuacion"), ("en-mayuscula", "puntuacion"), ("en-estilo", "gramatica")];
 
 /// Reglas de Harper que discuten una costumbre, no un error: van con el estilo.
-const DE_ESTILO: &str = "UseEllipsisCharacter EllipsisLength NumericRangeEnDash Dashes OxfordComma NoOxfordComma LongSentences AvoidCurses OkToOkay ExpandTimeShorthands CurrencyPlacement ForYourInformation Excellent SpelledNumbers BoringWords HaveTakeALook AvoidContractions UseTitleCase Gotta PluralDecades DiscourseMarkers QuoteSpacing PreferIse HopHope UpdatePlaceNames UnclosedQuotes DisjointPrefixes CompoundNouns ExpandMemoryShorthands MissingPreposition MergeWords AsSoonAsPossible WrongNegative Tradeoff";
+const DE_ESTILO: &str = "UseEllipsisCharacter EllipsisLength NumericRangeEnDash Dashes OxfordComma NoOxfordComma LongSentences AvoidCurses OkToOkay ExpandTimeShorthands CurrencyPlacement ForYourInformation Excellent SpelledNumbers BoringWords HaveTakeALook AvoidContractions UseTitleCase Gotta PluralDecades DiscourseMarkers QuoteSpacing PreferIse HopHope UpdatePlaceNames UnclosedQuotes DisjointPrefixes CompoundNouns ExpandMemoryShorthands MissingPreposition MergeWords AsSoonAsPossible WrongNegative Tradeoff NoFrenchSpaces Gonna Wanna IDontKnow InMyOpinion ByTheWay ToBeHonest OhMyGod YeaToYeah YehToYeah VeryUnique SubjunctiveWasToWere FillerWords";
+
+/// Reglas de Harper que, medidas en textos corregidos por personas, se equivocan más de lo que aciertan, o que ya hace mejor LanguageTool.
+const APAGADAS: &str = "MassNouns NounVerbConfusion MissingTo OneOfTheSingular QuantifierNeedsOf PossessiveYour InflectedVerbAfterTo LetsConfusion RedundantThat QuiteQuiet WhomSubjectOfVerb HowTo Damages BuiltIn TheirToThere ModalBeAdjective FindOut HelloGreeting NeedToNoun GoodAt DoToDueTo ProgressiveNeedsBe HereAreACollection PronounContraction AdjectiveDoubleDegree ThereIsAgreement TheyToThem LookingForwardTo EnMasse Overall ThatThan HyphenateNumberDay AWhile ThatWhich";
 
 /// Lo que dice la tarjeta de las reglas más corrientes, más corto y más claro que lo que dice Harper.
 const MENSAJES: &[(&str, &str)] = &[
@@ -35,9 +42,8 @@ const MENSAJES: &[(&str, &str)] = &[
 ];
 
 /// Palabras corrientes, o bien escritas, que el diccionario de Harper no trae.
-const BUENAS: &str = "etc lol btw url urls xls pdf mins unix fulfilled fulfilling dreamed preorder preorders circularisation islamist islamists luv thanx cashout signoff omg idk imo afaik asap faq faqs wifi emoji emojis selfie selfies podcast podcasts blog blogs vlog admin admins login logout signup popup popups dropdown smartphone smartphones app apps ebook ebooks covid vs eg ie nd rd th";
+const BUENAS: &str = "etc lol btw url urls xls pdf mins unix fulfilled fulfilling dreamed preorder preorders circularisation islamist islamists luv thanx cashout signoff omg idk imo afaik asap faq faqs wifi emoji emojis selfie selfies podcast podcasts blog blogs vlog admin admins login logout signup popup popups dropdown smartphone smartphones app apps ebook ebooks covid pls plz tho cuz ur dvd dvds atm atms gif gifs meme memes hella uncomfy strawman legit imma ppl hrs tbh ngl fyi tldr noob noobs nerf nerfed vibe vibes combo combos vs eg ie nd rd th";
 
-const HUECO: [char; 2] = ['\u{FFFC}', '\u{FFFB}'];
 const SALTO: u32 = 1 << 31;
 /// Letras de texto que se recuerdan de una revisión a otra. Lo de la última se guarda siempre, por larga que sea.
 const TOPE: usize = 400_000;
@@ -64,11 +70,29 @@ struct Aviso {
     clase: &'static str,
     mensaje: String,
     propuestas: Vec<String>,
+    /// Las otras reglas que dicen lo mismo de lo mismo: se apagan con ella.
+    tambien: Vec<String>,
+}
+
+impl Aviso {
+    fn toca(&self, x: &Aviso) -> bool {
+        self.ini < x.fin && x.ini < self.fin
+    }
+
+    /// Si `x`, de otra regla, dejaría el texto igual que este: «would of» → «would have» y «of» → «have».
+    fn repite(&self, x: &Aviso, l: &[char]) -> bool {
+        let (ini, fin) = (self.ini.min(x.ini), self.fin.max(x.fin));
+        let queda = |a: &Aviso| a.propuestas.first().map(|p| l[ini..a.ini].iter().copied().chain(p.chars()).chain(l[a.fin..fin].iter().copied()).collect::<String>());
+        let aparte = [&self.regla, "en:SpellCheck", "en:SentenceCapitalization"].contains(&x.regla.as_str()) || self.tambien.contains(&x.regla);
+        self.toca(x) && !aparte && queda(self).is_some() && queda(self) == queda(x)
+    }
 }
 
 #[wasm_bindgen]
 pub struct Ingles {
     grupo: LintGroup,
+    /// Las reglas de LanguageTool, que llegan aparte.
+    reglas: Option<reglas::Reglas>,
     dic: Arc<FstDictionary>,
     /// Las palabras que más se escriben (`datos/idiomas/corrientes.py`).
     corrientes: HashSet<&'static str>,
@@ -79,20 +103,6 @@ pub struct Ingles {
     guardado: usize,
     vuelta: u32,
 }
-
-/// Si lo que hay delante termina una frase: no lo hacen «approx.», «fig.» ni el número de una lista.
-fn acaba_frase(l: &[char]) -> bool {
-    let Some(i) = l.iter().rposition(|c| !c.is_whitespace() && !"\"'“‘«(*_".contains(*c)) else { return false };
-    if l[i] != '.' {
-        return "!?…".contains(l[i]);
-    }
-    let ini = l[..i].iter().rposition(|c| !c.is_alphanumeric() && *c != '.').map_or(0, |x| x + 1);
-    let w = l[ini..i].iter().collect::<String>().to_lowercase();
-    let de_lista = w.chars().all(|c| c.is_ascii_digit()) && l[..ini].iter().rev().take_while(|c| **c != '\n').all(|c| c.is_whitespace());
-    !(de_lista || w.chars().count() == 1 || w.contains('.') && !w.starts_with('.') && !w.ends_with('.') || ABREVIATURAS.contains(&w.as_str()))
-}
-
-const ABREVIATURAS: [&str; 34] = ["approx", "fig", "figs", "etc", "vs", "mr", "mrs", "ms", "dr", "prof", "st", "no", "nos", "vol", "vols", "pp", "ch", "jr", "sr", "inc", "ltd", "co", "corp", "dept", "est", "max", "min", "cf", "al", "ed", "eds", "ca", "tel", "ext"];
 
 fn grupo_de(regla: &str, k: LintKind) -> &'static str {
     use LintKind::*;
@@ -134,6 +144,9 @@ fn nombre(d: Dialect) -> &'static str {
 fn motor(dic: &Arc<FstDictionary>, d: Dialect) -> LintGroup {
     let mut g = LintGroup::new_curated(dic.clone(), d);
     g.config.fill_with_curated();
+    for r in APAGADAS.split(' ') {
+        g.config.set_rule_enabled(r, false);
+    }
     g
 }
 
@@ -144,10 +157,18 @@ impl Ingles {
     pub fn nuevo(d: &str) -> Ingles {
         let dic = FstDictionary::curated();
         let dialecto = dialecto(d);
-        Ingles { grupo: motor(&dic, dialecto), dic, corrientes: include_str!("corrientes.txt").lines().collect(), dialecto, apagadas: HashSet::new(), ya: HashMap::new(), guardado: 0, vuelta: 0 }
+        Ingles { grupo: motor(&dic, dialecto), reglas: None, dic, corrientes: include_str!("corrientes.txt").lines().collect(), dialecto, apagadas: HashSet::new(), ya: HashMap::new(), guardado: 0, vuelta: 0 }
     }
 
-    /// `apagadas`: grupos («en-estilo») y reglas sueltas de Harper («en:AnA»), una por línea.
+    /// `datos`: el contenido de `languagetool-en.dat`. Si no se puede leer, el inglés sigue sin él y lo dice.
+    pub fn completa(&mut self, datos: &[u8]) -> Result<(), String> {
+        self.reglas = Some(reglas::Reglas(palma_core::patrones::Patrones::lee(datos)?));
+        self.ya.clear();
+        self.guardado = 0;
+        Ok(())
+    }
+
+    /// `apagadas`: grupos («en-estilo») y reglas sueltas («en:AnA»), una por línea.
     pub fn ajusta(&mut self, apagadas: &str, d: &str) {
         let x: HashSet<String> = apagadas.lines().map(String::from).collect();
         let d = dialecto(d);
@@ -208,7 +229,18 @@ impl Ingles {
                 }
                 cadena(&mut o, p);
             }
-            o.push_str("]}");
+            o.push(']');
+            if !a.tambien.is_empty() {
+                o.push_str(",\"tambien\":[");
+                for (i, r) in a.tambien.iter().enumerate() {
+                    if i > 0 {
+                        o.push(',');
+                    }
+                    cadena(&mut o, r);
+                }
+                o.push(']');
+            }
+            o.push('}');
         }
         o.push(']');
         o
@@ -224,7 +256,7 @@ impl Ingles {
                 let mut p: Vec<String> = palma_core::texto::sin_cifra(&l[i..f].iter().collect::<String>()).into_iter().filter(|w| self.corrientes.contains(w.to_lowercase().as_str())).collect();
                 p.truncate(3);
                 if !p.is_empty() {
-                    o.push(Aviso { ini: i, fin: f, regla: "en:SpellCheck".into(), clase: "ortografia", mensaje: "A digit has slipped into this word.".into(), propuestas: p });
+                    o.push(Aviso { ini: i, fin: f, regla: "en:SpellCheck".into(), clase: "ortografia", mensaje: "A digit has slipped into this word.".into(), propuestas: p, tambien: vec![] });
                 }
             }
             i = f + 1;
@@ -254,8 +286,10 @@ impl Ingles {
                 x.suggestions.clear();
             }
         }
+        // Palabras que el diccionario de LanguageTool sí trae: «histones», «clinicals».
+        let conoce = |w: &str| self.reglas.as_ref().is_some_and(|r| r.0.conoce(w) || r.0.conoce(&w.to_lowercase()));
         por.retain(|r, v| {
-            v.retain(|x| x.span.start < x.span.end && x.span.end <= l.len() && !self.apagadas.contains(grupo_de(r, x.lint_kind)) && vale(r, x, l, &buenas, &self.corrientes) && !(r == "SpellCheck" && compuestas.contains(&x.span.start) && !casi(x, l)));
+            v.retain(|x| x.span.start < x.span.end && x.span.end <= l.len() && !self.apagadas.contains(grupo_de(r, x.lint_kind)) && vale(r, x, l, &buenas, &self.corrientes, &conoce) && !(r == "SpellCheck" && compuestas.contains(&x.span.start) && !casi(x, l)));
             !v.is_empty() && !self.apagadas.contains(&format!("en:{r}"))
         });
         remove_overlaps_map(&mut por);
@@ -266,10 +300,25 @@ impl Ingles {
             o.retain(|a| !c.iter().any(|b| a.ini < b.fin && b.ini < a.fin));
             o.extend(c);
         }
+        // Tres miradas sobre lo mismo. Donde chocan, primero la que más sabe de ese sitio.
+        let suyas = informal::mira(l, &self.apagadas, |w| self.corrientes.contains(w), |w| buenas.contains(w));
+        let lt = self.reglas.as_ref().map_or(vec![], |r| r.mira(l, &self.apagadas, &buenas, &self.corrientes));
+        let mut todos: Vec<Aviso> = vec![];
+        let (mayusculas, suyas): (Vec<Aviso>, Vec<Aviso>) = suyas.into_iter().partition(|a| a.regla == "en:SentenceCapitalization");
+        // La mayúscula del principio va la última: si la primera palabra ya tiene otro arreglo, se le pone a él.
+        for a in ordena(suyas, lt, o).chain(mayusculas) {
+            // Al ensanchar los que quitan una palabra, dos pueden tocarse.
+            if !todos.iter().any(|b| a.toca(b)) {
+                todos.push(a);
+            } else if a.regla == "en:SentenceCapitalization" && let Some(b) = todos.iter_mut().find(|b| b.ini == a.ini) {
+                b.propuestas.iter_mut().for_each(|p| *p = palma_core::letras::mayuscula(p));
+            } else if let Some(b) = todos.iter_mut().find(|b| b.repite(&a, l)) {
+                b.tambien.push(a.regla);
+                b.tambien.extend(a.tambien);
+            }
+        }
+        let mut o = todos;
         o.sort_by_key(|a| (a.ini, a.fin));
-        // Al ensanchar los que quitan una palabra, dos pueden tocarse.
-        let mut fin = 0;
-        o.retain(|a| a.ini >= fin && { fin = a.fin; true });
         let o = Rc::new(o);
         self.guardado += clave.len();
         self.ya.insert(clave, (o.clone(), self.vuelta));
@@ -277,8 +326,13 @@ impl Ingles {
     }
 }
 
+fn ordena(suyas: Vec<Aviso>, lt: Vec<Aviso>, harper: Vec<Aviso>) -> impl Iterator<Item = Aviso> {
+    suyas.into_iter().chain(lt).chain(harper)
+}
+
 /// Si duda, calla.
-fn vale(regla: &str, x: &Lint, l: &[char], buenas: &HashSet<String>, corrientes: &HashSet<&str>) -> bool {
+fn vale(regla: &str, x: &Lint, l: &[char], buenas: &HashSet<String>, corrientes: &HashSet<&str>, conoce: &dyn Fn(&str) -> bool) -> bool {
+    let sigue: String = l[x.span.end..].iter().skip_while(|c| c.is_whitespace()).take_while(|c| c.is_alphanumeric() || "'’".contains(**c)).collect();
     let w = &l[x.span.start..x.span.end];
     if w.iter().any(|c| HUECO.contains(c)) {
         return false;
@@ -289,14 +343,33 @@ fn vale(regla: &str, x: &Lint, l: &[char], buenas: &HashSet<String>, corrientes:
     }
     match regla {
         // Siglas de verdad como «ok» o «fyi» no compensan «wa → WA» o «na → Na».
-        "OrthographicConsistency" if w.len() < 4 => return false,
+        // Con mayúscula ya es un nombre, y cada uno se escribe como quiere: «Dupont», «Mego».
+        "OrthographicConsistency" if w.len() < 4 || w[0].is_uppercase() => return false,
         // «Zsa Zsa», «very very».
         "RepeatedWords" if w[0].is_uppercase() && t.split_whitespace().all(|p| p.starts_with(char::is_uppercase)) || t.split_whitespace().all(|p| matches!(p, "very" | "really" | "so" | "bye" | "no" | "ha" | "had" | "that" | "blah" | "far" | "long" | "many")) => return false,
         // «drypoint» y «setlist» existen aunque el diccionario no las traiga. Pegada por error va una palabra muy corriente: «offersthat», «inthe».
-        "SplitWords" if !x.suggestions.iter().any(|s| matches!(s, Suggestion::ReplaceWith(p) if pegada(p))) => return false,
+        "SplitWords" if matches!(l[x.span.start..x.span.end].iter().collect::<String>().to_lowercase().as_str(), "wassup" | "whatcha" | "gotcha" | "tryna" | "finna") || !x.suggestions.iter().any(|s| matches!(s, Suggestion::ReplaceWith(p) if pegada(p))) => return false,
         "RegularIrregulars" if w[0].is_uppercase() => return false,
         // Solo dentro de un párrafo y detrás de un punto: un renglón, un título o un elemento de una lista pueden empezar en minúscula.
         "SentenceCapitalization" if !acaba_frase(&l[..x.span.start]) => return false,
+        // «An SUV», «M&A», «(a)».
+        "AnA" if sigue.chars().count() < 2 || sigue.chars().take(2).all(|c| c.is_uppercase() || c.is_ascii_digit()) || t == "A" && x.span.start > 0 && !acaba_frase(&l[..x.span.start]) || l.get(x.span.end).is_some_and(|c| ")-/".contains(*c)) => return false,
+        // «(i)», «<i>».
+        "CapitalizePersonalPronouns" if x.span.start > 0 && "(<[".contains(l[..x.span.start].iter().rfind(|c| !c.is_whitespace()).copied().unwrap_or(' ')) || l[x.span.end..].iter().find(|c| !c.is_whitespace()).is_some_and(|c| ")>]".contains(*c)) => return false,
+        // «It's simple»: al principio casi siempre es «it is».
+        "ItsPossessive" if x.span.start == 0 || acaba_frase(&l[..x.span.start]) => return false,
+        // «To many people» sí; «in addition to many», no.
+        "ToTwoToo" if t == "to" && !matches!(sigue.to_lowercase().as_str(), "many" | "much" | "late" | "early" | "expensive" | "slow" | "fast" | "often" | "hard" | "bad" | "tired" | "small" | "big") || l[..x.span.start].iter().collect::<String>().trim_end().rsplit(' ').next().is_some_and(|p| matches!(p.to_lowercase().as_str(), "addition" | "habitat" | "due" | "opposed" | "them" | "convert" | "set" | "similar" | "available" | "rise" | "led" | "lead" | "leads" | "according" | "thanks" | "back" | "belongs" | "belonged" | "appeal" | "appealed" | "appeals" | "known" | "access" | "next" | "close")) => return false,
+        // «Their adhering to…» está bien; «their going to be late», no.
+        "TheirToTheyre" if !matches!(sigue.to_lowercase().as_str(), "going" | "gonna" | "not" | "coming" | "trying" | "getting" | "so" | "always" | "still" | "both") => return false,
+        // «Axon» no es «ax on».
+        "PhrasalVerbAsCompoundNoun" if !x.suggestions.iter().any(|s| matches!(s, Suggestion::ReplaceWith(p) if p.iter().collect::<String>().to_lowercase().split(' ').all(|p| corrientes.contains(p)))) => return false,
+        // «The He flux»: el helio no es un pronombre.
+        "PronounVerbAgreement" if l[..x.span.start].ends_with(&['H', 'e', ' ']) && x.span.start > 3 && !acaba_frase(&l[..x.span.start - 3]) => return false,
+        // «I went there»: no le falta nadie que lo posea.
+        "ThereToTheir" if l[..x.span.start].iter().collect::<String>().to_lowercase().trim_end().rsplit(|c: char| !c.is_alphanumeric()).next().is_some_and(|p| "go goes going went gone be been was were is are get got stay stayed live lived sit out up down over in from right back".split(' ').any(|y| y == p)) => return false,
+        // «Where you are going?» es «Where are you going?».
+        "WereWhere" if x.span.start == 0 || acaba_frase(&l[..x.span.start]) => return false,
         // «You guys» es correcto.
         "PronounVerbAgreement" if t == "guys" => return false,
         _ => {}
@@ -314,6 +387,10 @@ fn vale(regla: &str, x: &Lint, l: &[char], buenas: &HashSet<String>, corrientes:
         }
         // Letras de otra lengua que nadie escribe por error en inglés.
         if w.iter().any(|c| !c.is_ascii() && *c != '’') {
+            return false;
+        }
+        // Está en otro diccionario, y no es la forma de otra variedad del inglés.
+        if !x.suggestions.iter().any(|s| matches!(s, Suggestion::ReplaceWith(p) if variante(w, p))) && conoce(&t) {
             return false;
         }
         if BUENAS.split(' ').any(|p| p.eq_ignore_ascii_case(&t)) {
@@ -448,6 +525,10 @@ fn aviso(regla: &str, x: Lint, l: &[char], dialecto: Dialect) -> Option<Aviso> {
             }
         }
     }
+    // «dont» es «don't» y nada más.
+    if regla == "SpellCheck" && propuestas.first().is_some_and(|p| contraccion(&p.to_lowercase()) && p.replace(['\'', '’'], "").eq_ignore_ascii_case(&texto(ini, fin))) {
+        propuestas.truncate(1);
+    }
     let mensaje = if regla == "SpellCheck" {
         // En otra variedad quizá esté bien escrita («color»): se dice cuál se ha mirado.
         format!("“{}” is not in the {} English dictionary.", texto(ini, fin), nombre(dialecto))
@@ -456,7 +537,7 @@ fn aviso(regla: &str, x: Lint, l: &[char], dialecto: Dialect) -> Option<Aviso> {
     } else {
         comillas(&x.message)
     };
-    Some(Aviso { ini, fin, regla: format!("en:{regla}"), clase, mensaje, propuestas })
+    Some(Aviso { ini, fin, regla: format!("en:{regla}"), clase, mensaje, propuestas, tambien: vec![] })
 }
 
 /// Harper marca las palabras con acentos graves; en la tarjeta van entre comillas inglesas.
@@ -549,10 +630,49 @@ mod pruebas {
         assert_eq!(i.revisa("She dont", &[], ""), "[]");
     }
 
+    /// El motor como va en la extensión y en el plugin.
+    fn completo() -> Ingles {
+        let mut i = Ingles::nuevo("GB");
+        i.completa(&std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../datos/languagetool-en.dat")).unwrap()).unwrap();
+        i
+    }
+
+    /// El texto con la primera propuesta de cada aviso puesta.
+    fn arregla(i: &mut Ingles, t: &str) -> String {
+        let l: Vec<char> = t.chars().collect();
+        let mut o = l.clone();
+        for a in i.mira(t, &l, "").iter().rev().filter(|a| !a.propuestas.is_empty()) {
+            o.splice(a.ini..a.fin, a.propuestas[0].chars());
+        }
+        o.into_iter().collect()
+    }
+
+    #[test]
+    fn mensajes() {
+        let mut i = completo();
+        i.ajusta("en-estilo", "GB");
+        for (mal, bien) in [
+            ("yo what do you mean= ?", "Yo, what do you mean?"),
+            ("hey guys what are you doing", "Hey guys, what are you doing?"),
+            ("im not sure what you mean", "I'm not sure what you mean"),
+            ("People is happy.", "People are happy."),
+            ("There is many problems here.", "There are many problems here."),
+            ("Everybody know that.", "Everybody knows that."),
+            ("What do you mean ?", "What do you mean?"),
+        ] {
+            assert_eq!(arregla(&mut i, mal), bien);
+        }
+        for t in ["Yo, what do you mean?", "x = ?", "What a day.", "No one knows.", "Well done, everyone.", "buy milk and bread", "Do or die.", "Hey Jude is a song by the Beatles.", "I know what you mean.", "Its colour is red, and it's better than its rival.", "Do it now.", "Do this first.", "Do it yourself.", "Don't you dare.", "Do these exercises every morning.", "So do it now.", "How is that for a start.", "Is this Disney+ ?", "Is this Google+ ?"] {
+            assert_eq!(arregla(&mut i, t), t);
+        }
+        // Sin sus reglas, o con un archivo roto, sigue revisando.
+        assert!(Ingles::nuevo("GB").completa(b"nada").is_err());
+    }
+
     /// Lo que enseñan los ajustes se corrige de verdad, y con su regla: apagado su grupo, ya no.
     #[test]
     fn ejemplos() {
-        let mut i = Ingles::nuevo("GB");
+        let mut i = completo();
         for r in palma_core::avisos::REGLAS.iter().filter(|r| r.id.starts_with("en-")) {
             let (mal, bien) = r.ejemplo.split_once(" → ").unwrap();
             i.ajusta("", "GB");

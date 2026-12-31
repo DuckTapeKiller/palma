@@ -31,7 +31,7 @@ Para reconocer la lengua y para la lista de palabras inglesas corrientes (dentro
 El archivo de datos deriva de obras con licencia CC BY-SA, y por eso se ofrece con la licencia CC BY-SA 4.0. La lista de palabras que
 viene de RLA-ES sigue además bajo la MPL 1.1. Ningún texto de esas obras va dentro: solo palabras, frecuencias y pesos.
 
-REGLAS (motor/languagetool.dat; en el plugin de Obsidian, dentro de main.js)
+REGLAS (motor/languagetool.dat y motor/languagetool-en.dat; en el plugin de Obsidian, dentro de main.js)
 
 LanguageTool 6.6 (LGPL 2.1 o posterior) — https://github.com/languagetool-org/languagetool
   © 2006 Marcin Miłkowski; © 2010-2021 Juan Martorell, Jaume Ortolà y quienes han colaborado en LanguageTool.
@@ -39,3 +39,6 @@ LanguageTool 6.6 (LGPL 2.1 o posterior) — https://github.com/languagetool-org/
   ofrece con esa misma licencia, cuyo texto va en LICENSE-LanguageTool.txt (datos/languagetool/COPYING.txt en el código). En la
   extensión es un archivo aparte, que se puede cambiar o quitar; en el plugin de Obsidian, se cambia al construirlo. Cómo está hecho y
   cómo se rehace, en datos/languagetool/LEEME.md.
+  © Marcin Miłkowski, Daniel Naber y quienes han colaborado en las reglas inglesas de LanguageTool; diccionarios ingleses de
+  english-pos-dict 0.6 (LGPL 2.1), de Jaume Ortolà. Una parte de esas reglas, pasadas a otro formato, sus dos diccionarios sin cambios y
+  56 reglas de Palma forman languagetool-en.dat, con la misma licencia. Cómo está hecho, en datos/languagetool-en/LEEME.md.

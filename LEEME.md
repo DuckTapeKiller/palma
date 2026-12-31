@@ -1,17 +1,17 @@
 # Palma
 
-Corrector de español y de inglés, que reconoce por su cuenta en qué lengua está cada frase. En español mira la ortografía, las tildes (también las que dependen de la frase: *esta/está*, *hablo/habló*), las confusiones, la concordancia y los signos; en inglés trabaja el motor de Harper. Todo ocurre en el ordenador de quien escribe: no hay servidor, ni cuenta, ni se guarda lo escrito. Cuando duda, calla.
+Corrector de español y de inglés, que reconoce por su cuenta en qué lengua está cada frase. En español mira la ortografía, las tildes (también las que dependen de la frase: *esta/está*, *hablo/habló*), las confusiones, la concordancia y los signos; en inglés trabajan juntos el motor de Harper, las reglas de LanguageTool y las propias. Todo ocurre en el ordenador de quien escribe: no hay servidor, ni cuenta, ni se guarda lo escrito. Cuando duda, calla.
 
 | Carpeta | Qué hay |
 | --- | --- |
-| `crates/palma-core` | El motor de español, en Rust, que también decide la lengua de cada frase (`idioma.rs`) |
-| `crates/palma-ingles` | El inglés: qué se enseña de lo que encuentra Harper, y cómo. Va en un módulo aparte, que solo se carga si aparece inglés |
+| `crates/palma-core` | El motor de español, en Rust, que también decide la lengua de cada frase (`idioma.rs`). Las comillas están en `comillas.rs` y otras normas, en `norma.rs` |
+| `crates/palma-ingles` | El inglés: junta lo que encuentran Harper, LanguageTool (`reglas.rs`) y las reglas para mensajes (`informal.rs`), y decide qué se enseña. Va en un módulo aparte, que solo se carga si aparece inglés |
 | `terceros/harper` | Harper 3.5.0, sin cambios |
 | `crates/palma-wasm` | El motor para el navegador y Obsidian |
 | `crates/palma-datos` | Programa para hacer los datos, entrenar y medir |
 | `crates/craft-afijos` | Lector de diccionarios, tomado de craft-libs |
 | `datos` | Las palabras y el modelo, y cómo se hacen (`datos/LEEME.md`) |
-| `datos/languagetool` | Las reglas y el diccionario de LanguageTool, y cómo se eligieron |
+| `datos/languagetool`, `datos/languagetool-en` | Las reglas y los diccionarios de LanguageTool, en español y en inglés, y cómo se eligieron |
 | `extension` | Extensión de Chrome y Firefox |
 | `obsidian` | Plugin de Obsidian |
 | `herramientas` | Guiones para construir, medir y probar |
@@ -36,6 +36,10 @@ cd ../obsidian && npm run build                                        # estilo,
 node ../herramientas/prueba-obsidian.mjs <carpeta de capturas>         # con un Obsidian aparte abierto en el vault de pruebas
 ```
 
-El inglés se puede medir solo: `cargo run --release -p palma-ingles --example mide -- <texto>`. Para probar el plugin sin tocar un Obsidian ya abierto: `PUERTO=9224 VAULT=<nombre de la bóveda>` delante de la última orden.
+El inglés se puede medir solo: `cargo run --release -p palma-ingles --example mide -- <texto> GB datos/languagetool-en.dat`. Para probar el plugin sin tocar un Obsidian ya abierto: `PUERTO=9224 VAULT=<nombre de la bóveda>` delante de la última orden.
 
-Licencia Apache 2.0; los datos, CC BY-SA 4.0, salvo `languagetool.dat`, LGPL 2.1 o posterior. Los créditos están en `NOTICE`.
+Licencia Apache 2.0; los datos, CC BY-SA 4.0, salvo `languagetool.dat` y `languagetool-en.dat`, LGPL 2.1 o posterior. Los créditos están en `NOTICE`.
+
+## Colaborar
+
+Las frases que Palma corrige mal, o que se le escapan, son lo que más ayuda: [github.com/DuckTapeKiller/palma](https://github.com/DuckTapeKiller/palma). Si te sirve, puedes [invitar a un café](https://ko-fi.com/ducktapekiller).

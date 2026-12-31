@@ -18,9 +18,9 @@ export interface Ajustes extends Lenguas {
 }
 
 /** Si cambia algo de esto, lo ya revisado no vale. */
-export const CAMBIAN_LOS_AVISOS: (keyof Ajustes)[] = ['reglas', 'palabras', 'es', 'en', 'dialecto', 'variedad'];
+export const CAMBIAN_LOS_AVISOS: (keyof Ajustes)[] = ['reglas', 'palabras', 'es', 'en', 'dialecto', 'variedad', 'comillas'];
 
-export const DE_FABRICA: Ajustes = { encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', interfaz: null, sitios: [], reglas: {}, palabras: [], ignorados: [] };
+export const DE_FABRICA: Ajustes = { encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', comillas: 'angulares', interfaz: null, sitios: [], reglas: {}, palabras: [], ignorados: [] };
 const TOPE_IGNORADOS = 2000;
 
 export async function lee(): Promise<Ajustes> {

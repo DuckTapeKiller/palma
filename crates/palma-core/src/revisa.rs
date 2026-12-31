@@ -1,10 +1,13 @@
 //! Revisa un texto entero: junta la ortografía, el contexto y las reglas, y decide qué se dice y qué se calla.
 use crate::avisos::*;
+use crate::comillas;
 use crate::contexto::{Candidata, Duda, Vista, candidatas, dudas, piezas, rasgos};
 use crate::datos::Datos;
 use crate::idioma::{Puntos, decide};
 use crate::letras::{como, empieza_mayuscula, es_sigla, lleva_tilde, mayuscula, sin_tilde};
 use crate::lexico::{Entrada, Lexico, Origen};
+use crate::mensajes;
+use crate::norma;
 use crate::patrones::Patrones;
 use crate::reglas::{self, Frase, Hallazgo};
 use crate::posibles::imposibles;
@@ -26,11 +29,13 @@ pub struct Ajustes {
     pub solo_ingles: bool,
     /// De dónde es el español que se escribe.
     pub variedad: Variedad,
+    /// Empezar por las comillas inglesas, “así”, en lugar de por las angulares.
+    pub inglesas: bool,
 }
 
 impl Default for Ajustes {
     fn default() -> Self {
-        Ajustes { apagadas: REGLAS.iter().filter(|r| !r.encendida).map(|r| r.id.to_string()).collect(), propias: HashSet::new(), solo_ingles: false, variedad: Variedad::default() }
+        Ajustes { apagadas: REGLAS.iter().filter(|r| !r.encendida).map(|r| r.id.to_string()).collect(), propias: HashSet::new(), solo_ingles: false, variedad: Variedad::default(), inglesas: false }
     }
 }
 
@@ -404,6 +409,7 @@ impl Palma {
             }
         }
         self.citas(f, &mut muda);
+        let espanol_dudoso = espanolas.is_empty();
         let hueco = |x: &Ficha| x.tipo == Tipo::Intocable && x.txt.starts_with(crate::texto::HUECO);
         for (i, x) in f.iter().enumerate() {
             // Lo que no ocupa sitio solo estorba si parte una palabra.
@@ -435,6 +441,7 @@ impl Palma {
             self.frase(&f[r.clone()], &muda[r.clone()], cos, &mut o);
         }
         o.extend(reglas::puntuacion(&p.letras, f, &muda));
+        norma::signos(&p.letras, f, &muda, &fr, &mut o);
         // Lo que ya mira el otro motor no se señala dos veces.
         o.retain(|h| !ingles.iter().any(|r| h.ini < r.end && r.start < h.fin));
         for h in &mut o {
@@ -454,7 +461,19 @@ impl Palma {
             }
             h.propuestas = ya;
         }
-        (self.ordena(o), ingles)
+        let mut o = self.ordena(o);
+        if !espanol_dudoso {
+            let mut r = mensajes::mira(f, &muda, lx);
+            r.retain(|r| !self.ajustes.apagadas.contains(r.regla) && !ingles.iter().any(|i| r.ini < i.end && i.start < r.hasta));
+            mensajes::suma(&mut o, r, &p.letras);
+        }
+        for h in comillas::mira(&p.letras, f, &muda, &fr, self.ajustes.inglesas, |r| self.ajustes.apagadas.contains(r)) {
+            if !o.iter().any(|x| h.ini < x.fin && x.ini < h.fin) {
+                o.push(h);
+            }
+        }
+        o.sort_by_key(|h| h.ini);
+        (o, ingles)
     }
 
     /// Calla en lo que se cita en otra lengua, entre comillas o paréntesis, y en los nombres científicos.
@@ -676,6 +695,10 @@ impl Palma {
             if t == b && !entre_comillas(x, i) && imposibles(b) > 1 {
                 pon(PALABRA, format!("«{t}» no está en el diccionario."), vec![]);
             }
+            return;
+        }
+        // Un mensaje de una sola palabra no dice en qué lengua está: «hello» no es «ello».
+        if x.b.len() == 1 && matches!(b, "hello" | "hey" | "hi" | "bye" | "thanks" | "thank" | "please" | "sorry" | "yes" | "yeah" | "okay" | "wow" | "nice" | "cool" | "great" | "sure" | "maybe" | "nothing" | "why" | "what" | "who" | "where" | "when" | "how" | "good" | "morning" | "night" | "welcome" | "love" | "done" | "right" | "exactly" | "agreed" | "congrats" | "congratulations" | "hiya" | "lol") {
             return;
         }
         // Partículas de nombres extranjeros: «Andrea della Valle», «Van der Meer», «drag queen».

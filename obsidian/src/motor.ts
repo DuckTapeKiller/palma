@@ -1,5 +1,5 @@
 import codigo from 'incrustado:obrero';
-import { datos, ingles, languagetool, wasm } from 'incrustado:motor';
+import { datos, ingles, languagetool, reglasIngles, wasm } from 'incrustado:motor';
 import type { Aviso } from '../../extension/src/tipos';
 import type { Ajustes } from './ajustes';
 import type { Orden, Respuesta } from './obrero';
@@ -35,7 +35,7 @@ export class Motor {
         this.falla();
       };
     });
-    this.manda({ tipo: 'arranca', wasm, datos, languagetool, ingles });
+    this.manda({ tipo: 'arranca', wasm, datos, languagetool, ingles, reglasIngles });
   }
 
   private falla(): void {
@@ -49,7 +49,7 @@ export class Motor {
   }
 
   ajusta(apagadas: string, a: Ajustes): void {
-    this.manda({ tipo: 'ajusta', apagadas, propias: a.palabras.join('\n'), lenguas: { es: a.es, en: a.en, dialecto: a.dialecto, variedad: a.variedad } });
+    this.manda({ tipo: 'ajusta', apagadas, propias: a.palabras.join('\n'), lenguas: { es: a.es, en: a.en, dialecto: a.dialecto, variedad: a.variedad, comillas: a.comillas } });
   }
 
   /** Los avisos, o `null` si el hilo se ha caído. */

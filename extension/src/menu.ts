@@ -1,5 +1,5 @@
 import { cambia, idioma, lee, sitio } from './ajustes';
-import { campo, por, teclaAyuda, traduce } from './dom';
+import { campo, decora, por, teclaAyuda, traduce } from './dom';
 import { ext } from './ext';
 import { enLoQueEscribes, texto } from './textos';
 
@@ -10,12 +10,12 @@ async function empieza(): Promise<void> {
   const url = t?.url ? new URL(t.url) : null;
   const dominio = url && /^https?:$/.test(url.protocol) ? url.hostname : null;
   por('tecla').textContent = teclaAyuda();
-  const i = idioma(await lee());
-  traduce(i);
-  por('dominio').textContent = dominio ?? texto(i, 'sinPagina');
 
   const pinta = async (): Promise<void> => {
     const a = await lee();
+    const i = idioma(a);
+    traduce(i);
+    por('dominio').textContent = dominio ?? texto(i, 'sinPagina');
     const si = dominio !== null && !a.sitios.includes(dominio);
     encendido.checked = a.encendido;
     aqui.checked = si;
@@ -32,6 +32,7 @@ async function empieza(): Promise<void> {
     window.close();
   });
   await pinta();
+  decora(() => void pinta());
 }
 
 void empieza();

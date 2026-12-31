@@ -2,12 +2,12 @@
 import { chromium } from 'playwright-core';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { ELEGIDO, fondoDe, trazos } from './src/logo.ts';
+import { ELEGIDO, trazos } from './src/logo.ts';
 import { chrome } from './test/chrome.mjs';
 
 const id = process.argv[2] ?? ELEGIDO;
 const rect = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rect(0, 0, 16, 16, fondoDe(id))}${trazos(id).map((t) => rect(t.x, t.y, t.width, 1, t.fill)).join('')}</svg>\n`;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${trazos(id).map((t) => rect(t.x, t.y, t.width, 1, t.fill)).join('')}</svg>\n`;
 writeFileSync(new URL('iconos/palma.svg', import.meta.url), svg);
 const n = await chromium.launch({ executablePath: chrome(), args: ['--use-mock-keychain'] });
 const p = await n.newPage();

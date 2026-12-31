@@ -1,4 +1,4 @@
-import { esIngles, type Aviso, type Clase, type Dialecto, type Regla, type Variedad } from './tipos';
+import { esIngles, type Aviso, type Clase, type Comillas, type Dialecto, type Regla, type Variedad } from './tipos';
 
 /** Los idiomas en los que Palma habla. */
 export type Idioma = 'es' | 'en';
@@ -27,8 +27,14 @@ const ES = {
   variedad: 'Español que escribes',
   variedadAyuda: 'Cambia unas pocas tildes («vídeo» o «video») y el uso de «vos». Las palabras propias de cada país valen en todos.',
   dialecto: 'Inglés que escribes',
+  comillas: 'Comillas en español',
+  comillasAyuda: 'Las de dentro de una cita van siempre de otra clase.',
   interfaz: 'Idioma de Palma',
   interfazAyuda: 'El de los menús y los ajustes. Cada corrección se explica en el idioma del texto.',
+  libre: 'Palma es libre',
+  libreAyuda: 'Es gratis y su código está a la vista. Si echas en falta algo o quieres mejorarla, súmate.',
+  github: 'Colaborar en GitHub',
+  kofi: 'Invitar a un café',
   diccionario: 'Tu diccionario',
   diccionarioAyuda: 'Palabras que Palma dará por buenas. Puedes pegar varias, separadas por comas o por líneas.',
   palabraNueva: 'Palabra nueva',
@@ -97,8 +103,14 @@ const EN: Record<Clave, string> = {
   variedad: 'The Spanish you write',
   variedadAyuda: 'This changes a few accents (“vídeo” or “video”) and the use of “vos”. Words particular to one country are accepted in all of them.',
   dialecto: 'The English you write',
+  comillas: 'Quotation marks in Spanish',
+  comillasAyuda: 'A quotation inside another always takes a different kind.',
   interfaz: 'Palma’s language',
   interfazAyuda: 'For the menus and settings. Each correction is explained in the language of the text.',
+  libre: 'Palma is open source',
+  libreAyuda: 'It is free and anyone can read the code. If something is missing or you want to improve it, join in.',
+  github: 'Contribute on GitHub',
+  kofi: 'Buy me a coffee',
   diccionario: 'Your dictionary',
   diccionarioAyuda: 'Words Palma will accept. You can paste several, separated by commas or line breaks.',
   palabraNueva: 'New word',
@@ -175,6 +187,11 @@ export const VARIEDADES: Record<Idioma, Record<Variedad, string>> = {
   en: { ES: 'From Spain', MX: 'From Mexico', RP: 'From Argentina, Paraguay or Uruguay', AM: 'From elsewhere in Latin America' },
 };
 
+export const NOMBRE_COMILLAS: Record<Idioma, Record<Comillas, string>> = {
+  es: { angulares: '«Angulares»', inglesas: '“Inglesas”' },
+  en: { angulares: '«Angled»', inglesas: '“Curly”' },
+};
+
 /** Los títulos de las reglas en inglés; los españoles vienen con el motor. */
 const REGLAS_EN: Record<string, string> = {
   palabra: 'Misspelt words',
@@ -197,6 +214,18 @@ const REGLAS_EN: Record<string, string> = {
   espacios: 'Spaces next to punctuation',
   repetida: 'Repeated words',
   'signo-doble': 'Full stop after ? or !',
+  pregunta: 'Questions without question marks',
+  saludo: 'Punctuation of greetings',
+  comillas: 'Quotation marks',
+  'punto-dentro': 'Full stop before a closing quotation mark or bracket',
+  raya: 'Dashes and hyphens',
+  coma: 'Comma before “pero” and “sino”',
+  cifras: 'Dates, times and figures',
+  unidades: 'Space between a figure and its symbol',
+  minuscula: 'Languages and titles in lower case',
+  'le-la': '“La” used for “le”',
+  solo: '“Sólo” and “éste” with an accent',
+  'signo-suelto': 'Stray signs',
   mayuscula: 'Capital letter at the start of a sentence',
   meses: 'Months and days in lower case',
   'doble-espacio': 'Two spaces in a row',

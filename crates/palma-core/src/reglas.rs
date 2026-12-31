@@ -1,7 +1,7 @@
 //! Las reglas fijas: gramática, expresiones y puntuación. Cada una mira una frase ya troceada y calla en cuanto cabe otra lectura.
 //! La comprobación de los signos de apertura parte de la de craft-libs (`es/grammar.rs`, MIT o Apache-2.0).
 use crate::avisos::*;
-use crate::letras::{empieza_mayuscula, es_sigla, mayuscula, sin_tilde};
+use crate::letras::{como, empieza_mayuscula, es_sigla, mayuscula, sin_tilde};
 use crate::lexico::{Clase, Entrada, Lexico, Origen};
 use crate::texto::{Ficha, Tipo, es_abreviatura};
 
@@ -92,6 +92,7 @@ pub fn frase(x: &Frase) -> Vec<Hallazgo> {
         meses(x, i, &mut o);
         posesivo(x, i, &mut o);
     }
+    crate::norma::frase(x, &mut o);
     o
 }
 
@@ -345,10 +346,13 @@ fn seguras(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
         return;
     }
     if w == "se" && !empieza_mayuscula(&x.f[i].txt) | (i == 0) {
-        let saber = "si que qué cómo quién quiénes cuándo dónde cuál cuáles cuánto cuánta cuántos cuántas quien cuando donde cual cuanto";
+        let saber = "q si que qué cómo quién quiénes cuándo dónde cuál cuáles cuánto cuánta cuántos cuántas quien cuando donde cual cuanto";
         let si = ant == "no" && (en(sig, saber) || sig == "como" && x.c(i + 2).is_some_and(|c| c.verbal)) && x.t(i + 2) != "se"
             || ant == "yo" && en(sig, "que qué cómo quién dónde")
             || ant == "no" && x.ant(i, 2) == "yo" && fin
+            // «No lo se», «ya lo se»: el orden de los pronombres sería «se lo».
+            || en(ant, "lo la") && (fin || x.acaba(i + 1)) && !en(sig, "… ... -") && !en(x.ant(i, 2), "a de en con por y")
+            || ant == "no" && fin && !matches!(x.f.get(i + 1).map(|s| s.txt.as_str()), Some("…" | "..." | "-" | "—"))
             || i == 0 && en(sig, "que qué cómo quién dónde cuándo") && x.palabra(i + 2);
         if si {
             x.pon(o, i, i + 1, TILDE_CONTEXTO, "«Sé», del verbo «saber», lleva tilde.", &["sé"]);
@@ -651,6 +655,11 @@ fn sujeto(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
         }
         return;
     }
+    // «Me gusta los perros».
+    if x.b[i] == "gusta" && en(x.ant(i, 1), "me te le nos os les") && x.es(i + 1, "los las mis tus sus estos estas esos esas") && x.palabra(i + 2) && !x.es(i + 2, "días lunes martes miércoles jueves viernes sábados domingos noches tardes mañanas veces fines dos tres que de meses años semanas veranos inviernos otoños primaveras vacaciones ratos momentos") && x.c(i + 2).is_some_and(|c| c.tiene("N")) && !x.c(i + 2).is_some_and(|c| c.verbo == 2) {
+        x.pon(o, i, i + 1, SUJETO, "Lo que gusta es plural: el verbo también.", &["gustan"]);
+        return;
+    }
     let per: &[&str] = match x.b[i].as_str() {
         "yo" => &["1S"],
         "tú" => &["2S"],
@@ -788,6 +797,10 @@ fn haber(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
 /// «Pienso de que…» y «me di cuenta que…».
 fn deque(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     let w = sin_tilde(&x.b[i]);
+    if en(&w, "problema verdad caso hecho idea cosa tema realidad pasa") && x.es(i + 1, "es era") && x.es(i + 2, "de") && x.es(i + 3, "que") {
+        x.pon(o, i + 2, i + 4, DEQUE, "Aquí sobra «de»: «es que».", &["que"]);
+        return;
+    }
     if x.es(i + 1, "de") && x.es(i + 2, "que") {
         const V: &[&str] = &["creo", "crees", "cree", "creemos", "creen", "creia", "creian", "crei", "creyo", "piensa", "piensas", "piensan", "pensamos", "pensaba", "pensaban", "pense", "opino", "opinas", "opina", "opinan", "opinamos", "dijo", "dije", "dijeron", "dijiste", "dice", "dices", "dicen", "digo", "decia", "decian", "considero", "considera", "consideran", "consideramos", "supongo", "supone", "suponen", "suponemos", "afirma", "afirmo", "afirman", "afirmaron", "parece", "parecia", "parecio", "resulta", "resulto", "imagino", "imaginate", "espero", "esperamos", "comento", "comentaron", "manifesto", "sostiene", "sostienen", "indico"];
         let nominal = en(x.ant(i, 1), "el la un una lo del al su mi de");
@@ -940,11 +953,16 @@ pub fn puntuacion(letras: &[char], f: &[Ficha], muda: &[bool]) -> Vec<Hallazgo> 
                 // «El disco Riot!, de Paramore», «n! veces»: si la frase sigue, el signo suele ser de un título o de una fórmula.
                 let sigue = f.get(i + 1).is_some_and(|x| x.es(",") || x.palabra() && x.txt.starts_with(char::is_lowercase));
                 let ajeno = sigue && f[i].es("!") && i > 0 && (palabras.len() > 3 || f[i - 1].fin - f[i - 1].ini == 1 || i > 1 && palabras.len() > 1 && empieza_mayuscula(&f[i - 1].txt));
-                if !abierto && !ajeno && !palabras.is_empty() && mudas * 3 <= palabras.len() && !f[i].sep {
+                if !abierto && !ajeno && !palabras.is_empty() && mudas * 3 <= palabras.len() && (!f[i].sep || f.get(i + 1).is_none_or(|s| s.sep && empieza_mayuscula(&s.txt)) && palabras.len() > 1 && palabras.last().is_some_and(|p| f[*p].fin - f[*p].ini > 1)) {
                     let a = apertura(f, desde, i);
                     if !muda[a] {
                         let s = if f[i].es("?") { '¿' } else { '¡' };
-                        o.push(Hallazgo { ini: f[a].ini, fin: f[a].fin, regla: APERTURA, mensaje: format!("Falta el signo de apertura «{s}»."), propuestas: vec![format!("{s}{}", f[a].txt)] });
+                        let mut propuestas = vec![format!("{s}{}", f[a].txt)];
+                        // «Porque no me contestas?» casi siempre quería ser «¿Por qué…?».
+                        if s == '¿' && f[a].txt.eq_ignore_ascii_case("porque") {
+                            propuestas.insert(0, format!("¿{}", como(&f[a].txt, "por qué")));
+                        }
+                        o.push(Hallazgo { ini: f[a].ini, fin: f[a].fin, regla: APERTURA, mensaje: format!("Falta el signo de apertura «{s}»."), propuestas });
                     }
                 }
                 abierto = false;
