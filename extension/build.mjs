@@ -37,7 +37,7 @@ const manifiestos = {
     ...comun,
     background: { scripts: ['fondo.js'] },
     browser_specific_settings: {
-      gecko: { id: 'palma@casaamarillaroja.github.io', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
+      gecko: { id: 'palma@ducktapekiller.github.io', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
       gecko_android: { strict_min_version: '142.0' },
     },
   },
