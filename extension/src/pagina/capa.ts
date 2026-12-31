@@ -1,5 +1,7 @@
 import css from './capa.css';
-import { NOMBRES, type Aviso, type Clase } from '../tipos';
+import { logo } from '../logo';
+import { idiomaDelAviso, rotulo, texto, type Clave, type Idioma } from '../textos';
+import { seAprende, type Aviso, type Clase } from '../tipos';
 
 export interface Acciones {
   corrige(a: Aviso, nuevo: string): Promise<boolean>;
@@ -18,7 +20,7 @@ const TRAZO: Record<Clase, 'grafia' | 'frase' | 'signo'> = { ortografia: 'grafia
 
 const ESTILO = 'all:initial!important;position:fixed!important;top:0!important;left:0!important;width:0!important;height:0!important;z-index:2147483647!important;pointer-events:none!important;';
 
-/** Lo que Lucio pinta encima de la página: los subrayados y la tarjeta. Vive en un árbol aparte, fuera del texto que se edita. */
+/** Lo que Palma pinta encima de la página: los subrayados y la tarjeta. Vive en un árbol aparte, fuera del texto que se edita. */
 export class Capa {
   readonly huesped: HTMLElement;
   readonly raiz: ShadowRoot;
@@ -33,7 +35,7 @@ export class Capa {
   private readonly estilo: string;
 
   constructor(private readonly d: Document) {
-    this.huesped = d.createElement('lucio-capa');
+    this.huesped = d.createElement('palma-capa');
     // Los estilos de la página no han de poder moverla ni taparla.
     this.huesped.style.cssText = ESTILO;
     this.estilo = this.huesped.style.cssText;
@@ -53,7 +55,6 @@ export class Capa {
     this.tarjeta = d.createElement('div');
     this.tarjeta.className = 'tarjeta';
     this.tarjeta.hidden = true;
-    this.tarjeta.lang = 'es';
     this.tarjeta.setAttribute('role', 'dialog');
     // Pulsar en la tarjeta no debe quitar el cursor del texto.
     this.tarjeta.addEventListener('mousedown', (e) => {
@@ -141,6 +142,10 @@ export class Capa {
   abre(a: Aviso, ac: Acciones, foco: boolean): void {
     this.abierto = a;
     const d = this.d;
+    // La tarjeta habla en la lengua de lo que corrige.
+    const idioma = idiomaDelAviso(a);
+    const di = (k: Clave): string => texto(idioma, k);
+    this.tarjeta.lang = idioma;
     const el = <K extends keyof HTMLElementTagNameMap>(t: K, clase: string, texto: string): HTMLElementTagNameMap[K] => {
       const e = d.createElement(t);
       e.className = clase;
@@ -153,33 +158,39 @@ export class Capa {
       b.addEventListener('click', (e) => { 
         if (!e.isTrusted) return;
         if (this.aLaVista(guarda)) f();
-        else this.nota('La página tapa o cambia esta tarjeta. Espera un momento y pulsa otra vez; si no, el diccionario y las reglas están también en los ajustes de Lucio.');
+        else this.nota(di('tapada'));
       });
       return b;
     };
-    const clase = el('p', `clase ${TRAZO[a.clase]}`, NOMBRES[a.clase]);
+    const cabeza = el('div', 'cabeza', '');
+    const dibujo = el('div', 'logo', '');
+    dibujo.append(logo(d, 48));
+    const dice = el('div', 'dice', '');
+    const clase = el('p', `clase ${TRAZO[a.clase]}`, rotulo(a));
     const mensaje = el('p', 'mensaje', a.mensaje);
     mensaje.id = 'mensaje';
     this.tarjeta.setAttribute('aria-labelledby', 'mensaje');
+    dice.append(clase, mensaje);
+    cabeza.append(dibujo, dice);
     const props = el('div', 'propuestas', '');
     for (const p of a.propuestas) {
-      const b = boton(visible(p), () => {
+      const b = boton(p.trim() === '' ? di('espacio') : visible(p, idioma), () => {
         void ac.corrige(a, p).then((bien) => {
-          if (!bien) this.nota('Este editor no ha dejado hacer el cambio. Escríbelo a mano.');
+          if (!bien) this.nota(di('noCambia'));
         });
       });
       props.append(b);
     }
     const pie = el('div', 'pie', '');
     const guarda = (f: (x: Aviso) => Promise<void>) => (): void => {
-      f(a).catch(() => { this.nota('No se ha podido guardar. Recarga la página y vuelve a intentarlo.'); });
+      f(a).catch(() => { this.nota(di('noGuarda')); });
     };
-    if (a.regla === 'palabra' || a.regla === 'nombre' || a.regla === 'pegadas' || a.regla === 'tilde') pie.append(boton('Añadir al diccionario', guarda(ac.aprende), true));
+    if (seAprende(a.regla)) pie.append(boton(di('aprende'), guarda(ac.aprende), true));
     pie.append(
-      boton('Ignorar', guarda(ac.ignora), true),
-      boton('Apagar esta regla', guarda(ac.apaga), true),
+      boton(di('ignora'), guarda(ac.ignora), true),
+      boton(di('apaga'), guarda(ac.apaga), true),
     );
-    this.tarjeta.replaceChildren(clase, mensaje, ...(a.propuestas.length ? [props] : []), pie);
+    this.tarjeta.replaceChildren(cabeza, ...(a.propuestas.length ? [props] : []), pie);
     this.tarjeta.onkeydown = (e) => {
       e.stopPropagation();
       const bs = [...this.tarjeta.querySelectorAll('button')];
@@ -231,8 +242,9 @@ export class Capa {
   }
 }
 
-/** Una propuesta como se lee en el botón: el espacio solo no se vería. */
-function visible(p: string): string {
-  if (p.trim() === '') return 'un solo espacio';
-  return /^[.,;:?!¿¡(] ?$/.test(p) ? `«${p.replace(' ', '␣')}»` : p;
+/** Una propuesta como se lee en el botón: un signo solo casi no se vería. */
+function visible(p: string, i: Idioma): string {
+  if (!/^[.,;:?!¿¡(] ?$/.test(p)) return p;
+  const s = p.replace(' ', '␣');
+  return i === 'en' ? `“${s}”` : `«${s}»`;
 }

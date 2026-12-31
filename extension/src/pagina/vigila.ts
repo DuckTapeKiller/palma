@@ -26,7 +26,28 @@ export type Pide = <T>(p: Peticion) => Promise<T>;
 const PAUSA = 350;
 /** Cuánto se espera para señalar la palabra que se está escribiendo. */
 const CALMA = 1200;
-const TOPE = 200_000;
+/** Unas 170.000 palabras: más que casi cualquier libro. */
+const TOPE = 1_000_000;
+
+/** Con muchos avisos no se miden todos en cada cuadro: se busca el primero que se ve, que van de arriba abajo, y se para al salir. */
+const MUCHOS = 150;
+/** Los que se miden de más por cada lado: en una tabla, el orden del texto no es del todo el de la pantalla. */
+const MARGEN = 40;
+function aLaVista(as: Aviso[], campo: Campo, hueco: { top: number; bottom: number }): Aviso[] {
+  if (as.length <= MUCHOS) return as;
+  const busca = (vale: (r: DOMRect) => boolean, sinSitio: boolean): number => {
+    let [a, b] = [0, as.length];
+    while (a < b) {
+      const m = (a + b) >> 1;
+      const x = as[m];
+      const r = x && campo.rects(x.ini, x.fin)[0];
+      if (r ? vale(r) : sinSitio) a = m + 1;
+      else b = m;
+    }
+    return a;
+  };
+  return as.slice(Math.max(0, busca((r) => r.bottom < hueco.top, false) - MARGEN), busca((r) => r.top <= hueco.bottom, true) + MARGEN);
+}
 
 /** Vigila los campos de una página: pide la revisión, pinta los avisos y atiende la tarjeta. */
 export class Vigila {
@@ -116,7 +137,10 @@ export class Vigila {
     e.tecla = Date.now();
     if (this.capa.actual) this.cierra(false);
     clearTimeout(e.reloj);
-    e.reloj = setTimeout(() => { void this.revisa(e, false); }, PAUSA);
+    e.reloj = setTimeout(() => {
+      if (e.campo.lento()) this.pinta();
+      void this.revisa(e, false);
+    }, PAUSA);
     this.pinta();
   }
 
@@ -185,7 +209,7 @@ export class Vigila {
       return;
     }
     e.fallos = 0;
-    const viejos = recoloca(e.avisos, e.texto, texto);
+    const viejos = this.mueve(e, texto);
     e.texto = texto;
     // Los que siguen igual conservan su objeto: si uno tiene la tarjeta abierta, no se cierra.
     e.avisos = avisos.map((a) => viejos.find((v) => v.ini === a.ini && v.fin === a.fin && v.regla === a.regla && v.escrito === a.escrito && v.mensaje === a.mensaje && v.propuestas.join() === a.propuestas.join()) ?? a);
@@ -208,15 +232,29 @@ export class Vigila {
     });
   }
 
+  /** En un documento enorme, mientras se teclea no se pinta: habría que leerlo entero en cada tecla. */
+  private aguarda(e: Estado): boolean {
+    return e.campo.lento() && Date.now() - e.tecla < PAUSA;
+  }
+
+  /** Los avisos en el texto de ahora. El que tiene la tarjeta abierta sigue siendo el mismo objeto: si no, se cerraría sola. */
+  private mueve(e: Estado, ahora: string): Aviso[] {
+    const as = recoloca(e.avisos, e.texto, ahora);
+    const abierto = this.capa.actual;
+    const [q] = abierto && e.avisos.includes(abierto) ? recoloca([abierto], e.texto, ahora) : [];
+    if (!abierto || !q || q === abierto) return as;
+    return as.map((a) => (a.ini === q.ini && a.fin === q.fin && a.regla === q.regla ? Object.assign(abierto, q) : a));
+  }
+
   private visibles(e: Estado): Aviso[] {
     const ahora = e.campo.texto();
     if (ahora !== e.texto) {
-      e.avisos = recoloca(e.avisos, e.texto, ahora);
+      e.avisos = this.mueve(e, ahora);
       e.texto = ahora;
     }
     // La palabra a medio escribir no se señala hasta que la persona se para.
     const c = e === this.activo && Date.now() - e.tecla < CALMA ? e.campo.cursor() : null;
-    return e.avisos.filter((a) => a.fin !== c && !this.ignorados.has(claveDe(ahora, a)));
+    return e.avisos.filter((a) => a.fin !== c && (this.ignorados.size === 0 || !this.ignorados.has(claveDe(ahora, a))));
   }
 
   private dibuja(): void {
@@ -224,10 +262,10 @@ export class Vigila {
     // Con un diálogo abierto, lo de detrás no se toca.
     const modal = [...this.d.querySelectorAll(':modal')].pop();
     for (const [el, e] of this.campos) {
-      if (!el.isConnected || e.avisos.length === 0) continue;
+      if (!el.isConnected || e.avisos.length === 0 || this.aguarda(e)) continue;
       const hueco = ventana(el);
       if (!hueco || (modal && !contiene(modal, el))) continue;
-      for (const aviso of this.visibles(e)) {
+      for (const aviso of aLaVista(this.visibles(e), e.campo, hueco)) {
         const rects = e.campo.rects(aviso.ini, aviso.fin).flatMap((r) => {
           const q = corta(r, hueco);
           if (!q) return [];
@@ -247,7 +285,7 @@ export class Vigila {
   private ultima = -1;
   private cuenta(): void {
     // Solo cuenta el marco donde se escribe.
-    if (!this.d.hasFocus() || this.d.activeElement instanceof HTMLIFrameElement || (!this.activo && this.ultima < 0)) return;
+    if (!this.d.hasFocus() || this.d.activeElement instanceof HTMLIFrameElement || (!this.activo && this.ultima < 0) || (this.activo && this.aguarda(this.activo))) return;
     const n = this.activo ? this.visibles(this.activo).length : 0;
     if (n === this.ultima) return;
     this.ultima = n;
@@ -290,6 +328,10 @@ export class Vigila {
 
   private abre(st: Estado, a: Aviso, foco: boolean): void {
     this.capa.coloca(st.campo.el);
+    // Mientras se guarda o se corrige, la persona puede haber abierto otra tarjeta: esa no se cierra.
+    const suya = (x: Aviso, devuelve: boolean): void => {
+      if (this.capa.actual === x) this.cierra(devuelve);
+    };
     this.capa.abre(
       a,
       {
@@ -299,25 +341,25 @@ export class Vigila {
           if (ahora.slice(x.ini, x.fin) !== x.escrito) return false;
           const bien = await st.campo.cambia(x.ini, x.fin, nuevo);
           if (st.campo.texto() !== ahora) {
-            if (bien) this.cierra(false);
+            if (bien) suya(x, false);
             void this.revisa(st, false);
           }
           return bien;
         },
         aprende: async (x) => {
           await this.pide({ tipo: 'aprende', palabra: x.escrito });
-          this.cierra(true);
+          suya(x, true);
           this.otraVez();
         },
         ignora: async (x) => {
           const k = claveDe(st.campo.texto(), x);
           await this.pide({ tipo: 'ignora', clave: k });
           this.ignorados.add(k);
-          this.cierra(true);
+          suya(x, true);
         },
         apaga: async (x) => {
           await this.pide({ tipo: 'apaga', regla: x.regla });
-          this.cierra(true);
+          suya(x, true);
           this.otraVez();
         },
         cierra: (devuelve) => { this.cierra(devuelve); },

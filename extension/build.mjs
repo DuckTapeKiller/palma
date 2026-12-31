@@ -11,18 +11,24 @@ const { version } = JSON.parse(readFileSync(join(aqui, 'package.json'), 'utf8'))
 
 const comun = {
   manifest_version: 3,
-  name: 'Lucio, corrector de español',
-  short_name: 'Lucio',
+  name: '__MSG_nombre__',
+  short_name: 'Palma',
   version,
-  description: 'Ortografía, tildes y gramática del español mientras escribes. Todo ocurre en tu ordenador: nada se envía a ninguna parte.',
-  default_locale: undefined,
+  description: '__MSG_descripcion__',
+  default_locale: 'en',
   icons: { 16: 'iconos/16.png', 32: 'iconos/32.png', 48: 'iconos/48.png', 128: 'iconos/128.png' },
-  action: { default_popup: 'menu.html', default_title: 'Lucio', default_icon: { 16: 'iconos/16.png', 32: 'iconos/32.png' } },
+  action: { default_popup: 'menu.html', default_title: 'Palma', default_icon: { 16: 'iconos/16.png', 32: 'iconos/32.png' } },
   options_ui: { page: 'ajustes.html', open_in_tab: true },
   permissions: ['storage', 'activeTab'],
   content_scripts: [{ matches: ['http://*/*', 'https://*/*'], all_frames: true, match_about_blank: true, match_origin_as_fallback: true, js: ['pagina.js'], run_at: 'document_idle' }],
   // El motor es WebAssembly y va dentro de la extensión.
   content_security_policy: { extension_pages: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'" },
+};
+
+/** Lo que enseña el propio navegador, en el idioma en que esté. */
+const NOMBRES = {
+  es: { nombre: 'Palma, corrector de español e inglés', descripcion: 'Corrige el español y el inglés mientras escribes, y reconoce solo cada idioma. Todo ocurre en tu ordenador: nada se envía.' },
+  en: { nombre: 'Palma, Spanish and English checker', descripcion: 'Checks your Spanish and English as you write, and tells them apart by itself. It all happens on your computer: nothing is sent.' },
 };
 
 const manifiestos = {
@@ -31,7 +37,7 @@ const manifiestos = {
     ...comun,
     background: { scripts: ['fondo.js'] },
     browser_specific_settings: {
-      gecko: { id: 'lucio@casaamarillaroja.github.io', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
+      gecko: { id: 'palma@casaamarillaroja.github.io', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
       gecko_android: { strict_min_version: '142.0' },
     },
   },
@@ -54,9 +60,15 @@ for (const [nombre, manifiesto] of Object.entries(manifiestos)) {
     logLevel: 'warning',
   });
   for (const f of ['menu.html', 'ajustes.html', 'estilo.css']) cpSync(join(aqui, 'src/paginas', f), join(a, f));
-  cpSync(join(aqui, 'iconos'), join(a, 'iconos'), { recursive: true, filter: (f) => !f.endsWith('.svg') });
-  for (const f of ['lucio.dat', 'lucio_wasm_bg.wasm']) cpSync(join(aqui, '../motor', f), join(a, 'motor', f));
+  cpSync(join(aqui, 'iconos'), join(a, 'iconos'), { recursive: true });
+  for (const f of ['palma.dat', 'languagetool.dat', 'palma_wasm_bg.wasm', 'palma_ingles_bg.wasm']) cpSync(join(aqui, '../motor', f), join(a, 'motor', f));
   for (const f of ['LICENSE', 'NOTICE']) cpSync(join(aqui, '..', f), join(a, f));
+  cpSync(join(aqui, '../terceros/harper/LICENSE'), join(a, 'LICENSE-Harper.txt'));
+  cpSync(join(aqui, '../datos/languagetool/COPYING.txt'), join(a, 'LICENSE-LanguageTool.txt'));
+  for (const [i, m] of Object.entries(NOMBRES)) {
+    mkdirSync(join(a, '_locales', i), { recursive: true });
+    writeFileSync(join(a, '_locales', i, 'messages.json'), `${JSON.stringify(Object.fromEntries(Object.entries(m).map(([k, message]) => [k, { message }])), null, 2)}\n`);
+  }
   writeFileSync(join(a, 'manifest.json'), `${JSON.stringify(manifiesto, null, 2)}\n`);
 }
 console.log(`Listo: ${raiz}`);

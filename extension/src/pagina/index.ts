@@ -1,4 +1,4 @@
-import { lee } from '../ajustes';
+import { CAMBIAN_LOS_AVISOS, lee } from '../ajustes';
 import { ext } from '../ext';
 import { pide } from '../pide';
 import { Vigila } from './vigila';
@@ -34,7 +34,7 @@ ext.storage.onChanged.addListener((c, area) => {
   if (area !== 'local') return;
   void ajusta().then(() => {
     // Se da un momento al fondo para que ponga al día el motor.
-    if ('reglas' in c || 'palabras' in c) setTimeout(() => v?.otraVez(), 200);
+    if (CAMBIAN_LOS_AVISOS.some((k) => k in c)) setTimeout(() => v?.otraVez(), 200);
   });
 });
 

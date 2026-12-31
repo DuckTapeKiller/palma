@@ -1,0 +1,9 @@
+# Solo para que las tres partes de Harper encuentren aquí lo que en el original les da su carpeta madre. El resto está sin tocar: LEEME.md.
+[workspace]
+resolver = "2"
+members = ["harper-core", "harper-brill", "harper-pos-utils"]
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+needless_raw_string_hashes = "deny"
+redundant_clone = "deny"

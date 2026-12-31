@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
@@ -40,5 +41,35 @@ test('la huella de un aviso ignorado no contiene el texto', () => {
 
 test('las reglas apagadas salen de las de fábrica y de lo elegido', () => {
   const r = [{ id: 'a', encendida: true }, { id: 'b', encendida: false }, { id: 'c', encendida: true }];
-  assert.deepEqual(A.apagadas(r, { reglas: { b: true, c: false } }), ['c']);
+  assert.equal(A.apagadas(r, { reglas: { b: true, c: false } }), 'c');
+  // Las inglesas sueltas, que no están en la lista, también.
+  assert.equal(A.apagadas(r, { reglas: { 'en:AnA': false, 'en:ModalOf': true } }), 'b\nen:AnA');
+});
+
+test('las dos lenguas van juntas y, si el inglés falla, queda el español', async () => {
+  const B = await trae('bilingue.ts');
+  const av = (ini, regla) => ({ ini, fin: ini + 1, regla });
+  const palma = { revisa: () => JSON.stringify([av(1, 'tilde'), av(30, 'tilde')]), ingleses: () => 1, ingles_texto: () => 'x', ingles_sitios: () => new Uint32Array([9]), ingles_buenas: () => '' };
+  const ingles = { revisa: () => JSON.stringify([av(9, 'en:AnA')]), acaba() {} };
+  const roto = { revisa: () => { throw new Error('roto'); } };
+  const pide = async (l, m) => { const mal = []; const r = await B.revisa(palma, '', false, { es: true, en: true, dialecto: 'GB', variedad: 'ES', ...l }, async () => m, (e) => mal.push(e.message)); return [r.map((x) => x.ini), mal]; };
+  assert.deepEqual(await pide({}, ingles), [[1, 9, 30], []]);
+  assert.deepEqual(await pide({ en: false }, ingles), [[1, 30], []]);
+  assert.deepEqual(await pide({ es: false }, ingles), [[9], []]);
+  assert.deepEqual(await pide({}, null), [[1, 30], []]);
+  assert.deepEqual(await pide({}, roto), [[1, 30], ['roto']]);
+});
+
+test('todo lo que Palma dice está en los dos idiomas', async () => {
+  const T = await trae('textos.ts');
+  assert.deepEqual([T.idiomaDe(null, 'es-CO'), T.idiomaDe(null, 'en-GB'), T.idiomaDe(null, 'fr'), T.idiomaDe('es', 'en'), T.idiomaDe('en', 'es')], ['es', 'en', 'en', 'es', 'en']);
+  const { reglas, initSync } = await import('../../../motor/palma_wasm.js');
+  initSync({ module: readFileSync(new URL('../../../motor/palma_wasm_bg.wasm', import.meta.url)) });
+  for (const r of JSON.parse(reglas())) {
+    assert.notEqual(T.tituloDe(r, 'en'), r.titulo, `falta en inglés: ${r.id}`);
+    assert.equal(T.tituloDe(r, 'es'), r.titulo);
+  }
+  // Las claves que usan las páginas existen.
+  for (const f of ['ajustes.html', 'menu.html'])
+    for (const [, k] of readFileSync(new URL(`../../src/paginas/${f}`, import.meta.url), 'utf8').matchAll(/data-(?:t|etiqueta)="(\w+)"/g)) assert.ok(T.texto('es', k) && T.texto('en', k), k);
 });

@@ -1,10 +1,10 @@
 {
-  "name": "lucio-extension",
+  "name": "palma-extension",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Lucio en el navegador: ortografía, tildes y gramática del español, sin salir del ordenador.",
+  "description": "Palma en el navegador: corrector de español y de inglés, sin salir del ordenador.",
   "scripts": {
     "tipos": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",

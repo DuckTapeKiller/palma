@@ -1,4 +1,4 @@
-// Lucio en un Chrome de verdad: node build.mjs --pruebas && node test/e2e.mjs [parte de un nombre]
+// Palma en un Chrome de verdad: node build.mjs --pruebas && node test/e2e.mjs [parte de un nombre]
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,7 +10,7 @@ import { servidor, TEXTO } from './servidor.mjs';
 
 const ext = fileURLToPath(new URL('../dist-pruebas/chrome', import.meta.url));
 const fotos = fileURLToPath(new URL('../capturas/', import.meta.url));
-const perfil = mkdtempSync(join(tmpdir(), 'lucio-'));
+const perfil = mkdtempSync(join(tmpdir(), 'palma-'));
 const web = await servidor();
 const nav = await chromium.launchPersistentContext(perfil, { executablePath: chrome(), headless: true, channel: undefined, viewport: { width: 900, height: 800 }, reducedMotion: 'reduce', args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--use-mock-keychain', '--headless=new'], ignoreDefaultArgs: ['--disable-extensions'] });
 const fondo = nav.serviceWorkers()[0] ?? (await nav.waitForEvent('serviceworker'));
@@ -20,7 +20,7 @@ let bien = 0;
 const mal = [];
 
 /** Los subrayados que hay pintados. */
-const marcas = (p) => p.evaluate(() => [...(document.querySelector('lucio-capa')?.shadowRoot.querySelectorAll('.marca') ?? [])].map((m) => { const r = m.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, c: m.className }; }));
+const marcas = (p) => p.evaluate(() => [...(document.querySelector('palma-capa')?.shadowRoot.querySelectorAll('.marca') ?? [])].map((m) => { const r = m.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, c: m.className }; }));
 async function hasta(f, que, ms = 8000) {
   const t = Date.now();
   let u;
@@ -37,19 +37,19 @@ async function pulsa(p, i, marco = p) {
   await p.mouse.click(m.x + m.w / 2, m.y - 6);
   await hasta(() => tarjeta(marco), 'la tarjeta');
 }
-const tarjeta = (p) => p.evaluate(() => { const t = document.querySelector('lucio-capa')?.shadowRoot.querySelector('.tarjeta'); return t && !t.hidden ? t.innerText : ''; });
-/** Pulsa de verdad, con el ratón: Lucio no atiende los clics fingidos. Sin texto, la primera propuesta. */
+const tarjeta = (p) => p.evaluate(() => { const t = document.querySelector('palma-capa')?.shadowRoot.querySelector('.tarjeta'); return t && !t.hidden ? t.innerText : ''; });
+/** Pulsa de verdad, con el ratón: Palma no atiende los clics fingidos. Sin texto, la primera propuesta. */
 async function boton(p, texto) {
   // Lo que se guarda no atiende un clic dado sin tiempo de leer.
   if (texto) await new Promise((r) => setTimeout(r, 400));
-  const c = await p.evaluate((t) => { const r = [...document.querySelector('lucio-capa').shadowRoot.querySelectorAll('.tarjeta button')].find((b) => !t || b.textContent === t).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, texto);
+  const c = await p.evaluate((t) => { const r = [...document.querySelector('palma-capa').shadowRoot.querySelectorAll('.tarjeta button')].find((b) => !t || b.textContent === t).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, texto);
   const m = p.frameElement ? await (await p.frameElement()).boundingBox() : { x: 0, y: 0 };
   await (p.page?.() ?? p).mouse.click(c[0] + m.x, c[1] + m.y);
 }
 
 async function prueba(nombre, ruta, f) {
   if (solo && !nombre.includes(solo)) return;
-  await fondo.evaluate(() => chrome.storage.local.clear());
+  await fondo.evaluate(async () => { await chrome.storage.local.clear(); await chrome.storage.local.set({ interfaz: 'es' }); });
   const p = await nav.newPage();
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
@@ -154,7 +154,7 @@ await prueba('dentro de un shadow root y de un diálogo', '/campos', async (p) =
   await hasta(async () => { const [ms, c] = [await marcas(p), await p.locator('#dialogo').boundingBox()]; return ms.length === 1 && ms[0].y > c.y && ms[0].y < c.y + c.height; }, 'la marca del diálogo');
   await pulsa(p, 0);
   await p.screenshot({ path: join(fotos, 'dialogo.png') });
-  const b = await p.evaluate(() => { const r = document.querySelector('lucio-capa').shadowRoot.querySelector('.propuestas button').getBoundingClientRect(); return [r.x + 5, r.y + 5]; });
+  const b = await p.evaluate(() => { const r = document.querySelector('palma-capa').shadowRoot.querySelector('.propuestas button').getBoundingClientRect(); return [r.x + 5, r.y + 5]; });
   await p.mouse.click(...b);
   await hasta(async () => (await p.inputValue('#en-dialogo')) === 'Una canción.', 'corrección en el diálogo');
 });
@@ -174,7 +174,7 @@ await prueba('una página con normas estrictas', '/campos?estricta', async (p) =
   await p.focus('#area');
   await cuantas(p, 3);
   await pulsa(p, 0);
-  const e = await p.evaluate(() => { const s = document.querySelector('lucio-capa').shadowRoot; return [getComputedStyle(s.querySelector('.tarjeta')).position, getComputedStyle(s.querySelector('.marca')).backgroundImage.slice(0, 15)]; });
+  const e = await p.evaluate(() => { const s = document.querySelector('palma-capa').shadowRoot; return [getComputedStyle(s.querySelector('.tarjeta')).position, getComputedStyle(s.querySelector('.marca')).backgroundImage.slice(0, 15)]; });
   assert.deepEqual(e, ['fixed', 'linear-gradient']);
 });
 
@@ -250,11 +250,11 @@ await prueba('apagar una página y apagarlo todo', '/campos', async (p) => {
   await cuantas(p, 3);
   assert.equal(await fondo.evaluate(async () => { const [t] = await chrome.tabs.query({ active: true, currentWindow: true }); return chrome.action.getBadgeText({ tabId: t.id }); }), '3');
   await fondo.evaluate(() => chrome.storage.local.set({ sitios: ['127.0.0.1'] }));
-  await hasta(async () => !(await p.$('lucio-capa')), 'capa fuera');
+  await hasta(async () => !(await p.$('palma-capa')), 'capa fuera');
   await fondo.evaluate(() => chrome.storage.local.set({ sitios: [] }));
   await cuantas(p, 3);
   await fondo.evaluate(() => chrome.storage.local.set({ encendido: false }));
-  await hasta(async () => !(await p.$('lucio-capa')), 'capa fuera');
+  await hasta(async () => !(await p.$('palma-capa')), 'capa fuera');
 });
 
 await prueba('un texto largo no frena la página', '/campos', async (p) => {
@@ -296,7 +296,7 @@ await prueba('una página no puede fingir teclas ni clics', '/campos', async (p)
   assert.equal(await tarjeta(p), '');
   // Con la capa transparente, un clic de verdad tampoco vale.
   await pulsa(p, 0);
-  await p.evaluate(() => { document.querySelector('lucio-capa').style.setProperty('opacity', '0', 'important'); });
+  await p.evaluate(() => { document.querySelector('palma-capa').style.setProperty('opacity', '0', 'important'); });
   await boton(p, 'Añadir al diccionario');
   await p.waitForTimeout(300);
   assert.deepEqual(await fondo.evaluate(() => chrome.storage.local.get('palabras')), {});
@@ -452,8 +452,73 @@ await prueba('un marco que carga tarde no borra la cuenta', '/campos', async (p)
   await hasta(async () => (await insignia()) === '', 'la cuenta borrada');
 });
 
+await prueba('las dos lenguas en un mismo campo', '/campos', async (p) => {
+  const T = 'Ayer hable con tu hermano 😀. I recieved your message yesterday, and he would of answered.';
+  await p.fill('#area', T);
+  await p.focus('#area');
+  await cuantas(p, 3);
+  await pulsa(p, 1);
+  // La tarjeta de un error inglés está entera en inglés, aunque los menús estén en español.
+  assert.equal((await tarjeta(p)).replace(/\s*\n\s*/g, '|'), 'Spelling|“recieved” is not in the British English dictionary.|received|receive|relieved|Add to dictionary|Ignore|Turn off this rule');
+  await p.screenshot({ path: join(fotos, 'ingles.png'), clip: { x: 0, y: 0, width: 640, height: 330 } });
+  await boton(p, 'received');
+  await cuantas(p, 2);
+  assert.equal(await p.inputValue('#area'), T.replace('recieved', 'received'));
+  await pulsa(p, 1);
+  assert.match(await tarjeta(p), /^Mix-up/);
+  await boton(p, 'Turn off this rule');
+  await cuantas(p, 1);
+  const r = (await fondo.evaluate(() => chrome.storage.local.get('reglas'))).reglas;
+  assert.equal(Object.keys(r).length, 1);
+  assert.match(Object.keys(r)[0], /^en:/);
+  // Con una lengua apagada queda la otra.
+  await fondo.evaluate(() => chrome.storage.local.set({ reglas: {}, es: false }));
+  // Sin tocar el texto: los subrayados se ponen al día solos.
+  await hasta(async () => { const ms = await marcas(p); return ms.length === 1 && ms[0].x > 200; }, 'solo el inglés');
+  await pulsa(p, 0);
+  assert.match(await tarjeta(p), /Turn off this rule/);
+  await p.keyboard.press('Escape');
+  await fondo.evaluate(() => chrome.storage.local.set({ es: true, en: false }));
+  await hasta(async () => { const ms = await marcas(p); return ms.length === 1 && ms[0].x < 200; }, 'solo el español');
+  await pulsa(p, 0);
+  assert.match(await tarjeta(p), /hablé/);
+});
+
+await prueba('un signo en una tarjeta inglesa', '/campos', async (p) => {
+  await p.fill('#area', 'I saw them yesterday. Yes,I know that they are late.');
+  await p.focus('#area');
+  await cuantas(p, 1);
+  await pulsa(p, 0);
+  const t = await tarjeta(p);
+  assert.match(t, /Turn off this rule/);
+  assert.doesNotMatch(t, /[«»áéíóúñ]/);
+});
+
+await prueba('el inglés: diccionario, ortografía apagada y variedad', '/campos', async (p) => {
+  await p.fill('#area', 'I like the color of your new flurbonn, thank you very much.');
+  await p.focus('#area');
+  await hasta(async () => (await marcas(p)).length >= 1, 'color');
+  await pulsa(p, 0);
+  assert.match(await tarjeta(p), /colour/);
+  await p.keyboard.press('Escape');
+  await fondo.evaluate(() => chrome.storage.local.set({ dialecto: 'US' }));
+  await p.fill('#area', 'I like the color of your house, but i recieved nothing.');
+  await cuantas(p, 2);
+  await pulsa(p, 1);
+  await boton(p, 'Add to dictionary');
+  await cuantas(p, 1);
+  await fondo.evaluate(() => chrome.storage.local.set({ palabras: [] }));
+  await cuantas(p, 2);
+  await pulsa(p, 1);
+  await boton(p, 'Turn off this rule');
+  await cuantas(p, 1);
+  assert.deepEqual((await fondo.evaluate(() => chrome.storage.local.get('reglas'))).reglas, { 'en-ortografia': false });
+});
+
 await prueba('la página de ajustes', `chrome-extension://${id}/ajustes.html`, async (p) => {
-  await cuantas(p, 11).catch(() => undefined);
+  // Alta, para que el recuadro de prueba no se salga de la vista al bajar a las reglas.
+  await p.setViewportSize({ width: 900, height: 1700 });
+  await cuantas(p, 13);
   const n = (await marcas(p)).length;
   assert.ok(n >= 8, `${n} marcas`);
   const tildes = async () => { await p.locator('label', { hasText: 'Tildes que faltan o sobran' }).click(); await p.evaluate(() => { scrollTo(0, 0); }); };
@@ -469,6 +534,17 @@ await prueba('la página de ajustes', `chrome-extension://${id}/ajustes.html`, a
   await cuantas(p, n - 1);
   await p.locator('#palabras button').first().click();
   await cuantas(p, n);
+  await fondo.evaluate(() => chrome.storage.local.set({ reglas: { 'en:ModalOf': false } }));
+  await hasta(async () => (await p.innerText('#inglesas')).includes('Modal of'), 'la regla inglesa apagada');
+  await p.locator('#inglesas button').click();
+  await hasta(() => p.locator('#caja-inglesas').isHidden(), 'la lista vacía');
+  await p.selectOption('#dialecto', 'US');
+  await hasta(async () => (await fondo.evaluate(() => chrome.storage.local.get('dialecto'))).dialecto === 'US', 'la variedad');
+  await p.evaluate(() => { scrollTo(0, 0); });
+  await p.focus('#prueba');
+  // Que los subrayados sigan al texto después de mover la página.
+  await p.waitForTimeout(300);
+  await cuantas(p, n);
   await pulsa(p, 1);
   for (const [f, w, h, c] of [['claro', 1180, 900, 'light'], ['oscuro', 1180, 900, 'dark'], ['movil', 420, 800, 'light']]) {
     await p.emulateMedia({ colorScheme: c, reducedMotion: 'reduce' });
@@ -479,12 +555,53 @@ await prueba('la página de ajustes', `chrome-extension://${id}/ajustes.html`, a
   }
 });
 
+await prueba('el español de cada país', '/campos', async (p) => {
+  await p.fill('#area', 'Si tenés tiempo, trae el video a casa.');
+  await p.focus('#area');
+  await cuantas(p, 2);
+  await pulsa(p, 0);
+  assert.match(await tarjeta(p), /en España no se usa[^]*tienes[^]*tenéis/);
+  await p.keyboard.press('Escape');
+  await fondo.evaluate(() => chrome.storage.local.set({ variedad: 'RP' }));
+  await cuantas(p, 0);
+  await p.fill('#area', 'Si tenes tiempo, trae el vídeo a casa.');
+  await cuantas(p, 2);
+  await pulsa(p, 0);
+  await boton(p, 'tenés');
+  await cuantas(p, 1);
+  await pulsa(p, 0);
+  assert.match(await tarjeta(p), /En América se escribe «video»/);
+});
+
+await prueba('la interfaz en inglés', `chrome-extension://${id}/ajustes.html`, async (p) => {
+  await hasta(async () => (await marcas(p)).length > 8, 'marcas');
+  assert.equal(await p.innerText('h2 >> nth=0'), 'Pruébalo aquí');
+  assert.deepEqual([await p.inputValue('#variedad'), await p.inputValue('#dialecto'), await p.inputValue('#interfaz')], ['ES', 'GB', 'es']);
+  await p.selectOption('#interfaz', 'en');
+  await hasta(async () => (await p.innerText('h2 >> nth=0')) === 'Try it here', 'el inglés');
+  assert.equal(await p.evaluate(() => document.documentElement.lang + document.title), 'enPalma: settings');
+  // No queda nada en español salvo los ejemplos y los nombres de las cosas.
+  const resto = await p.evaluate(() => [...document.querySelectorAll('h2, h3, .regla > span:first-child, p, button, option, li')].map((x) => x.textContent).filter((x) => /[áéíóúñ¿¡«]/.test(x.replace(/“[^”]*”/g, ''))));
+  assert.deepEqual(resto, ['Español']);
+  assert.deepEqual([await p.inputValue('#variedad'), await p.inputValue('#dialecto')], ['ES', 'GB']);
+  await p.screenshot({ path: join(fotos, 'ajustes-en.png'), fullPage: true });
+  // Las tarjetas siguen hablando la lengua del texto.
+  await p.focus('#prueba');
+  await p.waitForTimeout(300);
+  await pulsa(p, 0);
+  assert.match(await tarjeta(p), /Ignorar/);
+  await p.goto(`chrome-extension://${id}/menu.html`);
+  await hasta(async () => (await p.innerText('body')).includes('Check what I write'), 'el menú en inglés');
+  await p.setViewportSize({ width: 310, height: 330 });
+  await p.screenshot({ path: join(fotos, 'menu-en.png') });
+});
+
 await prueba('el menú', `chrome-extension://${id}/menu.html`, async (p) => {
   await p.setViewportSize({ width: 310, height: 330 });
   await hasta(() => p.locator('#encendido').isChecked(), 'encendido');
   await p.locator('label').first().click();
   await hasta(async () => (await fondo.evaluate(() => chrome.storage.local.get('encendido'))).encendido === false, 'apagado');
-  assert.equal(await p.innerText('#estado'), 'Apagado');
+  assert.equal(await p.innerText('#estado'), 'Apagada');
   await p.locator('label').first().click();
   for (const c of ['light', 'dark']) {
     await p.emulateMedia({ colorScheme: c, reducedMotion: 'reduce' });

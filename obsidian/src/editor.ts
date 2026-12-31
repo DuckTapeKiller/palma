@@ -1,7 +1,9 @@
 import { type Extension, Prec, type Range, StateEffect, StateField, type Text } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, keymap, showTooltip, type Tooltip, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 import { claveDe, recoloca } from '../../extension/src/edicion';
-import { NOMBRES, type Aviso, type Clase } from '../../extension/src/tipos';
+import { fondoDe, trazos } from '../../extension/src/logo';
+import { idiomaDelAviso, rotulo, texto, type Clave } from '../../extension/src/textos';
+import { seAprende, type Aviso, type Clase } from '../../extension/src/tipos';
 
 /** Lo que el editor necesita del plugin. */
 export interface Casa {
@@ -42,7 +44,7 @@ const campo = StateField.define<{ avisos: Aviso[]; marcas: DecorationSet }>({
     }
     for (const e of tr.effects) if (e.is(pon)) avisos = e.value;
     if (avisos === v.avisos) return v;
-    const rs: Range<Decoration>[] = avisos.map((a) => Decoration.mark({ class: `lucio-marca lucio-${TRAZO[a.clase]}` }).range(a.ini, a.fin));
+    const rs: Range<Decoration>[] = avisos.map((a) => Decoration.mark({ class: `palma-marca palma-${TRAZO[a.clase]}` }).range(a.ini, a.fin));
     return { avisos, marcas: Decoration.set(rs, true) };
   },
   provide: (f) => EditorView.decorations.from(f, (v) => v.marcas),
@@ -62,13 +64,27 @@ function tarjetas(casa: Casa): StateField<Tooltip | null> {
   });
 }
 
+/** El logo, en un tamaño múltiplo de 16 para que cada píxel sea un cuadrado entero. */
+export function logo(en: HTMLElement, lado: number): void {
+  const s = en.createSvg('svg', { attr: { viewBox: '0 0 16 16', width: lado, height: lado, 'shape-rendering': 'crispEdges', 'aria-hidden': 'true' } });
+  s.createSvg('rect', { attr: { width: 16, height: 16, fill: fondoDe() } });
+  for (const t of trazos()) s.createSvg('rect', { attr: { ...t, height: 1 } });
+}
+
+/** Para que cada tarjeta tenga su nombre, aunque haya una en cada panel. */
+let numero = 0;
+
 function tarjeta(casa: Casa, a: Aviso, foco: boolean): Tooltip {
   return {
     pos: a.ini,
     end: a.fin,
     above: false,
     create: (vista) => {
-      const dom = createDiv({ cls: 'lucio-tarjeta', attr: { role: 'dialog', 'aria-label': a.mensaje } });
+      const id = `palma-mensaje-${++numero}`;
+      // La tarjeta habla en la lengua de lo que corrige.
+      const idioma = idiomaDelAviso(a);
+      const di = (k: Clave): string => texto(idioma, k);
+      const dom = createDiv({ cls: 'palma-tarjeta', attr: { role: 'dialog', lang: idioma, 'aria-labelledby': id } });
       const cierra = (): void => {
         vista.dispatch({ effects: abre.of(null) });
         vista.focus();
@@ -76,30 +92,34 @@ function tarjeta(casa: Casa, a: Aviso, foco: boolean): Tooltip {
       const boton = (en: HTMLElement, texto: string, cls: string, f: () => void): void => {
         en.createEl('button', { text: texto, cls }).addEventListener('click', f);
       };
-      dom.createDiv({ cls: `lucio-clase lucio-de-${TRAZO[a.clase]}`, text: NOMBRES[a.clase] });
-      dom.createDiv({ cls: 'lucio-mensaje', text: a.mensaje });
+      const cabeza = dom.createDiv({ cls: 'palma-cabeza' });
+      logo(cabeza.createDiv({ cls: 'palma-logo' }), 48);
+      const dice = cabeza.createDiv({ cls: 'palma-dice' });
+      dice.createDiv({ cls: `palma-clase palma-${TRAZO[a.clase]}`, text: rotulo(a) });
+      // Con «aria-label», Obsidian repetiría el mensaje en un globo.
+      dice.createDiv({ cls: 'palma-mensaje', text: a.mensaje, attr: { id } });
       if (a.propuestas.length) {
-        const ps = dom.createDiv({ cls: 'lucio-propuestas' });
+        const ps = dom.createDiv({ cls: 'palma-propuestas' });
         a.propuestas.forEach((p, i) => {
-          boton(ps, p.trim() === '' ? 'un solo espacio' : p, i ? 'lucio-otra' : 'mod-cta', () => {
+          boton(ps, p.trim() === '' ? di('espacio') : p, i ? 'palma-otra' : 'palma-primera', () => {
             if (vista.state.sliceDoc(a.ini, a.fin) !== a.escrito) return;
             vista.dispatch({ changes: { from: a.ini, to: a.fin, insert: p }, selection: { anchor: a.ini + p.length }, userEvent: 'input.complete', effects: abre.of(null) });
             vista.focus();
           });
         });
       }
-      const pie = dom.createDiv({ cls: 'lucio-pie' });
-      if (['palabra', 'nombre', 'pegadas', 'tilde'].includes(a.regla)) {
-        boton(pie, 'Añadir al diccionario', 'clickable-icon', () => {
+      const pie = dom.createDiv({ cls: 'palma-pie' });
+      if (seAprende(a.regla)) {
+        boton(pie, di('aprende'), 'palma-accion', () => {
           cierra();
           casa.aprende(a.escrito);
         });
       }
-      boton(pie, 'Ignorar', 'clickable-icon', () => {
+      boton(pie, di('ignora'), 'palma-accion', () => {
         cierra();
         casa.ignora(claveDe(lineas(vista.state.doc), a));
       });
-      boton(pie, 'Apagar esta regla', 'clickable-icon', () => {
+      boton(pie, di('apaga'), 'palma-accion', () => {
         cierra();
         casa.apaga(a.regla);
       });
@@ -125,9 +145,11 @@ function tarjeta(casa: Casa, a: Aviso, foco: boolean): Tooltip {
           const c = vista.coordsAtPos(pos) ?? vista.dom.getBoundingClientRect();
           const e = vista.dom.getBoundingClientRect();
           const left = Math.max(e.left + 4, Math.min(c.left, e.right - dom.offsetWidth - 12));
-          return { left, right: left, top: c.top, bottom: c.bottom };
+          return { left, right: left, top: c.top - 4, bottom: c.bottom + 4 };
         },
         mount: () => {
+          // En un panel estrecho, la tarjeta no puede ser más ancha que él.
+          dom.setCssStyles({ maxWidth: `${vista.dom.clientWidth - 16}px` });
           if (foco) dom.querySelector('button')?.focus();
         },
       };
@@ -176,7 +198,7 @@ function revisor(casa: Casa): Extension {
           return;
         }
         const texto = lineas(this.vista.state.doc);
-        const calla = !casa.activo() || /^---\n(?:(?!---).*\n)*?lucio: *(?:false|no)\s*\n/.test(texto.slice(0, 4000));
+        const calla = !casa.activo() || /^---\n(?:(?!---).*\n)*?palma: *(?:false|no)\s*\n/.test(texto.slice(0, 4000));
         this.ocupado = true;
         const todos = calla ? [] : await casa.revisa(texto);
         this.ocupado = false;

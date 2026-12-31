@@ -1,9 +1,9 @@
 {
-  "id": "lucio",
-  "name": "Lucio",
+  "id": "palma",
+  "name": "Palma",
   "version": "1.0.0",
   "minAppVersion": "1.14.0",
-  "description": "Ortografía, tildes y gramática del español mientras escribes. Todo ocurre en tu ordenador.",
+  "description": "Corrige el español y el inglés mientras escribes, en tu ordenador. Checks your Spanish and English as you write, on your computer.",
   "author": "CasaAmarillaRoja",
   "authorUrl": "https://github.com/CasaAmarillaRoja",
   "isDesktopOnly": false

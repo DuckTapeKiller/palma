@@ -1,0 +1,478 @@
+//! El revisor con los datos de verdad (`datos/palma.dat` y `datos/languagetool.dat`). Sin ellos, las pruebas se saltan.
+use palma_core::patrones::Patrones;
+use palma_core::revisa::{Ajustes, Palma};
+
+fn palma() -> Option<Palma> {
+    let d = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../datos/palma.dat")).ok()?;
+    let mut l = Palma::nuevo(palma_core::datos::lee(&d).unwrap());
+    if let Some(p) = patrones() {
+        l.completa(p);
+    }
+    Some(l)
+}
+
+fn patrones() -> Option<Patrones> {
+    let d = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../datos/languagetool.dat")).ok()?;
+    Some(Patrones::lee(&d).unwrap())
+}
+
+/// Lo escrito y la primera corrección de cada aviso.
+fn pares(l: &Palma, t: &str) -> Vec<String> {
+    l.revisa(t, false).into_iter().map(|a| format!("{}>{}", a.escrito, a.propuestas.first().cloned().unwrap_or_default())).collect()
+}
+
+/// La tilde de unas pocas palabras y el «vos» dependen del país.
+#[test]
+fn variedades() {
+    use palma_core::variedad::Variedad;
+    let Some(mut l) = palma() else { return };
+    for (v, t, bien) in [
+        ("ES", "He visto un video del chofer.", "video>vídeo chofer>chófer"),
+        ("ES", "Videos de futbol y un ícono.", "Videos>Vídeos futbol>fútbol ícono>icono"),
+        ("ES", "He visto un vídeo del chófer.", ""),
+        ("ES", "Si tenés tiempo, ven a casa.", "tenés>tienes"),
+        ("ES", "Si tenes tiempo, ven a casa.", "tenes>tienes"),
+        ("ES", "Si pensas venir, avisa.", "pensas>piensas"),
+        ("ES", "Mirá lo que ha traído.", "Mirá>Mira"),
+        ("ES", "Decidme si queréis venir.", ""),
+        ("ES", "Tomás llegó tarde. ¡Tomás! Pará es un estado de Brasil.", ""),
+        ("MX", "—Tomás, ven aquí.", ""),
+        ("ES", "¿Qué esperás? Probá otra vez.", "esperás>esperas Probá>Prueba"),
+        ("ES", "Mantené la calma. Tené cuidado.", "Mantené>Mantén Tené>Ten"),
+        ("ES", "Continuá leyendo. Confiás en mí.", "Continuá>Continúa Confiás>Confías"),
+        ("MX", "Contás bien, jugás mejor y podés ganar.", "Contás>Cuentas jugás>juegas podés>puedes"),
+        // Si el texto habla de «vos», es así a propósito.
+        ("ES", "Vos tenés que venir. Si querés, te espero.", ""),
+        ("ES", "Me pasó un vidio de su hijo.", "vidio>vídeo"),
+        // Lo que se está nombrando y los títulos no se tocan.
+        ("ES", "La palabra «video» y el Museo Video.", ""),
+        ("MX", "Si tenés tiempo, trae el vídeo.", "tenés>tienes vídeo>video"),
+        ("MX", "Un video de futbol, un coctel y un ícono.", ""),
+        ("RP", "Si tenés tiempo, vení a casa con el video.", ""),
+        ("RP", "Si tenes tiempo, trae el vídeo.", "tenes>tenés vídeo>video"),
+        ("AM", "Si tenés tiempo, trae el video del chofer.", ""),
+        ("AM", "Las computadoras y los ordenadores.", ""),
+        ("ES", "Las computadoras y los ordenadores.", ""),
+    ] {
+        l.ajusta(Ajustes { variedad: Variedad::de(v), ..Ajustes::default() });
+        assert_eq!(pares(&l, t).join(" "), bien, "{v}: {t}");
+    }
+    // El mismo texto, con y sin «vos», no comparte lo que se recuerda.
+    l.ajusta(Ajustes::default());
+    assert_eq!(pares(&l, "Si tenés tiempo, ven.\n\nVos sabrás."), Vec::<String>::new());
+    assert_eq!(pares(&l, "Si tenés tiempo, ven.\n\nTú sabrás."), ["tenés>tienes"]);
+}
+
+#[test]
+fn corrige() {
+    let Some(l) = palma() else { return };
+    for (t, bien) in [
+        ("Mañana ire a la estacion.", "ire>iré estacion>estación"),
+        ("No se cuando vendra mi hermano.", "se>sé vendra>vendrá"),
+        ("Haber si nos vemos pronto.", "Haber si>A ver si"),
+        ("El problema es que la gente no esta de acuerdo.", "esta>está"),
+        ("Los niños a comido muy bien en casa.", ""),
+        ("Fuimos ha comprar pan.", "ha>a"),
+        ("La problema es que no tengo dinero.", "La problema>El problema"),
+        ("Vivo en españa desde hace años.", "españa>España"),
+        ("Me gusta mucho mucho el café, pero el el té no.", "el el>el"),
+        ("Por que no viniste ayer?", "Por>¿Por que>qué"),
+        ("Dime cuanto cuesta el billete.", "cuanto>cuánto"),
+        ("Me pregunto como se hace.", "como>cómo"),
+        ("Vamos a haber que pasa.", "Vamos a haber que>Vamos a ver qué"),
+        ("Haver si vienes, que lo han echo bien.", "Haver si>A ver si han echo>han hecho"),
+        ("Juan se lo llevo ayer a su casa.", "llevo>llevó"),
+        ("Ella se lo compro la semana pasada.", "compro>compró"),
+        ("Pedro se la llevo al cine.", "llevo>llevó"),
+        ("Me dijo que «tanbien quiero» y se fue.", "tanbien>también"),
+        ("Me escribió «nesecito ayuda» y se fue.", "nesecito>necesito"),
+        ("Leyó «la desicion» en voz alta.", "desicion>decisión"),
+        ("Ayer Haaland tanbien marcó.", "tanbien>también"),
+        ("Siempre hecho de menos a mi abuela.", "hecho de menos>echo de menos"),
+        ("Y de echo no vino.", "de echo>de hecho"),
+        ("No entiendo como lo hace.", "como>cómo"),
+        ("Dime como lo hiciste.", "como>cómo"),
+        ("Dime cuanto te debo.", "cuanto>cuánto"),
+        ("Confío en mi mismo y en nadie más.", "mi mismo>mí mismo"),
+        ("Se a echo de noche.", "a echo>ha hecho"),
+        ("A parte de mi hermano, nadie le ayudó.", "A parte de>Aparte de"),
+        ("A parte de mi madre no vino nadie.", "A parte de>Aparte de"),
+        ("Ola de nuevo.", "Ola>Hola"),
+        ("Una \u{FFFB}cansion bonita.", "cansion>canción"),
+        ("Te hecho de menos.", "hecho de menos>echo de menos"),
+        ("De echo, no vino nadie.", "De echo>De hecho"),
+        ("Lo hago por mi mismo.", "mi mismo>mí mismo"),
+        ("A parte de eso, no hay nada más que decir.", "A parte de>Aparte de"),
+        ("Vendieron nuestras revista en mis casa.", "nuestras revista>nuestras revistas mis casa>mis casas"),
+        ("Hubieron muchas personas en la fiesta.", "Hubieron>Hubo"),
+        ("¿Donde vives?", "Donde>Dónde"),
+        ("Esa película la e visto dos veces.", "e>he"),
+        ("Me dijo que habia que tener paciencia.", "habia>había"),
+        ("Ayer canto muy bien en el teatro.", ""),
+    ] {
+        let p = pares(&l, t).join(" ");
+        if bien.is_empty() { continue }
+        assert_eq!(p, bien, "«{t}»");
+    }
+}
+
+/// Cada regla de LanguageTool, con las frases con que la prueban allí.
+#[test]
+fn reglas_de_languagetool() {
+    use palma_core::texto::{fichas, frases};
+    let Some(p) = patrones() else { return };
+    let ej = include_str!("../../../datos/languagetool/ejemplos.tsv");
+    let mut vistas = std::collections::HashSet::new();
+    for l in ej.lines().filter(|l| !l.starts_with('#')) {
+        let c: Vec<&str> = l.split('\t').collect();
+        let [regla, tipo, frase] = c[..] else { panic!("{l}") };
+        let f = fichas(&frase.chars().collect::<Vec<_>>());
+        let salta = frases(&f).into_iter().any(|r| p.todos(&f[r.clone()], &vec![false; r.len()]).iter().any(|x| x.1 == regla));
+        if tipo == "bien" {
+            assert!(!salta, "{regla} salta en «{frase}»");
+        } else if salta {
+            vistas.insert(regla);
+        }
+    }
+    // Todas saltan en alguna de sus frases malas.
+    assert_eq!(vistas.len(), p.cuantas());
+}
+
+#[test]
+fn con_languagetool() {
+    let (Some(l), Some(_)) = (palma(), patrones()) else { return };
+    for (t, bien) in [
+        ("Esto depende en si te gusta o no.", "en>de"),
+        ("No quiero que se vulva a producir.", "vulva>vuelva"),
+        ("Es la tercera ves que lo digo.", "ves>vez"),
+        ("Se te ha rompido la camisa.", "rompido>roto"),
+        ("Ella cabió en el coche.", "cabió>cupo"),
+        ("Es un dato metereológico importante.", "metereológico>meteorológico"),
+        ("Creo que no se si irá.", "se>sé"),
+    ] {
+        assert_eq!(pares(&l, t).join(" "), bien, "«{t}»");
+    }
+    // El ejemplo que enseñan los ajustes hace saltar su propia regla.
+    for r in palma_core::avisos::REGLAS.iter().filter(|r| r.id.starts_with("patron-")) {
+        let (mal, bien) = r.ejemplo.split_once(" → ").unwrap();
+        let a = l.revisa(mal, false);
+        assert_eq!(a.iter().map(|a| a.regla).collect::<Vec<_>>(), [r.id], "«{mal}»");
+        let c: Vec<char> = mal.chars().collect();
+        assert_eq!([c[..a[0].ini as usize].iter().collect::<String>(), a[0].propuestas[0].clone(), c[a[0].fin as usize..].iter().collect()].concat(), bien);
+    }
+    // Lo que las reglas componen a ciegas no se propone, y lo que conoce su diccionario no se discute.
+    for t in ["El bienestar de sus hablantes nos importa.", "El dictamen gemológico confirmó que la piedra era buena.", "La asistemática lista de los libros.", "El síndrome del ano rojo afecta a los salmones."] {
+        assert_eq!(pares(&l, t), Vec::<String>::new(), "«{t}»");
+    }
+    // «Rehízo» lleva tilde aunque ese diccionario admita la forma sin ella.
+    assert_eq!(pares(&l, "El arquitecto rehizo la casa entera.").first().map(String::as_str), Some("rehizo>rehízo"));
+    // Las palabras de quien escribe se respetan también aquí.
+    let mut l = l;
+    l.ajusta(Ajustes { propias: ["vulva".to_string()].into(), ..Ajustes::default() });
+    assert_eq!(pares(&l, "No quiero que se vulva a producir."), Vec::<String>::new());
+    l.ajusta(Ajustes { apagadas: ["patron-confusion".to_string()].into(), ..Ajustes::default() });
+    assert_eq!(pares(&l, "No quiero que se vulva a producir."), Vec::<String>::new());
+}
+
+/// Un archivo dañado da un error o calla, pero no se cuelga ni revienta.
+#[test]
+fn archivo_danado() {
+    let Ok(d) = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../datos/languagetool.dat")) else { return };
+    let f = palma_core::texto::fichas(&"Esto depende en si te gusta la ciudad.".chars().collect::<Vec<_>>());
+    let mira = |d: &[u8]| Patrones::lee(d).map(|p| p.frase(&f, &vec![false; f.len()], |_| true).len());
+    assert_eq!(mira(&d), Ok(1));
+    for n in [0, 5, 6, 20, 300, d.len() / 20, d.len() / 2, d.len() - 1] {
+        let _ = mira(&d[..n]);
+    }
+    let mut x = d.clone();
+    for k in 0..400usize {
+        let i = d.len() - 1 - (k * 7919) % (d.len() / 2);
+        x[i] = x[i].wrapping_add(37);
+    }
+    let _ = mira(&x);
+    // Y ahora solo las reglas, que son una parte pequeña del archivo.
+    let s = palma_core::datos::separa(&d).unwrap();
+    let con = |r: &[u8]| palma_core::datos::junta(&s.iter().map(|x| (x.0.as_str(), if x.0 == "reglas" { r } else { x.1 })).collect::<Vec<_>>());
+    let t = std::str::from_utf8(s.iter().find(|x| x.0 == "reglas").unwrap().1).unwrap();
+    let mut malas = 0;
+    for k in 0..40usize {
+        let l = k * 73 % 2000;
+        for g in 0..5 {
+            let r: Vec<String> = t.lines().enumerate().filter(|(i, _)| g > 0 || *i != l).map(|(i, x)| match g {
+                1 if i == l => x.replacen('\t', "\té", 1),
+                2 if i == l => x.chars().take(3).collect(),
+                3 if i == l => x.replace('\t', "\t9"),
+                4 if i == l => x.replace(':', "é"),
+                _ => x.into(),
+            }).collect();
+            malas += usize::from(mira(&con(r.join("\n").as_bytes())).is_err());
+        }
+    }
+    assert!(malas > 20, "{malas}");
+    assert!(mira(&con(b"L\tX\nR\tnada\tt\t0\nM\t=hola")).is_err());
+}
+
+/// Lo que encontró la revisión del 31 de diciembre de 2026.
+#[test]
+fn reglas_que_se_estorban() {
+    let (Some(mut l), Some(_)) = (palma(), patrones()) else { return };
+    // La «a» de «3a» no cambia cómo se leen las demás.
+    let t = "No sé a que estás esperando.";
+    let antes = pares(&l, t);
+    assert_eq!(antes, ["que>qué"]);
+    let mut m = palma().unwrap();
+    pares(&m, "Mira la 3a edición de hoy.");
+    assert_eq!(pares(&m, t), antes);
+    // Lo que anula una regla puede empezar muy atrás.
+    m.ajusta(Ajustes { apagadas: ["tilde-contexto".to_string()].into(), ..Ajustes::default() });
+    assert_eq!(pares(&m, "El parásito del que hablamos ayer en la clase es la tenia."), Vec::<String>::new());
+    // Una regla apagada no tapa a las demás.
+    l.ajusta(Ajustes { apagadas: ["patron-ortografia".to_string()].into(), ..Ajustes::default() });
+    assert_eq!(l.revisa("Creo que atraves vamos a ir hoy.", false).iter().map(|a| a.regla).collect::<Vec<_>>(), ["palabra"]);
+    l.ajusta(Ajustes { apagadas: ["patron-confusion".to_string()].into(), ..Ajustes::default() });
+    assert_eq!(pares(&l, "hola que tal, amigos?"), ["que>¿qué"]);
+}
+
+#[test]
+fn calla() {
+    let Some(l) = palma() else { return };
+    for t in [
+        "El caballero de la triste figura salió al campo antes del alba, armado de todas sus armas.",
+        "Vení, che, contame qué te pasó: vos sabés que podés confiar en mí.",
+        "¿Que qué quiero? Que me dejen en paz.",
+        "No sé si se lo dijo a él o a ella, pero sí sé que se rió de mí.",
+        "The quick brown fox jumps over the lazy dog, and nobody seems to care about it.",
+        "Escríbeme a ana@ejemplo.es o mira https://ejemplo.es/camion?accion=1 cuando puedas.",
+        "Se sentía tan bien, tan próximo a la perfección, que no quiso moverse.",
+        "Jajaja, holaaa, qué buenísimo está ese cafecito.",
+        "Me caso con Rebeca el sábado, y me retiro a construir un laberinto.",
+        "La situación que los causa es antigua, y así la cuento.",
+        "Él vino ayer, pero no va a haber si no trae hielo.",
+        "Himmler y Hitler leyeron el informe.",
+        "¡Como siempre, llegas tarde! Practico yoga los martes.",
+        "Me siento super a gusto, y se compró un sobretodo gris.",
+        "Ejemplos de estas cantando hay muchos.",
+        "Fernanda no le hizo caso, pero bajó la voz.",
+        "El parásito A.&nbsp;simplex mide 40&nbsp;mm, y la mariposa arlequín es Zerynthia rumina.",
+        "Se llama síndrome de la referencia cambiante (drifting baseline syndrome) o «Fausse conversion».",
+        "&iquest;Vienes mañana? &iexcl;Qué bien!",
+        "En él Apolo grababa en su frente un verso, y no se la practica a nadie.",
+        "La libertad se debe entender como la capacidad de elegir, y tenía una curiosidad como la de un niño.",
+        "Sé como la brisa. Dime cuanto te apetezca. Lo sé como lo sabes tú.",
+        "Hablamos del hecho de menos importancia, y compró un chaleco hecho de menos piezas.",
+        "La función de echo repite el texto.",
+        "Vio la «Fausse conversion» y murió diciendo «Per Catalunya!».",
+        "Lo sé como lo sabes tú. Trabaja en mi mismo o en otro edificio.",
+        "A parte de los vecinos les molesta el ruido.",
+        "Ola de calor en España. Vive en mi mismo y pequeño pueblo.",
+        "Buscaban las tierras altas donde no había qué comer.",
+        "Vive en mi mismo edificio, y ella tiene mi misma edad.",
+        "La medida afecta a parte de la población.",
+        "Tiene que haber cuando menos dos personas en la sala.",
+        "El problema de\nde las casas de este barrio son muchos.",
+        "El disco Riot!, de Paramore, y la película que Warner Bros. había hecho.",
+        "La iglesia de Santa Andrea della Valle y la universidad, su alma mater.",
+        "Se pinchó con un huso de una rueca. La forma «te» se usa con verbos.",
+        "",
+        "   \n\n  ",
+    ] {
+        assert_eq!(pares(&l, t), Vec::<String>::new(), "«{t}»");
+    }
+}
+
+#[test]
+fn posiciones_utf16() {
+    let Some(l) = palma() else { return };
+    let t = "😀 Mañana ire al cine. 👨‍👩‍👧 Tambien tú.";
+    let u: Vec<u16> = t.encode_utf16().collect();
+    let a = l.revisa(t, false);
+    assert_eq!(a.len(), 2);
+    for x in a {
+        assert_eq!(String::from_utf16(&u[x.ini as usize..x.fin as usize]).unwrap(), x.escrito);
+    }
+}
+
+#[test]
+fn markdown_no_toca_el_codigo() {
+    let Some(l) = palma() else { return };
+    let t = "# Titulo\n\nUsa `funcion camion` y [el arbol](http://a.es/camion).\n\n```\nestacion\n```\n";
+    let e: Vec<String> = l.revisa(t, true).into_iter().map(|a| a.escrito).collect();
+    assert_eq!(e, ["Titulo", "arbol"]);
+    let t = "---\ntitulo: cancion\n---\n[[Cancion]] y [[Archivo|la cancion]] ![[camion.png]]\n\n> [!note] Un arbol\n> Bien.\n\n==estacion== $camion$ ^bloque-arbol\n\n%% camion %%\n";
+    let e: Vec<String> = l.revisa(t, true).into_iter().map(|a| a.escrito).collect();
+    assert_eq!(e, ["cancion", "arbol", "estacion"]);
+}
+
+#[test]
+fn ajustes() {
+    let Some(mut l) = palma() else { return };
+    let t = "Vivo en españa y uso el flurbo.";
+    assert_eq!(pares(&l, t).len(), 1);
+    l.ajusta(Ajustes { apagadas: ["nombre".to_string()].into(), ..Ajustes::default() });
+    assert!(pares(&l, t).is_empty());
+    l.ajusta(Ajustes { propias: ["estacion".to_string()].into(), ..Ajustes::default() });
+    assert!(pares(&l, "La estacion.").is_empty());
+}
+
+/// Nada de lo que se teclee puede hacer caer el motor.
+#[test]
+fn aguanta() {
+    let Some(l) = palma() else { return };
+    let raro = ["¿", "¡", "\u{301}", "a", "ñ", " ", "\n", "😀", "se", "de", "que", ".", ",", "«", "\u{a0}", "`", "*", "[", "](", "|", "#", "-", "\u{fffc}", "1", "º", "el", "El", "ha", "\u{200d}", "\t", "\r\n", "si", "\"", "https://", "@"];
+    let mut s = 88172645463325252u64;
+    for _ in 0..4000 {
+        let mut t = String::new();
+        for _ in 0..(s % 24) {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            t.push_str(raro[(s % raro.len() as u64) as usize]);
+        }
+        s ^= s << 13;
+        s ^= s >> 7;
+        s ^= s << 17;
+        let n = t.encode_utf16().count();
+        for md in [false, true] {
+            for a in l.revisa(&t, md) {
+                assert!(a.ini < a.fin && a.fin as usize <= n, "{t:?}");
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore]
+fn mira() {
+    let l = palma().unwrap();
+    let t = std::fs::read_to_string(std::env::var("TEXTO").unwrap()).unwrap();
+    for a in l.revisa(&t, true) {
+        println!("{} {} {} {:?}", a.ini, a.regla, a.escrito, a.propuestas);
+    }
+}
+
+/// Un texto sin puntos, una fila de signos y muchas palabras desconocidas no cuestan más que otros del mismo tamaño.
+#[test]
+fn no_se_atasca() {
+    let Some(l) = palma() else { return };
+    let palabras: String = (0..400).map(|i| format!("la casa z{}rato y ", ["am", "ol", "ep", "ir"][i % 4].repeat(1 + i % 3))).collect();
+    for t in ["─".repeat(60_000), "a.".repeat(30_000), "la casa de mi hermano esta muy lejos y el no quiere venir ".repeat(2_000), palabras] {
+        let t0 = std::time::Instant::now();
+        l.revisa(&t, false);
+        assert!(t0.elapsed().as_secs() < 6, "{:?} con {}", t0.elapsed(), &t[..30]);
+    }
+}
+
+/// Los trozos que se apartan como inglés.
+fn ingles(l: &Palma, t: &str) -> Vec<String> {
+    l.revisa_todo(t, true).1.into_iter().map(|x| x.texto).collect()
+}
+
+#[test]
+fn cada_frase_en_su_lengua() {
+    let Some(l) = palma() else { return };
+    for t in ["I recieved your message yesterday.", "She dont like the new house", "Thank you very much for your help!", "The meeting was cancelled because nobody could find the key."] {
+        assert_eq!(ingles(&l, t), [t]);
+        assert!(l.revisa(t, true).is_empty(), "{t}");
+    }
+    for t in ["Ayer hable con tu hermano.", "No me gusta el marketing online", "Me mandas el link del parking?", "El software open source mola", "Haz login con tu password", "Necesito un feedback del meeting", "Hice un screenshot del email", "Los Rolling Stones tocaron «Satisfaction» en Madrid.", "Je ne sais pas ce que tu veux dire.", "Il ragazzo mangia una mela rossa.", "O menino não quer comer a maçã.", "Der Hund schläft unter dem Tisch.", "123 456", "—", ""] {
+        assert!(ingles(&l, t).is_empty(), "{t}: {:?}", ingles(&l, t));
+    }
+}
+
+#[test]
+fn las_dos_lenguas_en_un_parrafo() {
+    let Some(l) = palma() else { return };
+    let t = "Ayer hable con tu hermano 😀. I recieved your message yesterday. She dont know. El sabado vuelvo a casa.";
+    let (a, i) = l.revisa_todo(t, true);
+    assert_eq!(a.iter().map(|x| x.escrito.as_str()).collect::<Vec<_>>(), ["hable", "sabado"]);
+    assert_eq!(i.len(), 1, "las dos frases inglesas van juntas: {i:?}");
+    assert_eq!(i[0].texto, "I recieved your message yesterday. She dont know.");
+    let u: Vec<u16> = t.encode_utf16().collect();
+    let s = i[0].texto.chars().position(|c| c == 'c').unwrap();
+    assert_eq!(u[i[0].sitios[s] as usize], u16::from(b'c'));
+}
+
+#[test]
+fn una_frase_espanola_en_una_nota_inglesa() {
+    let Some(l) = palma() else { return };
+    let en = "The meeting was cancelled because nobody could find the key. We will try again on Monday with the whole team.";
+    let (a, i) = l.revisa_todo(&format!("{en}\n\nAyer hable con tu hermano.\n\n{en}"), true);
+    assert_eq!(a.iter().map(|x| x.escrito.as_str()).collect::<Vec<_>>(), ["hable"]);
+    assert_eq!(i.len(), 2);
+}
+
+#[test]
+fn palabras_imposibles() {
+    let Some(l) = palma() else { return };
+    for t in ["Hoy mariccaonç en la calle.", "mariccaonç", "He escrito sdkfjh sin querer."] {
+        let a = l.revisa(t, false);
+        assert!(a.len() == 1 && a[0].propuestas.is_empty(), "{t}: {a:?}");
+    }
+    for (t, bien) in [("Eso depndde de ti.", "depende"), ("Estoy absolutmnte seguro.", "absolutamente")] {
+        let a = l.revisa(t, false);
+        assert!(a.len() == 1 && a[0].propuestas[0] == bien, "{t}: {a:?}");
+    }
+    for t in ["Se peinaba a la garçon.", "Es el zeitgeist de esta época.", "Uso un webhook en el servidor.", "Pffff, qué calor hace."] {
+        assert!(l.revisa(t, false).is_empty(), "{t}: {:?}", l.revisa(t, false));
+    }
+}
+
+#[test]
+fn dos_lenguas_seguidas_en_minuscula() {
+    let Some(l) = palma() else { return };
+    for (t, en, mal) in [
+        ("Hola, ¿qué tal estás hoy? the meeting is tomorrow at noon.", "the meeting is tomorrow at noon.", None),
+        ("Ayer hable con tu hermano. the meeting is tomorrow at noon and we will see.", "the meeting is tomorrow at noon and we will see.", Some("hable")),
+        ("the meeting is tomorrow at noon and we will see. ayer hable con tu hermano.", "the meeting is tomorrow at noon and we will see.", Some("hable")),
+    ] {
+        let (a, i) = l.revisa_todo(t, false);
+        assert_eq!(i.iter().map(|x| x.texto.trim()).collect::<Vec<_>>(), [en], "{t}");
+        match mal {
+            Some(m) => assert!(a.iter().any(|a| a.escrito == m), "{t}: {a:?}"),
+            None => assert!(a.is_empty(), "{t}: {a:?}"),
+        }
+    }
+}
+
+#[test]
+fn en_un_texto_ingles_no_hay_avisos_de_espanol() {
+    let Some(l) = palma() else { return };
+    let en = "We had a wonderful time last week and the food was great.";
+    for t in ["Paris!", "No!", "Alas!", "Maria Gonzalez", "Consul.", "Total: 25", "Animal hospital"] {
+        for t in [format!("{en}\n\n{t}\n\nSee you soon, and thank you for everything."), format!("{en} {t} {en}")] {
+            assert!(l.revisa(&t, true).is_empty(), "{t}: {:?}", l.revisa(&t, true));
+        }
+    }
+    // Ni dos avisos sobre las mismas letras.
+    for t in ["You have been sailing . . . and we were waiting for you.", "Then we saw the house ,and we went in.", "What do you think about it ?"] {
+        assert!(l.revisa(t, true).is_empty(), "{t}: {:?}", l.revisa(t, true));
+    }
+}
+
+#[test]
+fn palabras_muy_mal_escritas() {
+    let Some(l) = palma() else { return };
+    for (t, bien) in [("El proble4ma es que hubo muchas personas en la fiesta.", "problema"), ("Depen6de de si vienes o no.", "Depende"), ("Me gusta mucho esa cancio4n.", "canción"), ("El probelam es ese.", "problema"), ("Hoy hay una temparatura muy alta.", "temperatura"), ("Han subido dos vide0s hoy.", "vídeos"), ("Tengo muchos prob1emas.", "problemas")] {
+        let a = l.revisa(t, false);
+        assert!(a.iter().any(|a| a.propuestas.first().is_some_and(|p| p == bien)), "{t}: {a:?}");
+    }
+    for t in ["El mp3 y el papel A4 hablan del CO2 y de la covid19.", "Usa el comando /cancio4n ahora.", "La versión «the proble4ma» no.", "El polisulfuro de fenileno es un conductor.", "La proteína histónica se une a la otra.", "Escuchaba música ambient en su casa."] {
+        assert!(l.revisa(t, false).is_empty(), "{t}: {:?}", l.revisa(t, false));
+    }
+}
+
+#[test]
+fn el_ingles_no_ve_lo_intocable() {
+    let mut l = palma();
+    let Some(l) = l.as_mut() else { return };
+    let (_, i) = l.revisa_todo("Please read the page at www.exmaple.com with José before the meeting in Bogotá.", true);
+    assert!(!i[0].texto.contains("exmaple"), "{i:?}");
+    assert!(i[0].buenas.contains(&"José".to_string()) && i[0].buenas.contains(&"Bogotá".to_string()), "{i:?}");
+    l.ajusta(Ajustes { propias: ["zorblat".to_string()].into(), ..Ajustes::default() });
+    assert_eq!(l.revisa_todo("They bought a new zorblat for the kitchen.", true).1[0].buenas.iter().filter(|x| *x == "zorblat").count(), 1);
+    assert!(l.revisa_todo("They bought a new zorblat-check for the kitchen.", true).1[0].buenas.contains(&"zorblat".to_string()));
+    // Quien solo corrige inglés no espera a que la frase esté clara.
+    l.ajusta(Ajustes { solo_ingles: true, ..Ajustes::default() });
+    assert_eq!(ingles(l, "helo world").len(), 1);
+    assert!(ingles(l, "Ayer hablé con tu hermano en la estación.").is_empty());
+}

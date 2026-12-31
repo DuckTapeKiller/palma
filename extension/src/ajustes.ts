@@ -1,11 +1,13 @@
 import { ext } from './ext';
+import { todasLasApagadas, type Lenguas } from './bilingue';
+import { idiomaDe, type Idioma } from './textos';
 import type { Regla } from './tipos';
 
-
-
-export interface Ajustes {
+export interface Ajustes extends Lenguas {
   encendido: boolean;
-  /** Dominios donde Lucio calla. */
+  /** El idioma de los menús; `null` si no se ha elegido: el del navegador. */
+  interfaz: Idioma | null;
+  /** Dominios donde Palma calla. */
   sitios: string[];
   /** Reglas cuyo estado ha cambiado la persona respecto al de fábrica. */
   reglas: Record<string, boolean>;
@@ -15,13 +17,19 @@ export interface Ajustes {
   ignorados: string[];
 }
 
-export const DE_FABRICA: Ajustes = { encendido: true, sitios: [], reglas: {}, palabras: [], ignorados: [] };
+/** Si cambia algo de esto, lo ya revisado no vale. */
+export const CAMBIAN_LOS_AVISOS: (keyof Ajustes)[] = ['reglas', 'palabras', 'es', 'en', 'dialecto', 'variedad'];
+
+export const DE_FABRICA: Ajustes = { encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', interfaz: null, sitios: [], reglas: {}, palabras: [], ignorados: [] };
 const TOPE_IGNORADOS = 2000;
 
 export async function lee(): Promise<Ajustes> {
   const r = await ext.storage.local.get({ ...DE_FABRICA });
   return r as unknown as Ajustes;
 }
+
+/** El idioma en que hablan los menús y los ajustes. */
+export const idioma = (a: Ajustes): Idioma => idiomaDe(a.interfaz, ext.i18n.getUILanguage());
 
 let cola: Promise<unknown> = Promise.resolve();
 /** Los cambios se hacen de uno en uno, para que dos seguidos no se pisen. */
@@ -33,8 +41,11 @@ export function cambia(f: (a: Ajustes) => Partial<Ajustes>): Promise<void> {
   return p;
 }
 
-export function apagadas(reglas: Regla[], a: Ajustes): string[] {
-  return reglas.filter((r) => !(a.reglas[r.id] ?? r.encendida)).map((r) => r.id);
+export function apagadas(reglas: Regla[], a: Ajustes): string {
+  return todasLasApagadas(
+    reglas.filter((r) => !(a.reglas[r.id] ?? r.encendida)).map((r) => r.id),
+    a.reglas,
+  );
 }
 
 export const aprende = (palabra: string): Promise<void> =>

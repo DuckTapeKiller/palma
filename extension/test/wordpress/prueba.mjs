@@ -13,7 +13,7 @@ const aqui = (f) => fileURLToPath(new URL(f, import.meta.url));
 const js = (await build({ entryPoints: [aqui('editor.jsx')], bundle: true, write: false, format: 'esm', define: { 'process.env.NODE_ENV': '"production"', 'process.env.IS_GUTENBERG_PLUGIN': 'false', 'process.env.IS_WORDPRESS_CORE': 'false', 'globalThis.IS_GUTENBERG_PLUGIN': 'false', 'globalThis.IS_WORDPRESS_CORE': 'false', 'globalThis.SCRIPT_DEBUG': 'false' }, loader: { '.css': 'text', '.svg': 'text' }, logLevel: 'error' })).outputFiles[0].contents;
 const s = createServer((q, r) => { if (q.url === '/e.js') r.writeHead(200, { 'content-type': 'text/javascript' }).end(js); else r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end('<!doctype html><html lang="es"><meta charset="utf-8"><title>WordPress</title><style>iframe{width:100%;height:420px;border:0}</style><body><div id="e"></div><script type="module" src="/e.js"></script></body></html>'); });
 await new Promise((f) => { s.listen(0, '127.0.0.1', f); });
-const perfil = mkdtempSync(join(tmpdir(), 'lucio-'));
+const perfil = mkdtempSync(join(tmpdir(), 'palma-'));
 const ext = aqui('../../dist-pruebas/chrome');
 const nav = await chromium.launchPersistentContext(perfil, { executablePath: chrome(), headless: true, viewport: { width: 900, height: 600 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--use-mock-keychain', '--headless=new'], ignoreDefaultArgs: ['--disable-extensions'] });
 let mal = 0;
@@ -24,7 +24,7 @@ try {
   await p.waitForSelector('iframe');
   const m = await (await p.waitForSelector('iframe')).contentFrame();
   await m.waitForSelector('p[contenteditable], [data-type="core/paragraph"]');
-  const hay = () => m.evaluate(() => [...(document.querySelector('lucio-capa')?.shadowRoot.querySelectorAll('.marca') ?? [])].map((x) => { const r = x.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y }; }));
+  const hay = () => m.evaluate(() => [...(document.querySelector('palma-capa')?.shadowRoot.querySelectorAll('.marca') ?? [])].map((x) => { const r = x.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y }; }));
   const espera = async (f, que) => { for (let i = 0; i < 90; i++) { if (await f()) return; await p.waitForTimeout(80); } mal++; await p.screenshot({ path: aqui('../../capturas/mal-wordpress.png') }); assert.fail(`no llegó: ${que}; marcas ${(await hay()).length}; ${await p.evaluate(() => window.modelo())}`); };
   console.log('  marco:', m.url().slice(0, 30));
   const marco = await p.locator('iframe').first().boundingBox();
@@ -34,8 +34,10 @@ try {
     // Según la versión, se edita el bloque o la página entera; en ningún caso puede haber dos marcas en el mismo sitio.
     await espera(async () => { const h = await hay(); return h.length > 0 && h.length <= n && new Set(h.map((y) => `${y.x} ${y.y}`)).size === h.length; }, `hasta ${n} marcas al editar ${sel}`);
     const w = await m.evaluate((d) => { const c = document.createTreeWalker(document.body, 4); while (c.nextNode()) { const i = c.currentNode.data.indexOf(d); if (i >= 0) { const r = document.createRange(); r.setStart(c.currentNode, i); r.setEnd(c.currentNode, i + d.length); const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; } } return null; }, de);
+    // Dos clics seguidos en el mismo sitio serían un doble clic, que selecciona la palabra y no abre la tarjeta.
+    await p.waitForTimeout(600);
     await p.mouse.click(marco.x + w.x, marco.y + w.y);
-    const boton = m.locator('lucio-capa .tarjeta button', { hasText: a }).first();
+    const boton = m.locator('palma-capa .tarjeta button', { hasText: a }).first();
     await boton.waitFor({ timeout: 5000 });
     if (foto) await p.screenshot({ path: aqui(`../../capturas/${foto}.png`) });
     await boton.click();

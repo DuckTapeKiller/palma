@@ -1,6 +1,7 @@
 import codigo from 'incrustado:obrero';
-import { datos, wasm } from 'incrustado:motor';
+import { datos, ingles, languagetool, wasm } from 'incrustado:motor';
 import type { Aviso } from '../../extension/src/tipos';
+import type { Ajustes } from './ajustes';
 import type { Orden, Respuesta } from './obrero';
 
 /** Habla con el hilo donde vive el motor. */
@@ -14,7 +15,7 @@ export class Motor {
   /** `cae` se llama una vez si el hilo deja de servir. */
   constructor(private readonly cae: () => void) {
     const url = URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' }));
-    this.hilo = new Worker(url, { name: 'Lucio' });
+    this.hilo = new Worker(url, { name: 'Palma' });
     URL.revokeObjectURL(url);
     this.listo = new Promise((bien, mal) => {
       this.hilo.onmessage = (e: MessageEvent<Respuesta>) => {
@@ -25,7 +26,7 @@ export class Motor {
           this.falla();
         }
         else {
-          this.esperan.get(r.n)?.(JSON.parse(r.avisos) as Aviso[]);
+          this.esperan.get(r.n)?.(r.avisos);
           this.esperan.delete(r.n);
         }
       };
@@ -34,7 +35,7 @@ export class Motor {
         this.falla();
       };
     });
-    this.manda({ tipo: 'arranca', wasm, datos });
+    this.manda({ tipo: 'arranca', wasm, datos, languagetool, ingles });
   }
 
   private falla(): void {
@@ -47,8 +48,8 @@ export class Motor {
     this.hilo.postMessage(o);
   }
 
-  ajusta(apagadas: string[], propias: string[]): void {
-    this.manda({ tipo: 'ajusta', apagadas: apagadas.join('\n'), propias: propias.join('\n') });
+  ajusta(apagadas: string, a: Ajustes): void {
+    this.manda({ tipo: 'ajusta', apagadas, propias: a.palabras.join('\n'), lenguas: { es: a.es, en: a.en, dialecto: a.dialecto, variedad: a.variedad } });
   }
 
   /** Los avisos, o `null` si el hilo se ha caído. */

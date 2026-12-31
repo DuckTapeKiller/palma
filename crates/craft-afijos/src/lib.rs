@@ -1,8 +1,8 @@
 //! Lector de diccionarios Hunspell (`.aff` y `.dic`) y formas de voseo.
 //!
 //! Código de craft-libs, `crates/proof`, revisión c09cc994 (ArtCraft Team y colaboradores,
-//! MIT o Apache-2.0; ver LICENSE-MIT, LICENSE-APACHE y NOTICE). Cambios de Lucio: solo se conservan
-//! el lector y el voseo, sin el resto de los idiomas ni las sugerencias, que en Lucio trabajan
+//! MIT o Apache-2.0; ver LICENSE-MIT, LICENSE-APACHE y NOTICE). Cambios de Palma: solo se conservan
+//! el lector y el voseo, sin el resto de los idiomas ni las sugerencias, que en Palma trabajan
 //! sobre el diccionario ya compilado.
 #![allow(dead_code)]
 

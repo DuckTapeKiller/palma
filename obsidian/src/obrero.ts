@@ -1,11 +1,42 @@
 // El motor corre aquí, en su propio hilo: por larga que sea la nota, Obsidian no se para.
-import { initSync, Lucio } from '../../motor/lucio_wasm.js';
+import { revisa, type Lenguas } from '../../extension/src/bilingue';
+import type { Aviso } from '../../extension/src/tipos';
+import { Ingles, initSync as abreIngles } from '../../motor/palma_ingles.js';
+import { initSync, Palma } from '../../motor/palma_wasm.js';
 
-export type Orden = { tipo: 'arranca'; wasm: string; datos: string } | { tipo: 'ajusta'; apagadas: string; propias: string } | { tipo: 'revisa'; n: number; texto: string };
-export type Respuesta = { tipo: 'listo' } | { tipo: 'fallo'; que: string } | { tipo: 'avisos'; n: number; avisos: string };
+export type Orden = { tipo: 'arranca'; wasm: string; datos: string; languagetool: string; ingles: string } | { tipo: 'ajusta'; apagadas: string; propias: string; lenguas: Lenguas } | { tipo: 'revisa'; n: number; texto: string };
+export type Respuesta = { tipo: 'listo' } | { tipo: 'fallo'; que: string } | { tipo: 'avisos'; n: number; avisos: Aviso[] };
 
 const hilo = self as unknown as { postMessage(r: Respuesta): void; onmessage: ((e: MessageEvent<Orden>) => void) | null };
-let lucio: Lucio | null = null;
+let palma: Palma | null = null;
+let apagadas = '';
+let lenguas: Lenguas = { es: true, en: true, dialecto: 'GB', variedad: 'ES' };
+
+/** El inglés pesa: se queda comprimido hasta que una nota lo pide. */
+let comprimido = '';
+let ingles: Ingles | null = null;
+let fallos = 0;
+
+async function daIngles(): Promise<Ingles | null> {
+  if (fallos > 3) return null;
+  if (!ingles) {
+    try {
+      abreIngles({ module: (await abre(comprimido)) as Uint8Array<ArrayBuffer> });
+      ingles = new Ingles(lenguas.dialecto);
+      ingles.ajusta(apagadas, lenguas.dialecto);
+    } catch (e) {
+      falla(e);
+    }
+  }
+  return ingles;
+}
+
+/** Sin el inglés, el español se revisa igual. */
+function falla(e: unknown): void {
+  fallos++;
+  ingles = null;
+  console.warn('Palma: el motor de inglés ha fallado.', e);
+}
 
 async function abre(b64: string): Promise<Uint8Array> {
   const crudo = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -23,13 +54,26 @@ hilo.onmessage = (e) => {
 
 async function atiende(o: Orden): Promise<void> {
   if (o.tipo === 'arranca') {
-    const [wasm, datos] = await Promise.all([abre(o.wasm), abre(o.datos)]);
+    const [wasm, datos, languagetool] = await Promise.all([abre(o.wasm), abre(o.datos), abre(o.languagetool)]);
+    comprimido = o.ingles;
     initSync({ module: wasm as Uint8Array<ArrayBuffer> });
-    lucio = new Lucio(datos);
+    palma = new Palma(datos);
+    try {
+      palma.completa(languagetool);
+    } catch {
+      // Sin las reglas de LanguageTool, Palma revisa con lo suyo. El que ha fallado puede haberse quedado a medias.
+      palma = new Palma(datos);
+    }
     hilo.postMessage({ tipo: 'listo' });
   } else if (o.tipo === 'ajusta') {
-    lucio?.ajusta(o.apagadas, o.propias);
+    ({ apagadas, lenguas } = o);
+    palma?.ajusta(apagadas, o.propias, lenguas.en && !lenguas.es, lenguas.variedad);
+    try {
+      ingles?.ajusta(apagadas, lenguas.dialecto);
+    } catch (e) {
+      falla(e);
+    }
   } else {
-    hilo.postMessage({ tipo: 'avisos', n: o.n, avisos: lucio?.revisa(o.texto, true) ?? '[]' });
+    hilo.postMessage({ tipo: 'avisos', n: o.n, avisos: palma ? await revisa(palma, o.texto, true, lenguas, daIngles, falla) : [] });
   }
 }

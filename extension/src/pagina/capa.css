@@ -1,26 +1,38 @@
+/* Los colores salen del logo: noche, hoja, arena y coral. */
 :host {
   all: initial;
-  --papel: #fffdf8;
-  --tinta: #1d2b2a;
-  --suave: #5d6d6a;
-  --raya: #dfe3da;
-  --agua: #14595a;
-  --agua-tinta: #ffffff;
-  --roce: #eef3ec;
-  --grafia: #d2452d;
-  --frase: #2f6fc4;
-  --signo: #b27400;
+  --papel: #f3f8ee;
+  --noche: #16243d;
+  --tinta: #16243d;
+  --suave: #4f5f6d;
+  --raya: #cddbc8;
+  --borde: #16243d;
+  --hoja: #0b7a55;
+  --hoja-viva: #086343;
+  --hoja-tinta: #f3f8ee;
+  --roce: #e0eed9;
+  --sombra: rgb(22 36 61 / 26%);
+  --grafia: #c72a26;
+  --frase: #2563c9;
+  --signo: #a86400;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :host {
-    --papel: #1b2625;
-    --tinta: #eaf0ea;
-    --suave: #a3b3af;
-    --raya: #33423f;
-    --agua: #8fd0c4;
-    --agua-tinta: #0d1c1b;
-    --roce: #263432;
+    --papel: #1b2c49;
+    --noche: #16243d;
+    --tinta: #f6f2e2;
+    --suave: #b4bfd0;
+    --raya: #34486d;
+    --borde: #fff0cf;
+    --hoja: #4fc06a;
+    --hoja-viva: #74d58a;
+    --hoja-tinta: #0d1729;
+    --roce: #28406a;
+    --sombra: rgb(0 0 0 / 50%);
+    --grafia: #ff7a74;
+    --frase: #82b1ff;
+    --signo: #ffb627;
   }
 }
 [hidden] {
@@ -67,110 +79,145 @@
   background-size: 5px 3px;
 }
 .marca.viva {
-  border-radius: 3px;
-  background-color: rgb(63 150 140 / 24%);
+  background-color: rgb(79 192 106 / 30%);
 }
 .tarjeta {
   position: fixed;
   box-sizing: border-box;
-  width: max-content;
-  min-width: 220px;
-  max-width: min(340px, calc(100vw - 16px));
+  width: 372px;
+  max-width: calc(100vw - 16px);
   max-height: calc(100vh - 16px);
   overflow: auto;
-  padding: 12px 12px 8px;
-  border: 1px solid var(--raya);
-  border-radius: 12px;
+  border: 2px solid var(--borde);
   background: var(--papel);
   color: var(--tinta);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 10px 30px rgb(0 0 0 / 18%);
-  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 5px 5px 0 var(--sombra);
+  font: 14px/1.4 "Avenir Next", "Segoe UI", system-ui, sans-serif;
   text-align: left;
   pointer-events: auto;
 }
+.cabeza {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  border-bottom: 2px solid var(--borde);
+}
+/* La columna del logo llega a los bordes, y crece con el mensaje. */
+.logo {
+  display: block;
+  padding: 8px;
+  background: var(--noche);
+}
+.logo svg {
+  display: block;
+}
+.dice {
+  align-self: center;
+  padding: 9px 14px 10px;
+}
 .clase {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 4px;
-  color: var(--suave);
-  font-size: 12px;
-  font-weight: 600;
+  display: inline-block;
+  margin: 0 0 3px;
+  padding-bottom: 3px;
+  color: var(--tinta);
+  font-size: 12.5px;
+  font-weight: 700;
+  background-position: left bottom;
+  background-repeat: repeat-x;
 }
-.clase::before {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--grafia);
-  content: "";
+/* El nombre de la familia lleva el mismo trazo que la palabra en el texto. */
+.clase.grafia {
+  background-image: linear-gradient(45deg, transparent 62%, var(--grafia) 74%, transparent 88%), linear-gradient(135deg, transparent 6%, var(--grafia) 18%, transparent 30%), linear-gradient(135deg, transparent 44%, var(--grafia) 58%, transparent 72%), linear-gradient(45deg, transparent 22%, var(--grafia) 36%, transparent 50%);
+  background-size: 6px 3px;
 }
-.clase.frase::before {
-  background: var(--frase);
+.clase.frase {
+  background-image: linear-gradient(var(--frase), var(--frase));
+  background-size: 100% 2px;
 }
-.clase.signo::before {
-  background: var(--signo);
+.clase.signo {
+  background-image: radial-gradient(circle at 1.5px 1.5px, var(--signo) 1.4px, transparent 1.6px);
+  background-size: 5px 3px;
 }
 .mensaje {
-  margin: 0 0 10px;
-}
-.propuestas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 10px;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 button {
   box-sizing: border-box;
   margin: 0;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  border: 0;
+  border-radius: 0;
   background: none;
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 button:focus-visible {
-  outline: 2px solid var(--agua);
-  outline-offset: 2px;
+  outline: 2px solid var(--borde);
+  outline-offset: -4px;
+}
+.propuestas {
+  display: flex;
+  flex-wrap: wrap;
 }
 .propuestas button {
-  min-height: 32px;
-  padding: 4px 12px;
-  border-color: var(--raya);
-  background: var(--roce);
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-right: 1px solid var(--raya);
+  font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
+  text-align: left;
 }
-.propuestas button:first-child {
-  border-color: var(--agua);
-  background: var(--agua);
-  color: var(--agua-tinta);
+.propuestas button:last-child {
+  border-right: 0;
 }
 .propuestas button:hover {
-  border-color: var(--agua);
+  background: var(--roce);
+}
+/* La primera, la que casi siempre es, ocupa toda la fila. */
+.propuestas button:first-child {
+  flex-basis: 100%;
+  min-height: 48px;
+  border-right: 0;
+  background: var(--hoja);
+  color: var(--hoja-tinta);
+  font-size: 19px;
+}
+.propuestas button:first-child:hover {
+  background: var(--hoja-viva);
+}
+.propuestas button:first-child:focus-visible {
+  outline-color: var(--hoja-tinta);
 }
 .pie {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
-  margin: 0 -6px;
-  padding-top: 6px;
   border-top: 1px solid var(--raya);
 }
+.cabeza + .pie {
+  border-top: 0;
+}
 .pie button {
-  min-height: 28px;
-  padding: 2px 6px;
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 4px 10px;
   color: var(--suave);
   font-size: 12.5px;
+}
+.pie button + button {
+  border-left: 1px solid var(--raya);
 }
 .pie button:hover {
   background: var(--roce);
   color: var(--tinta);
 }
 .nota {
-  margin: 0 0 8px;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--raya);
   color: var(--grafia);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 @media print {
   :host {

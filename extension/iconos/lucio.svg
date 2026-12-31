@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="28" fill="#14595a"/>
-  <!-- Una eñe con un lucio por virgulilla. -->
-  <path d="M42 110V60M42 80C45 66 55 61 65 61C80 61 86 70 86 84V110" fill="none" stroke="#fbfaf4" stroke-width="16"/>
-  <path d="M17 17L35 27C46 16 60 17 72 24C84 31 96 29 113 19C110 38 92 49 73 42C59 37 48 35 37 41L20 51L27 34Z" fill="#f2937c"/>
-  <circle cx="97" cy="31" r="3.200" fill="#14595a"/>
-</svg>

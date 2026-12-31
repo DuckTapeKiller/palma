@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { initSync, reglas } from '../motor/lucio_wasm.js';
+import { initSync, reglas } from '../motor/palma_wasm.js';
 
 const aqui = join(dirname(fileURLToPath(import.meta.url)), '../obsidian');
 const { build } = createRequire(join(aqui, 'package.json'))('esbuild');
@@ -12,10 +12,10 @@ const motor = (f) => readFileSync(join(aqui, '../motor', f));
 const comun = { bundle: true, target: 'es2022', charset: 'utf8', legalComments: 'none', logLevel: 'warning', define: { 'import.meta.url': '""' } };
 
 const obrero = await build({ ...comun, entryPoints: [join(aqui, 'src/obrero.ts')], format: 'iife', write: false, minify: true });
-initSync({ module: motor('lucio_wasm_bg.wasm') });
+initSync({ module: motor('palma_wasm_bg.wasm') });
 const dentro = {
   obrero: `export default ${JSON.stringify(obrero.outputFiles[0].text)};`,
-  motor: ['wasm:lucio_wasm_bg.wasm', 'datos:lucio.dat'].map((x) => x.split(':')).map(([n, f]) => `export const ${n} = "${gzipSync(motor(f), { level: 9 }).toString('base64')}";`).join('\n'),
+  motor: ['wasm:palma_wasm_bg.wasm', 'datos:palma.dat', 'languagetool:languagetool.dat', 'ingles:palma_ingles_bg.wasm'].map((x) => x.split(':')).map(([n, f]) => `export const ${n} = "${gzipSync(motor(f), { level: 9 }).toString('base64')}";`).join('\n'),
   reglas: `export default ${reglas()};`,
 };
 

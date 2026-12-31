@@ -3,31 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>Lucio</title>
+    <title>Palma</title>
     <link rel="stylesheet" href="estilo.css" />
   </head>
   <body>
     <main class="menu">
       <header>
-        <img src="iconos/48.png" width="36" height="36" alt="" />
+        <img src="iconos/palma.svg" width="64" height="64" alt="" />
         <div>
-          <h1>Lucio</h1>
+          <h1><svg viewBox="0 0 29 7" width="87" height="21" shape-rendering="crispEdges" role="img" aria-label="Palma"><path d="M0 0h4v1h-4zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h4v1h-4zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM7 2h3v1h-3zM10 3h1v1h-1zM7 4h4v1h-4zM6 5h1v1h-1zM10 5h1v1h-1zM7 6h4v1h-4zM12 0h2v1h-2zM13 1h1v1h-1zM13 2h1v1h-1zM13 3h1v1h-1zM13 4h1v1h-1zM13 5h1v1h-1zM13 6h2v1h-2zM16 2h3v1h-3zM20 2h2v1h-2zM16 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM16 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM22 6h1v1h-1zM25 2h3v1h-3zM28 3h1v1h-1zM25 4h4v1h-4zM24 5h1v1h-1zM28 5h1v1h-1zM25 6h4v1h-4z"/></svg></h1>
           <p id="estado" class="suave" role="status"></p>
         </div>
       </header>
       <label class="regla">
-        <span>Revisar lo que escribo</span>
-        <span class="suave">En todas las páginas</span>
+        <span data-t="revisa"></span>
+        <span class="suave" data-t="revisaAyuda"></span>
         <input id="encendido" type="checkbox" role="switch" />
       </label>
       <label class="regla">
-        <span>Revisar en esta página</span>
+        <span data-t="aqui"></span>
         <span id="dominio" class="suave"></span>
         <input id="sitio" type="checkbox" role="switch" />
       </label>
       <footer>
-        <p class="suave">Pulsa una palabra subrayada para corregirla, o <kbd id="tecla">Ctrl .</kbd> para ir a la siguiente.</p>
-        <button id="ajustes" type="button">Reglas, diccionario y ajustes</button>
+        <p class="suave"><span data-t="menuAyuda"></span> <kbd id="tecla">Ctrl .</kbd></p>
+        <button id="ajustes" type="button" data-t="abreAjustes"></button>
       </footer>
     </main>
     <script src="menu.js"></script>

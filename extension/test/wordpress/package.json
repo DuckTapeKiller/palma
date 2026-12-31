@@ -1,5 +1,5 @@
 {
-  "name": "lucio-prueba-wordpress",
+  "name": "palma-prueba-wordpress",
   "private": true,
   "type": "module",
   "description": "El editor de bloques de WordPress, solo para probar la extensión.",

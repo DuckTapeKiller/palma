@@ -1,0 +1,12 @@
+[package]
+name = "palma-datos"
+description = "Herramienta que prepara los datos de Palma: diccionario y modelo de contexto. No va dentro de la aplicación."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+craft-afijos = { path = "../craft-afijos" }
+palma-core = { path = "../palma-core" }
+fst = "0.4.7"

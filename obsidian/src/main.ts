@@ -1,12 +1,14 @@
 import type { EditorView } from '@codemirror/view';
-import { type Editor, MarkdownView, Menu, Notice, Plugin, type TFile } from 'obsidian';
+import { type Editor, getLanguage, MarkdownView, Menu, Notice, Plugin, type TFile } from 'obsidian';
 import { apagadas, DE_FABRICA, limpia, orden, PaginaDeAjustes, type Ajustes } from './ajustes';
-import { extension, otraVez, siguiente, type Casa } from './editor';
+import { extension, logo, otraVez, siguiente, type Casa } from './editor';
+import { cuantosAvisos, idiomaDe, noArrancaAqui, texto, type Clave, type Idioma } from '../../extension/src/textos';
+import { reglaQueSeApaga } from '../../extension/src/tipos';
 import { Motor } from './motor';
 
 const TOPE_IGNORADOS = 2000;
 
-export default class LucioPlugin extends Plugin implements Casa {
+export default class PalmaPlugin extends Plugin implements Casa {
   ajustes: Ajustes = DE_FABRICA;
   private motor: Motor | null = null;
   private caidas = 0;
@@ -22,8 +24,7 @@ export default class LucioPlugin extends Plugin implements Casa {
     this.addSettingTab(this.pagina);
 
     this.barra = this.addStatusBarItem();
-    this.barra.addClass('mod-clickable');
-    this.barra.setAttribute('aria-label', 'Lucio, corrector de español');
+    this.barra.addClass('mod-clickable', 'palma-barra');
     this.registerDomEvent(this.barra, 'click', (e) => {
       this.menu(e);
     });
@@ -33,17 +34,35 @@ export default class LucioPlugin extends Plugin implements Casa {
       }),
     );
     this.pintaBarra();
+    this.ordenes();
 
+    // Los datos del motor pesan: se abren cuando Obsidian ya se ve.
+    this.app.workspace.onLayoutReady(() => {
+      if (this.ajustes.encendido) this.arranca();
+    });
+  }
+
+  /** El idioma en que hablan los menús, los ajustes y las órdenes. */
+  get idioma(): Idioma {
+    return idiomaDe(this.ajustes.interfaz, getLanguage());
+  }
+
+  di(k: Clave): string {
+    return texto(this.idioma, k);
+  }
+
+  /** Se vuelven a dar de alta si cambia el idioma: la que ya está se sustituye. */
+  private ordenes(): void {
     this.addCommand({
       id: 'siguiente',
-      name: 'Corregir el siguiente aviso',
+      name: this.di('siguiente'),
       editorCallback: (editor) => {
         this.siguiente(editor);
       },
     });
     this.addCommand({
       id: 'nota',
-      name: 'Revisar o callar esta nota',
+      name: this.di('nota'),
       checkCallback: (mira) => {
         const f = this.app.workspace.getActiveFile();
         if (f?.extension !== 'md') return false;
@@ -53,15 +72,10 @@ export default class LucioPlugin extends Plugin implements Casa {
     });
     this.addCommand({
       id: 'encender',
-      name: 'Encender o apagar en todas las notas',
+      name: this.di('enciende'),
       callback: () => {
-        void this.cambia({ encendido: !this.ajustes.encendido }).then(() => new Notice(this.ajustes.encendido ? 'Lucio está encendido.' : 'Lucio está apagado.'));
+        void this.cambia({ encendido: !this.ajustes.encendido }).then(() => new Notice(this.di(this.ajustes.encendido ? 'haEncendido' : 'haApagado')));
       },
-    });
-
-    // Los datos del motor pesan: se abren cuando Obsidian ya se ve.
-    this.app.workspace.onLayoutReady(() => {
-      if (this.ajustes.encendido) this.arranca();
     });
   }
 
@@ -72,6 +86,7 @@ export default class LucioPlugin extends Plugin implements Casa {
 
   async onExternalSettingsChange(): Promise<void> {
     this.ajustes = limpia(await this.loadData());
+    this.ordenes();
     this.aplica();
     this.pagina?.update();
   }
@@ -87,19 +102,21 @@ export default class LucioPlugin extends Plugin implements Casa {
           this.motor = null;
           this.repite();
         }
-        else new Notice('Lucio se ha parado. Apágalo y vuelve a encenderlo.');
+        else new Notice(this.di('parada'));
       });
       m.listo.catch((e: unknown) => {
-        new Notice(`Lucio no ha podido arrancar: ${e instanceof Error ? e.message : 'error'}`);
+        new Notice(noArrancaAqui(this.idioma, e instanceof Error ? e.message : 'error'));
       });
-      m.ajusta(apagadas(this.ajustes), this.ajustes.palabras);
+      m.ajusta(apagadas(this.ajustes), this.ajustes);
       this.motor = m;
     }
     return this.motor;
   }
 
   async cambia(c: Partial<Ajustes>): Promise<void> {
+    const antes = this.idioma;
     this.ajustes = { ...this.ajustes, ...c };
+    if (this.idioma !== antes) this.ordenes();
     if (c.encendido && this.caidas > 3) {
       this.caidas = 0;
       this.motor = null;
@@ -113,7 +130,7 @@ export default class LucioPlugin extends Plugin implements Casa {
   }
 
   private aplica(): void {
-    this.motor?.ajusta(apagadas(this.ajustes), this.ajustes.palabras);
+    this.motor?.ajusta(apagadas(this.ajustes), this.ajustes);
     this.repite();
     this.pintaBarra();
   }
@@ -141,7 +158,7 @@ export default class LucioPlugin extends Plugin implements Casa {
   }
 
   apaga(regla: string): void {
-    void this.cambia({ reglas: { ...this.ajustes.reglas, [regla]: false } });
+    void this.cambia({ reglas: { ...this.ajustes.reglas, [reglaQueSeApaga(regla)]: false } });
   }
 
   cuenta(vista: EditorView, cuantos: number): void {
@@ -165,41 +182,45 @@ export default class LucioPlugin extends Plugin implements Casa {
   private pintaBarra(): void {
     const v = this.vista();
     const n = v ? (this.cuentas.get(v) ?? 0) : 0;
-    this.barra?.setText(!this.ajustes.encendido ? 'Lucio apagado' : n === 0 ? 'Lucio' : n === 1 ? 'Lucio: 1 aviso' : `Lucio: ${n} avisos`);
+    if (!this.barra) return;
+    this.barra.empty();
+    this.barra.setAttribute('aria-label', this.di('barra'));
+    logo(this.barra, 16);
+    this.barra.createSpan({ text: !this.ajustes.encendido ? this.di('barraApagada') : n === 0 ? 'Palma' : cuantosAvisos(this.idioma, n) });
   }
 
   private siguiente(editor?: Editor): void {
     const v = this.vista(editor);
-    if (v && !siguiente(v)) new Notice('No hay avisos en esta nota.');
+    if (v && !siguiente(v)) new Notice(this.di('sinAvisos'));
   }
 
   private async cambiaNota(f: TFile): Promise<void> {
     let calla = false;
     try {
       await this.app.fileManager.processFrontMatter(f, (p: Record<string, unknown>) => {
-        if (p.lucio === false) delete p.lucio;
+        if (p.palma === false) delete p.palma;
         else {
-          p.lucio = false;
+          p.palma = false;
           calla = true;
         }
       });
     } catch {
-      new Notice('No se han podido cambiar las propiedades de esta nota: están mal escritas.');
+      new Notice(this.di('propiedadesMal'));
       return;
     }
-    new Notice(calla ? 'Lucio no revisará esta nota.' : 'Lucio revisa esta nota.');
+    new Notice(this.di(calla ? 'calla' : 'noCalla'));
   }
 
   private menu(e: MouseEvent): void {
     const m = new Menu();
     const f = this.app.workspace.getActiveFile();
     if (this.ajustes.encendido && f?.extension === 'md') {
-      m.addItem((i) => i.setTitle('Corregir el siguiente aviso').setIcon('arrow-down').onClick(() => { this.siguiente(); }));
-      const calla: unknown = this.app.metadataCache.getFileCache(f)?.frontmatter?.lucio;
-      m.addItem((i) => i.setTitle(calla === false ? 'Revisar esta nota' : 'Callar en esta nota').setIcon('file-text').onClick(() => void this.cambiaNota(f)));
+      m.addItem((i) => i.setTitle(this.di('siguiente')).setIcon('arrow-down').onClick(() => { this.siguiente(); }));
+      const calla: unknown = this.app.metadataCache.getFileCache(f)?.frontmatter?.palma;
+      m.addItem((i) => i.setTitle(this.di(calla === false ? 'notaRevisa' : 'notaCalla')).setIcon('file-text').onClick(() => void this.cambiaNota(f)));
       m.addSeparator();
     }
-    m.addItem((i) => i.setTitle(this.ajustes.encendido ? 'Apagar en todas las notas' : 'Encender').setIcon('power').onClick(() => void this.cambia({ encendido: !this.ajustes.encendido })));
+    m.addItem((i) => i.setTitle(this.di(this.ajustes.encendido ? 'apagaYa' : 'enciendeYa')).setIcon('power').onClick(() => void this.cambia({ encendido: !this.ajustes.encendido })));
     m.showAtMouseEvent(e);
   }
 }

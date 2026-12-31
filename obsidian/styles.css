@@ -1,11 +1,11 @@
-.lucio-marca {
+.palma-marca {
   background-repeat: repeat-x;
   background-position: left 100%;
   cursor: text;
 }
 
 /* Tres familias, tres trazos: para quien no distingue los colores. */
-.lucio-grafia {
+.palma-grafia {
   background-image:
     linear-gradient(45deg, transparent 62%, var(--color-red) 74%, transparent 88%),
     linear-gradient(135deg, transparent 6%, var(--color-red) 18%, transparent 30%),
@@ -14,82 +14,192 @@
   background-size: 6px 3px;
 }
 
-.lucio-frase {
+.palma-frase {
   background-image: linear-gradient(var(--color-blue), var(--color-blue));
   background-size: 100% 2px;
 }
 
-.lucio-signo {
+.palma-signo {
   background-image: radial-gradient(circle at 1.5px 1.5px, var(--color-orange) 1.4px, transparent 1.6px);
   background-size: 5px 3px;
 }
 
-.cm-tooltip.lucio-tarjeta {
+/* Los colores salen del logo: noche, hoja, arena y coral. No dependen del tema, para que la tarjeta se reconozca en todos. */
+.cm-tooltip.palma-tarjeta {
+  --palma-papel: #f3f8ee;
+  --palma-noche: #16243d;
+  --palma-tinta: #16243d;
+  --palma-suave: #4f5f6d;
+  --palma-raya: #cddbc8;
+  --palma-borde: #16243d;
+  --palma-hoja: #0b7a55;
+  --palma-hoja-viva: #086343;
+  --palma-hoja-tinta: #f3f8ee;
+  --palma-roce: #e0eed9;
+  --palma-sombra: rgb(22 36 61 / 26%);
+  --color-red: #c72a26;
+  --color-blue: #2563c9;
+  --color-orange: #a86400;
+
   box-sizing: border-box;
-  width: max-content;
-  max-width: min(340px, 92vw);
-  padding: var(--size-4-3) var(--size-4-3) var(--size-4-1);
-  border: 1px solid var(--text-faint);
-  border-radius: var(--radius-m);
-  background-color: var(--background-primary);
-  color: var(--text-normal);
-  box-shadow: var(--shadow-s);
+  width: 372px;
+  max-width: 92vw;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--palma-borde);
+  border-radius: 0;
+  background-color: var(--palma-papel);
+  color: var(--palma-tinta);
+  box-shadow: 5px 5px 0 var(--palma-sombra);
   font-family: var(--font-interface);
   font-size: var(--font-ui-medium);
-  line-height: var(--line-height-tight);
+  line-height: 1.4;
 }
 
-.lucio-clase {
-  display: flex;
-  align-items: center;
-  gap: var(--size-4-1);
-  margin-bottom: var(--size-2-2);
-  color: var(--text-muted);
+.theme-dark .cm-tooltip.palma-tarjeta {
+  --palma-papel: #1b2c49;
+  --palma-noche: #16243d;
+  --palma-tinta: #f6f2e2;
+  --palma-suave: #b4bfd0;
+  --palma-raya: #34486d;
+  --palma-borde: #fff0cf;
+  --palma-hoja: #4fc06a;
+  --palma-hoja-viva: #74d58a;
+  --palma-hoja-tinta: #0d1729;
+  --palma-roce: #28406a;
+  --palma-sombra: rgb(0 0 0 / 50%);
+  --color-red: #ff7a74;
+  --color-blue: #82b1ff;
+  --color-orange: #ffb627;
+}
+
+.palma-cabeza {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  border-bottom: 2px solid var(--palma-borde);
+}
+
+/* La columna del logo llega a los bordes y crece con el mensaje. */
+.palma-logo {
+  padding: 8px;
+  background-color: var(--palma-noche);
+}
+
+.palma-logo svg,
+.palma-barra svg {
+  display: block;
+}
+
+.palma-dice {
+  align-self: center;
+  padding: 9px 14px 10px;
+}
+
+/* El nombre de la familia lleva el mismo trazo que la palabra en el texto. */
+.palma-clase {
+  display: inline-block;
+  margin-bottom: 3px;
+  padding-bottom: 3px;
+  background-repeat: repeat-x;
+  background-position: left 100%;
   font-size: var(--font-ui-smaller);
-  font-weight: var(--font-semibold);
+  font-weight: 700;
 }
 
-.lucio-clase::before {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--color-red);
-  content: "";
+.palma-mensaje {
+  overflow-wrap: anywhere;
 }
 
-.lucio-de-frase::before {
-  background-color: var(--color-blue);
-}
-
-.lucio-de-signo::before {
-  background-color: var(--color-orange);
-}
-
-.lucio-propuestas,
-.lucio-pie {
+.palma-propuestas,
+.palma-pie {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--size-2-3);
-  margin-top: var(--size-4-2);
 }
 
-.lucio-pie {
-  gap: var(--size-2-1);
-  margin: var(--size-4-2) calc(-1 * var(--size-4-1)) 0;
-  padding-top: var(--size-4-1);
-  border-top: 1px solid var(--background-modifier-border);
-}
-
-.lucio-pie button {
+.palma-tarjeta .palma-propuestas button,
+.palma-tarjeta .palma-pie button {
+  flex: 1 1 auto;
   height: auto;
-  padding: var(--size-2-2) var(--size-4-1);
-  background-color: transparent;
-  color: var(--text-muted);
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
   box-shadow: none;
-  font-size: var(--font-ui-smaller);
+  font-family: inherit;
+  text-transform: none;
 }
 
-.lucio-pie button:hover {
-  background-color: var(--background-modifier-hover);
-  color: var(--text-normal);
+/* Las palabras se proponen con la letra del texto donde van a ir. */
+.palma-tarjeta .palma-propuestas button {
+  justify-content: flex-start;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-right: 1px solid var(--palma-raya);
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.palma-tarjeta .palma-propuestas button:last-child {
+  border-right: 0;
+}
+
+/* La primera, la que casi siempre es, ocupa toda la fila. */
+.palma-tarjeta .palma-propuestas button.palma-primera {
+  flex-basis: 100%;
+  min-height: 48px;
+  border-right: 0;
+  background-color: var(--palma-hoja);
+  color: var(--palma-hoja-tinta);
+  font-size: 19px;
+}
+
+.palma-pie {
+  border-top: 1px solid var(--palma-raya);
+}
+
+.palma-cabeza + .palma-pie {
+  border-top: 0;
+}
+
+.palma-tarjeta .palma-pie button {
+  min-height: 36px;
+  padding: 4px 10px;
+  color: var(--palma-suave);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+}
+
+.palma-tarjeta .palma-pie button + button {
+  border-left: 1px solid var(--palma-raya);
+}
+
+.palma-tarjeta .palma-propuestas button:hover,
+.palma-tarjeta .palma-pie button:hover {
+  background-color: var(--palma-roce);
+  color: var(--palma-tinta);
+}
+
+.palma-tarjeta .palma-propuestas button.palma-primera:hover {
+  background-color: var(--palma-hoja-viva);
+  color: var(--palma-hoja-tinta);
+}
+
+.palma-tarjeta button:focus-visible {
+  outline: 2px solid var(--palma-borde);
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+.palma-tarjeta .palma-propuestas button.palma-primera:focus-visible {
+  outline-color: var(--palma-hoja-tinta);
+}
+
+/* La barra de estado. */
+.palma-barra {
+  gap: 6px;
 }

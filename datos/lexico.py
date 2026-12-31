@@ -1,6 +1,6 @@
-"""Reúne en una tabla lo que Lucio sabe de cada palabra.
+"""Reúne en una tabla lo que Palma sabe de cada palabra.
 uso: python3 -I lexico.py <formas.tsv> <cuenta.tsv> <lex.tsv> <salida.tsv> <spa de UniMorph> <genero.tsv> [lista de rechazadas]
-Entra: las formas de los diccionarios (lucio-datos formas), las veces que sale cada palabra en Wikipedia (lucio-datos cuenta) y
+Entra: las formas de los diccionarios (palma-datos formas), las veces que sale cada palabra en Wikipedia (palma-datos cuenta) y
 las categorías de AnCora, GSD y UniMorph (preparar.py de la primera prueba de tildes).
 Sale: palabra, clase gramatical, frecuencia (log2), origen y, si los textos no dejan duda, género (m, f) y número (s, p). Origen: d diccionario, v solo con «vos», u de UniMorph, x vista en Wikipedia, n nombre propio."""
 import sys,unicodedata,math

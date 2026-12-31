@@ -1,29 +1,36 @@
+/* Los colores salen del logo: noche, hoja, arena y coral. Ninguna esquina redonda, como sus píxeles. */
 :root {
-  --fondo: #e9eee6;
-  --papel: #fbfaf4;
-  --tinta: #1d2b2a;
-  --suave: #56665f;
-  --raya: #d3dbd0;
-  --agua: #14595a;
-  --agua-tinta: #fbfaf4;
-  --roce: #eff3ea;
-  --coral: #c8472f;
+  --fondo: #dfead9;
+  --papel: #f3f8ee;
+  --tinta: #16243d;
+  --suave: #4f5f6d;
+  --raya: #cddbc8;
+  --borde: #16243d;
+  --hoja: #0b7a55;
+  --hoja-viva: #086343;
+  --hoja-tinta: #f3f8ee;
+  --roce: #e0eed9;
+  --coral: #c72a26;
+  --sombra: rgb(22 36 61 / 22%);
   color-scheme: light dark;
   background: var(--fondo);
   color: var(--tinta);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 15px/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #121b1a;
-    --papel: #1b2625;
-    --tinta: #e6ece4;
-    --suave: #a0b1ab;
-    --raya: #31403d;
-    --agua: #8fd0c4;
-    --agua-tinta: #0d1c1b;
-    --roce: #243230;
-    --coral: #f08a72;
+    --fondo: #101b30;
+    --papel: #1b2c49;
+    --tinta: #f6f2e2;
+    --suave: #b4bfd0;
+    --raya: #34486d;
+    --borde: #fff0cf;
+    --hoja: #4fc06a;
+    --hoja-viva: #74d58a;
+    --hoja-tinta: #0d1729;
+    --roce: #28406a;
+    --coral: #ff8a84;
+    --sombra: rgb(0 0 0 / 45%);
   }
 }
 [hidden] {
@@ -38,52 +45,60 @@ body {
   font-size: 15px;
 }
 h1,
-h2 {
+h2,
+h3 {
   margin: 0;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
   text-wrap: balance;
 }
+h1 svg {
+  display: block;
+  fill: currentcolor;
+}
+h3 {
+  color: var(--hoja);
+  font-size: 14px;
+}
 p {
   margin: 0;
-}
-a {
-  color: var(--agua);
 }
 .suave {
   color: var(--suave);
   font-size: 13.5px;
 }
-button {
-  min-height: 36px;
+button,
+select {
+  min-height: 38px;
   padding: 6px 14px;
-  border: 1px solid var(--raya);
-  border-radius: 9px;
-  background: var(--roce);
+  border: 2px solid var(--borde);
+  border-radius: 0;
+  background: var(--papel);
   color: var(--tinta);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 button:hover {
-  border-color: var(--agua);
+  background: var(--roce);
 }
 button.fuerte {
-  border-color: var(--agua);
-  background: var(--agua);
-  color: var(--agua-tinta);
-  font-weight: 600;
+  background: var(--hoja);
+  color: var(--hoja-tinta);
+}
+button.fuerte:hover {
+  background: var(--hoja-viva);
 }
 :focus-visible {
-  outline: 2px solid var(--agua);
+  outline: 2px solid var(--hoja);
   outline-offset: 2px;
 }
 input[type="text"],
 textarea {
   width: 100%;
-  padding: 9px 12px;
-  border: 1px solid var(--raya);
-  border-radius: 9px;
+  padding: 8px 12px;
+  border: 2px solid var(--borde);
+  border-radius: 0;
   background: var(--papel);
   color: var(--tinta);
   font: inherit;
@@ -105,15 +120,20 @@ textarea {
   grid-column: 1;
   white-space: pre-wrap;
 }
+/* Con explicación debajo, la lista queda a la altura de las dos líneas. */
+.regla .suave + select {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
 .regla input {
   position: relative;
   grid-row: 1 / span 2;
   grid-column: 2;
-  width: 42px;
+  width: 44px;
   height: 24px;
   margin: 0;
-  border: 1px solid var(--suave);
-  border-radius: 12px;
+  border: 2px solid var(--borde);
+  border-radius: 0;
   background: transparent;
   appearance: none;
   cursor: pointer;
@@ -122,20 +142,18 @@ textarea {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
+  width: 14px;
+  height: 14px;
   background: var(--suave);
   content: "";
   transition: transform 0.15s;
 }
 .regla input:checked {
-  border-color: var(--agua);
-  background: var(--agua);
+  background: var(--hoja);
 }
 .regla input:checked::after {
-  background: var(--agua-tinta);
-  transform: translateX(18px);
+  background: var(--hoja-tinta);
+  transform: translateX(20px);
 }
 .regla input:disabled {
   opacity: 0.45;
@@ -148,8 +166,8 @@ textarea {
 
 /* La ventanita del botón. */
 .menu {
-  width: 310px;
-  padding: 14px 16px 12px;
+  width: 320px;
+  padding: 0 16px 14px;
   background: var(--papel);
 }
 .menu header,
@@ -159,11 +177,9 @@ textarea {
   gap: 12px;
 }
 .menu header {
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--raya);
-}
-.menu h1 {
-  font-size: 21px;
+  gap: 14px;
+  margin: 0 -16px 4px;
+  border-bottom: 2px solid var(--borde);
 }
 .menu footer {
   display: grid;
@@ -179,19 +195,22 @@ textarea {
 .ajustes {
   display: grid;
   gap: 16px;
-  max-width: 1120px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 20px 16px 32px;
+  padding: 20px 20px 32px;
 }
 .ajustes header {
-  padding: 0 4px;
+  gap: 18px;
+}
+.menu h1 {
+  margin-bottom: 6px;
 }
 .ajustes h1 {
-  font-size: 32px;
+  margin-bottom: 6px;
 }
 .ajustes h2 {
   margin-bottom: 6px;
-  font-size: 20px;
+  font-size: 19px;
 }
 .dos {
   display: grid;
@@ -199,9 +218,9 @@ textarea {
 }
 .caja {
   padding: 16px 18px;
-  border: 1px solid var(--raya);
-  border-radius: 14px;
+  border: 2px solid var(--borde);
   background: var(--papel);
+  box-shadow: 5px 5px 0 var(--sombra);
 }
 #reglas {
   columns: 290px;
@@ -234,8 +253,7 @@ textarea {
   align-items: center;
   max-width: 100%;
   padding-left: 12px;
-  border: 1px solid var(--raya);
-  border-radius: 16px;
+  border: 1px solid var(--borde);
   background: var(--roce);
   overflow-wrap: anywhere;
 }
@@ -244,7 +262,6 @@ textarea {
   min-height: 30px;
   padding: 0 10px 0 8px;
   border: 0;
-  border-radius: 16px;
   background: none;
   color: var(--suave);
 }
@@ -253,8 +270,7 @@ textarea {
 }
 kbd {
   padding: 1px 6px;
-  border: 1px solid var(--raya);
-  border-radius: 5px;
+  border: 1px solid var(--suave);
   background: var(--roce);
   font: 0.9em ui-monospace, Menlo, Consolas, monospace;
 }
@@ -270,10 +286,4 @@ kbd {
   .caja {
     padding: 14px;
   }
-}
-h3 {
-  margin: 0;
-  color: var(--agua);
-  font-size: 13.5px;
-  font-weight: 650;
 }

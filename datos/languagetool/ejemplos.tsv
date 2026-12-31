@@ -1,0 +1,1490 @@
+# regla, bien o mal, frase. De LanguageTool.
+ROMPIDO_ROTO[1]	mal	Se me ha rompido la camisa.
+ROMPIDO_ROTO[2]	mal	El ordenador estaba rompido.
+ROMPIDO_ROTO[3]	mal	Los coches estaban rompidos.
+MOTO_GP[1]	mal	Participa en la categoría de moto gp.
+RELACIONADO_A[1]	mal	Esa canción está relacionada a los Beatles.
+RELACIONADO_A[1]	bien	Esa canción está relacionada con los Beatles.
+RELACIONADO_A[1]	bien	Es relacinado a menudo con el punto medio.
+RELACIONADO_A[1]	bien	Han relacionado a los agujeros negros y su entropía con la teoría de la información.
+RELACIONADO_A[2]	mal	Esa canción está relacionada al amor.
+RELACIONADO_A[2]	bien	Esa canción está relacionada con el amor.
+RESPUESTO[1]	mal	Aún no me ha respuesto.
+RESPUESTO[2]	mal	Su respuesto es absurda.
+RESPUESTO[3]	mal	Piezas de respuesto.
+RESPUESTO[4]	mal	Respuesto
+ENMEDIO[1]	mal	Está enmedio.
+ENMEDIO[1]	mal	Enmedio de la plaza.
+ENMEDIO[1]	bien	Moraleja de Enmedio.
+A_CONTRAPIE[1]	mal	Me pilló a contra pie
+OBEDIENCIA_DEBIDA[1]	mal	La obediencia de vida es una situación en la que una persona tiene la obligación de obedecer a otra.
+LITROS_POR_METRO[1]	mal	10 litros por metros cuadrados
+LITROS_POR_METRO[1]	mal	10 mililitros por centímetros cúbicos
+LITROS_POR_METRO[1]	mal	1000 habitantes por kilómetros cuadrados
+EN_LA_MEDIDA_EN_QUE[1]	mal	Tiene sentido en la medida de que se entienda.
+EN_LA_MEDIDA_EN_QUE[1]	mal	Tiene sentido en medida de que se entienda.
+EN_LA_MEDIDA_EN_QUE[1]	mal	Tiene sentido en medida que se entienda.
+EN_LA_MEDIDA_EN_QUE[1]	mal	Tiene sentido en medida en que se entienda.
+AL_IGUAL_QUE[1]	mal	Lo hizo al igual de Corea.
+AL_IGUAL_QUE[1]	bien	Al igual a mi papito y mis hermanos
+AL_IGUAL_QUE[1]	bien	Lo hizo al igual a otros.
+AL_IGUAL_QUE[2]	mal	Lo hizo al igual del otro.
+AL_IGUAL_QUE[3]	mal	Lo hizo al igual a lo que hizo el otro.
+HOLA_QUE_TAL[1]	mal	hola que tal, amigos?
+HOLA_QUE_TAL[1]	mal	hola que tal estás amigo?
+HOLA_QUE_TAL[2]	mal	hola que tal amigos?
+HOLA_QUE_TAL[3]	mal	hola que tal.
+HOLA_QUE_TAL[4]	mal	hola que tal
+HOLA_QUE_TAL[5]	mal	hola que tal amigos?
+HOLA_COMO_ESTAS[1]	mal	"Ola como estais?
+HOLA_COMO_ESTAS[1]	bien	¡Hola! ¿Cómo estás?
+HOLA_COMO_ESTAS[1]	bien	Hola, ¿cómo estáis?
+HOLA_COMO_ESTAS[2]	mal	"Ola como estais amigos?
+HOLA_COMO_ESTAS[2]	mal	"Ola, ¿cómo estas Jorge?
+HOLA_COMO_ESTAS[3]	mal	"Ola como estais hoy?
+HOLA_COMO_ESTAS[3]	mal	"Ola, ¿cómo estas ahora?
+HOLA_COMO_ESTAS[4]	mal	"Ola como estais, amigos?
+HOLA_COMO_ESTAS[4]	mal	"Ola, ¿cómo estas, Jorge?
+HOLA_COMO_ESTAS[5]	mal	"Como estais amigos?
+HOLA_COMO_ESTAS[5]	mal	¿Cómo estas Jorge?
+HOLA_COMO_ESTAS[5]	mal	¿Cómo esta, Jorge?
+HOLA_COMO_ESTAS[5]	bien	¿Cómo está hecho?
+HOLA_COMO_ESTAS[5]	bien	¿Cómo está diseñado?
+HOLA_COMO_ESTAS[6]	mal	"Ola como estais queridos amigos
+HOLA_COMO_ESTAS[6]	mal	"Ola, ¿cómo estas amigo Jorge
+HOLA_COMO_ESTAS[6]	bien	Hola, ¿cómo estás, amigo Jorge?
+HOLA_COMO_ESTAS[7]	mal	"Ola como estais amigos
+HOLA_COMO_ESTAS[7]	mal	"Ola, ¿cómo estas Jorge
+HOLA_COMO_ESTAS[7]	bien	Hola, ¿cómo estás, Jorge?
+HOLA_COMO_ESTAS[8]	mal	"Ola como estais, queridos amigos
+HOLA_COMO_ESTAS[8]	mal	"Ola, ¿cómo estas, amigo Jorge
+HOLA_COMO_ESTAS[8]	bien	Hola, ¿cómo estás, amigo Jorge?
+HOLA_COMO_ESTAS[9]	mal	"Ola como estais, amigos
+HOLA_COMO_ESTAS[9]	mal	"Ola, ¿cómo estas, Jorge
+HOLA_COMO_ESTAS[9]	bien	Hola, ¿cómo estás, Jorge?
+HOLA_COMO_ESTAS[10]	mal	Hola amigo como estas?
+HOLA_COMO_ESTAS[10]	mal	Hola amigo como esta?
+HOLA_COMO_ESTAS[10]	mal	Hola amigo como esta hoy?
+HOLA_COMO_ESTAS[10]	mal	Hola, amigos como están hoy?
+HOLA_COMO_ESTAS[10]	bien	¿Quieres manzanas verdes como estas?
+HOLA_COMO_ESTAS[10]	bien	¿Quieres manzanas verdes, como estas?
+HOLA_COMO_ESTAS[10]	bien	¿Te gustan las naranjas como estas?
+HOLA_COMO_ESTAS[10]	bien	¿Quieres una manzana como esta?
+HOLA_COMO_ESTAS[10]	bien	¿No se puede dejar como está?
+HOLA_COMO_ESTAS[10]	bien	¿No se pueden dejar ahora como están?
+HOLA_COMO_ESTAS[11]	mal	Ola, Juan!
+HOLA_COMO_ESTAS[11]	mal	¿Ola, qué tal, Juan?
+HOLA_COMO_ESTAS[11]	mal	"¿Ola, quién es?"
+HOLA_COMO_ESTAS[11]	mal	¡Ola, quien va!
+HOLA_COMO_ESTAS[11]	mal	¡Ola!
+HOLA_COMO_ESTAS[12]	mal	ola como estas
+HOLA_COMO_ESTAS[12]	mal	hola como estas
+HOLA_COMO_ESTAS[12]	bien	Hola, ¿cómo estás, Pedro?
+HOLA_COMO_ESTAS[12]	bien	Hola, ¿cómo están ustedes?
+HOLA_COMO_ESTAS[12]	bien	Hola, ¿cómo están todos?
+VALLA_VAYA[1]	mal	Cuando valla a comprar, coja la lista.
+VALLA_VAYA[2]	mal	Cuando vallas a comprar, coge la lista.
+VALLA_VAYA[3]	mal	En el caso de que vallas a comprar, coge la lista.
+VALLA_VAYA[4]	mal	para que lo vallan desarrollando
+HACE_UN_MES_ATRAS[1]	mal	Hace un mes atrás no se conocía.
+HACE_UN_MES_ATRAS[1]	mal	hace dos años atrás
+HACE_UN_MES_ATRAS[2]	mal	Hace exactamente un mes atrás no se conocía.
+HACE_UN_MES_ATRAS[3]	mal	Hace un mes y medio atrás no se conocía.
+HACE_UN_MES_ATRAS[3]	mal	hace dos semanas y media atrás
+DHONDT[1]	mal	La regla d'Hondt.
+DHONDT[1]	mal	La regla d'Hont.
+DHONDT[1]	mal	La regla de Hondt.
+DHONDT[1]	bien	La fórmula D'Hondt.
+A_PUNTO_DE[1]	mal	Estaba apunto de llegar.
+A_PUNTO_DE[1]	mal	Estaba todo apunto de llegar.
+A_PUNTO_DE[1]	bien	Apunto de manera inmediata
+A_PUNTO_DE[1]	bien	Me apunto de voluntario.
+A_PUNTO_DE[2]	mal	Lo tengo apunto de caramelo.
+A_PUNTO_DE[3]	mal	Quiero ponerlo apunto.
+A_PUNTO_DE[3]	mal	Aún no estaba apunto.
+A_PUNTO_DE[3]	mal	La puesta apunto.
+TAL_ES_ASI[1]	mal	Tal es así que los resultados fueron positivos.
+ALTO_CARGO[1]	mal	La alta cargo del gobierno.
+TIRA_AFLOJA[1]	mal	los tiras y aflojas
+CONTRA_MAS[1]	mal	Seguro que contra más estudias, más aprendes
+CONTRA_MAS[1]	bien	Cuanto más insistas, menos caso te haré.
+SIN_ECUANIME[1]	mal	Para aprobar, la condición sin ecuánime es obtener un 5.
+SIN_ECUANIME[1]	bien	Es condición sine qua non tener permiso para entrar en el local.
+MANDELA[1]	mal	Mandela a nuestra dirección de correo.
+EMPECE[1]	mal	Empece a pensarlo.
+COLERA[1]	mal	El colera hizo estragos
+ANIMO[1]	mal	Daría animo a todos.
+ANIMO[1]	mal	Daría también animo a los demás.
+LA_MATRICULA[1]	mal	La matricula ha aumentado.
+LA_MATRICULA[1]	bien	Su familia la matricula en la escuela.
+PRORROGA[1]	mal	Prorroga de tiempo.
+CELEBRE[1]	mal	Fue el más celebre.
+CELEBRE[3]	mal	Celebre por su locura.
+CELEBRE[3]	bien	Que celebre de forma espotánea la victoria.
+CELEBRE[3]	bien	Que se celebre por su parte
+TERMINO[1]	mal	Hubo que poner termino a aquello.
+TERMINO[1]	mal	Hubo que poner lamentable termino a aquello.
+TERMINO[2]	mal	No había termino medio.
+PIO[1]	mal	Es un personaje muy pio.
+PIO[1]	bien	El gorrión pio.
+PRACTICA[1]	mal	Practica núm. 12
+PRACTICA[1]	mal	Practicas
+PRACTICA[1]	mal	Teoría y practica.
+PRACTICA[1]	bien	Si lo practicas mucho, lo conseguirrás.
+PRACTICA[1]	bien	Si practicas mucho, lo conseguirrás.
+PRACTICA[1]	bien	Si practicas, le cogerás el tranquillo tarde o temprano.
+PRACTICA[1]	bien	Se practica con intensidad.
+PRACTICA[1]	bien	Entrena y practica escalada en hielo 
+PRACTICA[1]	bien	Practica esquí con la familia. 
+PRACTICA[1]	bien	Habitualmente practica yoga. 
+PRACTICA[1]	bien	Practica igualmente el judo. 
+PRACTICA[1]	bien	Practica también la caza. 
+PRACTICA[1]	bien	Después practica y registra este comportamiento.
+PRACTICA[1]	bien	Es vegetariano y practica y enseña meditación trascendental.
+PRACTICA[1]	bien	También practica snowboarding.
+PRACTICA[1]	bien	Así practicas.
+PRACTICA[1]	bien	Practica tú misma.
+PRACTICA[1]	bien	Las maquinaciones ue la Iglesia practica a nivel mundial.
+PRACTICA[1]	bien	¿Qué clase de deportes practicas?
+PRACTICA[1]	bien	Soy la primera que no practico para nada este estilo.
+REPUBLICA[1]	mal	Republica Checa
+CIRCULO[1]	mal	En un amplio circulo a Madrid.
+INTIMA[1]	mal	Fue una ceremonia intima.
+INTIMA[1]	bien	¿Con qué monstruos intima allá, en las profundidades?
+INTIMA[2]	mal	Es una mirada intima al futuro.
+LIDERES[1]	mal	Lideres del campeonato.
+LEGITIMA[1]	mal	Hija legitima.
+LEGITIMA[2]	mal	Legitima defensa.
+VIVIDAMENTE[1]	mal	Lo sentimos vividamente.
+RELATIVOS_SIN_TILDE[1]	mal	No tengo a nadie en quién confiar.
+RELATIVOS_SIN_TILDE[3]	mal	No hay lugar por dónde comenzar.
+RELATIVOS_SIN_TILDE[3]	bien	Nunca le diré a nadie dónde he escondido el tesoro.
+RELATIVOS_SIN_TILDE[3]	bien	No quiero que encuentre nadie dónde enterramos el tesoro.
+RELATIVOS_SIN_TILDE[4]	mal	Depende de la fecha cuándo empiece.
+RELATIVOS_SIN_TILDE[4]	bien	¿Y las mayúsculas en los días de la semana para cuándo?
+RELATIVOS_SIN_TILDE[5]	mal	Depende del modo cómo se haga.
+QUIEN_TILDE[1]	mal	¿Quienes son?
+QUIEN_TILDE[1]	mal	¿Pero para quien es?
+QUE_TILDE1[2]	mal	¿Para que sirve?
+QUE_TILDE1[2]	mal	¿Y de que servirá?
+QUE_TILDE1[2]	mal	¿Por que has venido?
+QUE_TILDE1[2]	mal	¿Pero que le pasará a María mientras yo no esté?, dijo Georgina con ansiedad.
+QUE_TILDE1[2]	mal	¿En que te podemos ayudar?
+QUE_TILDE1[2]	mal	¿En que te podríamos ayudar?
+QUE_TILDE1[2]	mal	¿Con que nombre quieres ser llamado?
+QUE_TILDE1[2]	bien	¡Que te diviertas!
+QUE_TILDE1[2]	bien	¿A que no?
+QUE_TILDE1[2]	bien	¿Que cuántos tengo?
+QUE_TILDE1[2]	bien	¿A que hoy hace viento?
+QUE_TILDE1[2]	bien	¡Que te diviertas!
+QUE_TILDE1[2]	bien	¿A que no?
+QUE_TILDE1[2]	bien	Tom es muy popular, ¿a que sí? 
+QUE_TILDE1[2]	bien	¿A que te he hecho reír?
+QUE_TILDE1[2]	bien	¿Para que Millet y Montull hagan negocios desde el Palau de Barcelona?
+QUE_TILDE1[2]	bien	¿Y que le funcione?
+QUE_TILDE1[2]	bien	¿Hasta que se case?
+QUE_TILDE1[2]	bien	¿Con que esta era la felicidad, eh?
+QUE_TILDE1[3]	mal	No saben de que Esperanza se trata.
+QUE_TILDE1[4]	mal	No sé a que estás esperando.
+QUE_TILDE1[4]	mal	No sabe de que le hablas.
+QUE_TILDE1[4]	mal	Me pregunto con que ideas vendrá.
+QUE_TILDE1[4]	mal	Sé de que pie cojean.
+QUE_TILDE1[4]	bien	No lo supe hasta que leí el periódico.
+QUE_TILDE1[4]	bien	Lo sabe desde que es adulto.
+QUE_TILDE1[5]	mal	No sé que hacer ahora mismo.
+QUE_TILDE1[5]	mal	Ya no sabe que hacer para tener notoriedad.
+QUE_TILDE1[5]	bien	Sabe que partir de una única forma lo conduce necesariamente a la uniformidad.
+QUE_TILDE1[6]	mal	No sé que pensaría él.
+QUE_TILDE1[6]	mal	No sé que pensaría.
+QUE_TILDE1[6]	mal	¿Alguien sabe que pasó?
+QUE_TILDE1[6]	mal	No sé que pensaría él.
+QUE_TILDE1[6]	bien	No hay duda que dicha causa se encuentra abierta.
+QUE_TILDE1[6]	bien	Todos los delegados sabían que debían debatirlo.
+QUE_TILDE1[6]	bien	Sabe que tiene que correr más rápido que el león.
+QUE_TILDE1[6]	bien	Ya sé que traes buenas noticias.
+QUE_TILDE1[6]	bien	Tom sabía que estaría allí.
+INTERROGATIVOS_CON_TILDE_OS[1]	mal	¿Cuando vendrás?
+INTERROGATIVOS_CON_TILDE_OS[1]	mal	¿Para cuando lo quieres?
+INTERROGATIVOS_CON_TILDE_OS[1]	mal	¿Y de cuales se trata?
+INTERROGATIVOS_CON_TILDE_OS[1]	mal	¿Por cuanto lo vendes?
+INTERROGATIVOS_CON_TILDE_OS[3]	mal	¿Como?
+INTERROGATIVOS_CON_TILDE_OS[3]	bien	¿Como estas?
+EXCLAMATIVOS_TILDE[2]	mal	¡Que grande que es!
+EXCLAMATIVOS_TILDE[2]	mal	¡Pero que bonito!
+EXCLAMATIVOS_TILDE[2]	mal	¡Con que seriedad se comporta!
+EXCLAMATIVOS_TILDE[2]	mal	¡Que ruido extraño!
+EXCLAMATIVOS_TILDE[2]	bien	¡Que te diviertas!
+EXCLAMATIVOS_TILDE[2]	bien	¡Que venga pronto!
+EXCLAMATIVOS_TILDE[2]	bien	¡Que empieze ya!
+EXCLAMATIVOS_TILDE[2]	bien	¡Que viva la república!
+EXCLAMATIVOS_TILDE[2]	bien	¡Que Dios afeite a la reina!
+EXCLAMATIVOS_TILDE[2]	bien	¡A que no!
+EXCLAMATIVOS_TILDE[2]	bien	¡Que Dios nos ayude!
+EXCLAMATIVOS_TILDE[2]	bien	¡Que Dios salve la reina!
+EXCLAMATIVOS_TILDE[2]	bien	¡Que Dios derrame sus bendiciones sobre esta familia!
+EXCLAMATIVOS_TILDE[2]	bien	El ladrón entró en la casa bajo el manto de la noche.
+EXCLAMATIVOS_TILDE[3]	mal	¡Que estúpido es!
+EXCLAMATIVOS_TILDE[3]	mal	¡Que bonito es!
+EXCLAMATIVOS_TILDE[3]	mal	¡Que suerte tienes!
+EXCLAMATIVOS_TILDE[4]	mal	¡Cuan grande que es!
+EXCLAMATIVOS_TILDE[4]	mal	¡Pero cuan bonito!
+EXCLAMATIVOS_TILDE[5]	mal	¡Como me gusta!
+EXCLAMATIVOS_TILDE[5]	mal	¡Pero como me gusta!
+EXCLAMATIVOS_TILDE[5]	mal	¡Pero como no le va a gustar!
+EXCLAMATIVOS_TILDE[5]	mal	Ay, ¡como era de niña!
+EXCLAMATIVOS_TILDE[5]	bien	¡Como si no la conocieras!
+EXCLAMATIVOS_TILDE[5]	bien	¡Como siempre, has oído mal!
+EXCLAMATIVOS_TILDE[5]	bien	¡Como yo pensaba, estaban equivocados!
+EXCLAMATIVOS_TILDE[5]	bien	¡Como se lo digo!
+EXCLAMATIVOS_TILDE[5]	bien	¡Como le he dicho!
+QUE_TILDE2[1]	mal	Quiero saber a cambio de que.
+QUE_TILDE2[2]	mal	Yo que sé, no me gusta nada.
+QUE_TILDE2[2]	mal	¿Y tú que cuentas?
+QUE_TILDE2[2]	bien	¿Y bien, Antonio, qué tiene usted que decir?
+QUE_TILDE2[10]	mal	No sabía que pensar de él.
+QUE_TILDE2[10]	mal	Debería decidir que hacer con él.
+QUE_TILDE2[10]	mal	Ella no sabía que regalarle a los niños para la navidad.
+QUE_TILDE2[10]	mal	Tom debe decidir que hacer en seguida.
+QUE_TILDE2[10]	bien	No sabía que mostrar la papeleta constituye un delito menos grave. 
+QUE_TILDE2[10]	bien	Los vendedores saben que vender a través de Amazon les reporta beneficios.
+QUE_TILDE2[10]	bien	¿Sabías que cambiarte el nombre de hecho es posible?
+QUE_TILDE2[10]	bien	Sé que bajar música del Internet sin pagar está mal.
+QUE_TILDE2[11]	mal	No sabía que sería capaz de hacer.
+QUE_TILDE2[11]	bien	No quería ni pensar que le gustaría.
+QUE_TILDE2[11]	bien	No sabía que sería capaz de hacerlo.
+QUE_TILDE2[11]	bien	No quería ni pensar que tendría que hacerlo
+QUE_TILDE2[11]	bien	Sabes que haría cualquier cosa para ayudarte. 
+QUE_TILDE2[11]	bien	Sabía que te enfadarías.
+QUE_TILDE2[11]	bien	Pienso que seré capaz de lidiar con eso.
+QUE_TILDE2[11]	bien	Pienso que seré capaz de lidiarlo.
+QUE_TILDE2[11]	bien	¿Por qué rechazas la ayuda que sabes que te darían?
+QUE_TILDE2[11]	bien	¿Por qué ha pensado que querría dejarle?
+QUE_TILDE2[11]	bien	¡Cuando pienso que podríamos haber hecho el camino juntos!
+QUE_TILDE2[13]	mal	Que más da.
+QUE_TILDE2[14]	mal	Que va.
+QUE_TILDE2[15]	mal	No sabe que tiene que ver con aquello.
+QUE_TILDE2[16]	mal	Me gustaría saber a que viene todo esto.
+QUE_TILDE2[16]	mal	¡A que esperas.
+QUE_TILDE2[16]	mal	Ya te puedes imaginar a que me refiero.
+QUE_TILDE2[16]	mal	¿A que viene todo esto?
+QUE_TILDE2[16]	bien	Los arrendamientos de bienes efectuados por las Entidades a que se refiere el presente apartado.
+QUE_TILDE2[16]	bien	Estoy seguro de que vendrá.
+QUE_TILDE2[16]	bien	¿A que lo he hecho yo?
+QUE_TILDE2[16]	bien	Si te quieres asegurar de que estás haciendo la mejor compra, ven aquí.
+QUE_TILDE2[16]	bien	Nos informaron de que vendrían.
+QUE_TILDE2[16]	bien	No puedes esperar a que venga la inspiración. 
+QUE_TILDE2[17]	mal	Quíen era, en que o cómo influía.
+QUE_TILDE2[17]	mal	Sin desconocer en que y cuanto nos afecta.
+QUE_TILDE2[17]	bien	Tenemos que llevarle al hospital antes de que sea demasiado tarde.
+QUE_TILDE2[17]	bien	Llegó a la conclusión de que ni siquiera el anime era lo suficientemente expresivo.
+QUE_TILDE2[18]	mal	Que y cómo influía.
+QUE_TILDE2[20]	mal	¿Y ahora que?
+QUE_TILDE2[22]	mal	¿Y esto que es?
+QUE_TILDE2[22]	mal	¿Tú que miras?
+QUE_TILDE2[22]	mal	¿Y ahora que pasa?
+QUE_TILDE2[22]	mal	¿Ustedes que hacen?
+QUE_TILDE2[22]	bien	¿Y qué crees que es?
+QUE_TILDE2[22]	bien	¿Y quién metería la mano, dados los tiempos que corren?
+QUE_TILDE2[22]	bien	¿Quieres que conteste?
+QUE_TILDE2[22]	bien	¿Hay algo que podamos hacer? 
+QUE_TILDE2[22]	bien	¿De verdad que quieres ir?
+QUE_TILDE2[22]	bien	¿Algo más que necesite?
+QUE_TILDE2[22]	bien	¿Tú sí que lo harás?
+QUE_TILDE2[27]	mal	No he sabido que decir en este caso.
+QUE_TILDE2[27]	mal	No voy a saber que decir en este caso.
+QUE_SIN_TILDE[1]	mal	La persona de la qué te hablé.
+QUE_SIN_TILDE[1]	bien	No me preocupa nada el qué dirán.
+QUE_SIN_TILDE[2]	mal	El personaje del qué no se habla
+QUE_SIN_TILDE[2]	bien	No hay que preocuparse del qué dirán.
+QUIEN[1]	mal	Yo no sé quien lo hizo.
+QUIEN[1]	mal	No sabía quienes lo hicieron.
+QUIEN[1]	bien	Yo no soy quien lo ha dicho.
+QUIEN[2]	mal	No sé a quien estás esperando.
+QUIEN[2]	mal	No sabe de quien le hablas.
+QUIEN[2]	mal	Me pregunto con quien vendrá.
+QUE_TAL[1]	mal	Hola que tal estás, Juan?
+QUE_TAL[1]	bien	¿Te parece bien que tal persona se comporte así?
+QUE_TAL[1]	mal	Hola que tal?
+QUE_TAL[1]	bien	¿Crees que tal vez es más económico?
+INTERROGATIVAS_INDIRECTAS[2]	mal	No importa el qué sino el cuanto.
+INTERROGATIVAS_INDIRECTAS[3]	mal	No importa el qué sino el cuando.
+INTERROGATIVAS_INDIRECTAS[4]	mal	No importa el qué sino el como.
+INTERROGATIVAS_INDIRECTAS[5]	mal	No importa el qué sino el donde.
+INTERROGATIVAS_INDIRECTAS[6]	mal	No importa el qué sino el adonde.
+INTERROGATIVAS_INDIRECTAS[7]	mal	No importa el que sino el cuándo.
+INTERROGATIVAS_INDIRECTAS[8]	mal	No importa el cuándo sino el que.
+SE_FIE[1]	mal	No hay nadie que se fie de él
+SE_FIE[2]	mal	Necesitamos que él guie.
+SE_FIE[3]	mal	Necesitamos que él nos guie.
+SE[1]	mal	Se té han caído las llaves.
+SE[8]	mal	Pueden se compensados.
+SE[10]	mal	Lo que se dado en llamar educación.
+SE[11]	mal	Hoy es el día se mi cumpleaños.
+SE[13]	mal	Lo se como la palma de mi mano.
+SE[14]	mal	No se como hacerlo.
+CONTINUA[1]	mal	El cliente no continua con el proceso.
+CONTINUA[3]	mal	Se continua igual.
+CONTINUA[3]	mal	Se perpetua igual.
+CONTINUA[3]	mal	Él lo continua.
+CONTINUA[3]	bien	La continua tensión.
+CONTINUA[7]	mal	Si continuas así, apaga el ordenador.
+CONTINUA[7]	mal	¿Continuas enfadado?
+CONTINUA[7]	bien	Las continuas interrupciones del servicio.
+SABIA[1]	mal	Se sabia igual.
+SABIA[1]	mal	¿Lo sabias?
+SABIA[1]	bien	Has tomado una sabia decisión.
+SABIA[1]	bien	Mientras esté en las sabias manos de Juan.
+AMPLIA[2]	mal	Amplia su oferta.
+AMPLIA[2]	mal	¿Quién amplia la oferta?
+AMPLIA[2]	bien	El ateísmo es, en un sentido amplio, la no creencia en deidades.
+AMPLIA[2]	bien	Hay una amplia armonía.
+AMPLIA[2]	bien	Las hojas de Agathis son opuestas y amplias.
+AMPLIA[2]	bien	el antibiótico de amplio espectro azitromicina
+AMPLIA[2]	bien	con una oferta de actividades amplia
+AMPLIA[2]	bien	con piscina, ascensor, balcón amplio.
+AMPLIA[2]	bien	con un marco de unidad amplio pero que tiene características muy fuertes
+TENIA[1]	mal	Se tenia que hacer.
+TENIA[1]	mal	Él lo tenia.
+TENIA[1]	bien	La tenia es un gusano platelminto.
+TENIA[2]	mal	Lo tenias que hacer.
+TENIA[2]	bien	Las tenias son un gusano plateminto.
+SALIO[1]	mal	Se salia de la carretera.
+SALIO[2]	mal	Se salio de la carretera.
+SERA[2]	mal	Seras lo que quieras.
+VENIA[1]	mal	Venia de lejos.
+VENIA[1]	bien	Con la venia, señoria.
+COMO[1]	mal	Tales cómo estos.
+COMO[2]	mal	No me gustan tanto cómo aquellos.
+CUAL_SIN_TILDE[1]	mal	hecho por el cuál se ha llegado a consolidar.
+CUAL_SIN_TILDE[1]	mal	El país del cuál vengo.
+CUAL_SIN_TILDE[1]	mal	Documentos a los cuáles ha tenido acceso.
+CUAL_SIN_TILDE[1]	mal	Lo cuál es muy importante.
+CUAL_SIN_TILDE[1]	bien	¿Cuál es la respuesta correcta?
+CUAL_SIN_TILDE[3]	mal	En tal o cuál situación.
+CUAL_CON_TILDE[1]	mal	El sistema según él cual pueden reconocerse cinco periodos.
+CUAL_CON_TILDE[2]	mal	El significado de cual es incierto.
+CUAL_CON_TILDE[3]	mal	La situación en cual vivimos.
+DIACRITICS_OTHERS[1]	mal	Se esta bien aquí.
+DIACRITICS_OTHERS[1]	mal	Se le esta cayendo.
+DIACRITICS_OTHERS[1]	mal	Se lo estas facilitando.
+DIACRITICS_OTHERS[2]	mal	Cuando se este bien aquí.
+DIACRITICS_OTHERS[2]	mal	Cuando se le esten cayendo.
+DIACRITICS_OTHERS[3]	mal	¿No lo esta?
+DIACRITICS_OTHERS[4]	mal	Cuando los esten haciendo.
+DIACRITICS_OTHERS[5]	mal	Son condiciones limite.
+DIACRITICS_OTHERS[5]	bien	Que limite las condiciones.
+DIACRITICS_OTHERS[6]	mal	Vídeo, musica.
+DIACRITICS_OTHERS[6]	bien	Sergio musica una traducción de la Biblioa.
+DIACRITICS_OTHERS[6]	bien	Sergio musica un bello poema.
+DIACRITICS_OTHERS[6]	bien	Dramma per musica
+DIACRITICS_OTHERS[7]	mal	Soy musico.
+DIACRITICS_OTHERS[7]	bien	Musico una traducción.
+DIACRITICS_OTHERS[7]	bien	Musico un bonito poema.
+PAGINA[8]	mal	Copia las paginas 3 y 4.
+PAGINA[8]	mal	Pagina 34.
+PAGINA[8]	bien	Este libro lo pagina con el programa de edición.
+PAGINA[8]	bien	Se pagina al final del diseño.
+LIQUIDA[9]	mal	Liquida quiere decir cuantificable.
+LIQUIDA[9]	mal	Eso quiere decir liquido.
+LIQUIDA[9]	bien	Ahora liquido la deuda.
+LIQUIDA[9]	bien	Le liquidas las deudas.
+GRAFICO[10]	mal	La tarjeta grafica.
+GRAFICO[10]	bien	Se grafica con un ordenador.
+DIACRITICS_OTHERS[14]	mal	Des del punto de vistar más practico.
+DIACRITICS_OTHERS[14]	bien	Yo lo practico todos los días.
+DIACRITICS_OTHERS[14]	bien	Practico la meditación.
+DIACRITICS_OTHERS[14]	bien	Practico yoga.
+DIACRITICS_OTHERS[14]	bien	soy la primera que no practico para nada este estilo
+DIACRITICS_OTHERS[14]	bien	hace tiempo que practico tocar la cítara
+DIACRITICS_OTHERS[15]	mal	Nominas del mes de noviembre.
+DIACRITICS_OTHERS[15]	bien	La Academia nomina las mejores películas.
+DIACRITICS_OTHERS[17]	mal	El acido.
+DIACRITICS_OTHERS[17]	mal	Las naranjas son acidas.
+DIACRITICS_OTHERS[18]	mal	Una placida estancia.
+DIACRITICS_OTHERS[18]	bien	Me ha placido el resultado.
+DIACRITICS_OTHERS[19]	mal	Una esplendida estancia.
+DIACRITICS_OTHERS[19]	bien	Ha esplendido siempre.
+DIACRITICS_OTHERS[20]	mal	Una tela translucida.
+DIACRITICS_OTHERS[20]	mal	Una tela fulgida.
+DIACRITICS_OTHERS[20]	bien	Ha fulgido siempre.
+DIACRITICS_OTHERS[21]	mal	Los barbaros.
+DIACRITICS_OTHERS[22]	mal	Los picaros.
+DIACRITICS_OTHERS[23]	mal	Llueve a cantaros.
+DIACRITICS_OTHERS[23]	bien	Voy a cantaros.
+DIACRITICS_OTHERS[23]	bien	Quiero cantaros.
+DIACRITICS_OTHERS[23]	bien	Me gustaría cantaros.
+DIACRITICS_OTHERS[26]	mal	No es una objeción valida el que la ciencia diga.
+DIACRITICS_OTHERS[26]	mal	Yo elaboro una propuesta valida aproximadamente cada dos años.
+DIACRITICS_OTHERS[26]	bien	La modernidad valida hoy esta teoría
+DIACRITICS_OTHERS[27]	mal	Son incomodos.
+DIACRITICS_OTHERS[27]	mal	Lo incomodo que es.
+DIACRITICS_OTHERS[27]	bien	Disculpen si les incomodo.
+DIACRITICS_OTHERS[27]	bien	Está claro que te incomodo.
+DIACRITICS_OTHERS[28]	mal	Las oreadas.
+DIACRITICS_OTHERS[28]	bien	La carne oreada.
+DIACRITICS_OTHERS[29]	mal	Son optimas.
+DIACRITICS_OTHERS[29]	mal	Optimas prestaciones.
+DIACRITICS_OTHERS[30]	mal	¿Cuántos dolares cuesta?
+TOCARIA[32]	mal	Tocaria hacerlo.
+ADEMAS[33]	mal	Ademas de inglés, habla francés.
+DIACRITICS_OTHERS[35]	mal	Dame el compas.
+DIACRITICS_OTHERS[35]	mal	Del compas 4 al 34.
+ORDENES[36]	mal	Ordenes del general.
+ORDENES[36]	bien	No me ordenes marchar.
+ORDENES[36]	bien	hacer que ordenes tu cuarto
+ORDENES[36]	bien	Debemos hacer lo que ordenes.
+ORDENES[36]	bien	¡Será mejor que te levantes y ordenes todo este lío!
+ORDENES[36]	bien	Te aconsejo que ordenes esto hoy.
+ORDENES[36]	bien	Lo que ordenes me parece bien.
+ORDENES[36]	bien	vengo diciéndote que ordenes todo esto
+ORDENES[36]	bien	Quiero que ordenes rápidamente la habitación.
+DANES[38]	mal	El perro de mi vecina es un gran danes.
+DANES[38]	bien	En los danes el cinto y la solapa son azul marino, no negro como en otras artes marciales.
+DANES[38]	bien	Medalla de Oro en Forma de 3º Danes.
+DANES[38]	bien	Se puede leer en su obra "The History of the Danes"
+INGLES[39]	mal	Corrección en castellano, ingles y otros idiomas.
+INGLES[39]	mal	Me gusta mucho el ingles.
+INGLES[39]	mal	Mi ingles no es muy bueno.
+INGLES[39]	mal	Curso de ingles básico.
+INGLES[39]	mal	Curso de ingles americano.
+INGLES[39]	mal	Tu ingles es muy bueno.
+INGLES[39]	mal	Alumnos de ingles.
+INGLES[39]	bien	La piel de las ingles tiende a oscurecerse.
+INGLES[39]	bien	Ingles, axilas y piernas.
+INGLES[39]	bien	Depilación de ingles.
+RIO[1]	mal	Me voy a río de janeiro.
+RIO[1]	mal	Me voy a Rio de Janeiro.
+FRIO[1]	mal	No tengo ni frio ni calor
+FRIO[1]	bien	Les frio el cerebro.
+LIO[1]	mal	¡Menudo lio!
+LIO[1]	bien	Se lio una buena.
+AMEN[1]	mal	Amen.
+AMEN[1]	bien	Dedicado los que amen a la música.
+AMEN[2]	mal	Decid amen a todo.
+AMEN[2]	mal	En un amen lo terminó.
+AMEN[2]	bien	Decid los que amen a la música.
+SERIAN[1]	mal	Estos serian los más apropiados.
+SERIAN[1]	mal	Serian los más apropiados.
+SERIA[3]	mal	En la prisión seria mucho más dura.
+SERIA[3]	mal	¡Qué miserable seria yo!
+SERIA[5]	mal	La altura seria de unos cuatro metros.
+SERIA[6]	mal	Esta observación seria correcta.
+SERIA[6]	mal	Aunque recobrara la alegría seria efímera.
+SERIA[6]	mal	Su tumba seria profanada.
+SERIA[6]	mal	Otra posible traducción seria:
+SERIA[6]	bien	Me había convertido en una niña seria, demasiado madura para mi edad.
+SERIA[6]	bien	Es una persona seria la que buscamos.
+SERIA[6]	bien	Es una persona seria lo que buscamos.
+SERIA[6]	bien	Se puso seria otra vez.
+SERIA[6]	bien	Estaba seria a menudo.
+SERIA[6]	bien	Estaba seria frecuentemente.
+SERIA[6]	bien	con una poco seria tercera persona omnisciente
+SERIA[6]	bien	Tuvimos una charla seria el uno con el otro.
+SERIA[6]	bien	Una institución lingüística seria jamás censuraría una traducción.
+SERIA[6]	bien	con mirada seria, penetrante
+SERIA[6]	bien	Ustedes no quieren que yo sea obscura, seria, huraña
+SERIA[6]	bien	creo que se trata de una cosa seria.
+SERIA[6]	bien	Entonces dijo, ya seria:
+EL_TILDE[1]	mal	Esto significa que el/ella tendrá que tomar el curso de Biología otra vez para pasar el curso y recibir créditos.
+TU_TILDE[1]	mal	Tu seras el encargado.
+TU_TILDE[2]	mal	Algo que en verdad nadie te puede quitar, sino tu mismo.
+TU_TILDE[2]	bien	Tu hijo es tu mismo retrato.
+TU_TILDE[6]	mal	Tu mejor que nadie lo sabes.
+TU_TILDE[6]	mal	Y tu más.
+TU_TILDE[6]	bien	Tu mejor amigo es él.
+TU_TILDE[6]	bien	Tu más querido amigo.
+ESTA_TILDE[1]	mal	Esta cansado.
+ESTA_TILDE[1]	mal	Esta muy cansado.
+ESTA_TILDE[1]	mal	Esta agotado.
+ESTA_TILDE[1]	mal	Los mismos principios de que esta provista tal rama.
+ESTA_TILDE[1]	mal	La persona no esta dispuesta a renunciar.
+ESTA_TILDE[1]	mal	Lo que haces esta completamente garantizado.
+ESTA_TILDE[1]	mal	Siempre esta vestida impecable.
+ESTA_TILDE[1]	mal	Esta cada día más chiflada.
+ESTA_TILDE[1]	bien	Esta revista es antigua.
+ESTA_TILDE[1]	bien	Esta comida es buena.
+ESTA_TILDE[1]	bien	Al ser esta superada.
+ESTA_TILDE[1]	bien	Siendo esta formada por varios miembros
+ESTA_TILDE[1]	bien	cuando sea esta formada por varios miembros
+ESTA_TILDE[1]	bien	entre él y esta querida hija
+ESTA_TILDE[1]	bien	Esta pretendida polémica
+ESTA_TILDE[1]	bien	Pero esta repentina y loable disposición hacia la virtud.
+ESTA_TILDE[1]	bien	Al verse esta superada.
+ESTA_TILDE[2]	mal	Esta cantando.
+ESTA_TILDE[2]	mal	Esta siempre corriendo.
+ESTA_TILDE[2]	mal	Esta esperando.
+ESTA_TILDE[2]	mal	¿Qué esta haciendo esta silla aquí?
+ESTA_TILDE[3]	mal	El niño esta en la guardería.
+ESTA_TILDE[3]	mal	Esta en la guardería.
+ESTA_TILDE[3]	mal	Esta en aquella.
+ESTA_TILDE[3]	mal	Lo que esta aquí.
+ESTA_TILDE[3]	mal	En un pequeño promontorio esta la Catedral.
+ESTA_TILDE[3]	mal	Y esta todo bien.
+ESTA_TILDE[3]	mal	En el mesón que esta junto al Prado.
+ESTA_TILDE[3]	mal	París esta en Francia.
+ESTA_TILDE[3]	mal	¿Quién esta en esta habitación?
+ESTA_TILDE[3]	mal	Esta totalmente en contra de la explotación infantil.
+ESTA_TILDE[3]	mal	Uno esta en Nueva York, pero los otros están en Londres.
+ESTA_TILDE[3]	mal	¿Dónde esta ese gran padre ahora?
+ESTA_TILDE[3]	bien	Sustituye a esta en la jerarquía.
+ESTA_TILDE[3]	bien	aunque esta en realidad no lo sea
+ESTA_TILDE[3]	bien	Tras esta en 1954
+ESTA_TILDE[3]	bien	Ante esta en mayo
+ESTA_TILDE[3]	bien	Finalizada esta en 1445, 
+ESTA_TILDE[3]	bien	Se une con esta en sus puntos extremos
+ESTA_TILDE[3]	bien	Al contraponer esta con aquella.
+ESTA_TILDE[3]	bien	Se divide esta entre la suma de los pesos.
+ESTA_TILDE[3]	bien	siendo esta uno de los mejores ejemplos
+ESTA_TILDE[3]	bien	es esta una de las mejores
+ESTA_TILDE[3]	bien	por ser esta la casa matriz
+ESTA_TILDE[3]	bien	No ha sido esta la vía elegida.
+ESTA_TILDE[3]	bien	Habrá muchas escenas como esta en los próximos programas.
+ESTA_TILDE[3]	bien	Tome esta usted.
+ESTA_TILDE[3]	bien	Esta más bien parece la prima.
+ESTA_TILDE[3]	bien	Es exactamente esta la sensación que habíamos experimentado nosotros.
+ESTA_TILDE[11]	mal	¿Sabes a qué altura esta la calle?
+ESTA_TILDE[11]	mal	Yo sé por qué Tom esta feliz.
+ESTA_TILDE[11]	bien	Yo sé por qué esta casa es tan bonita.
+ESTA_TILDE[11]	bien	Más adelante, analizaremos en qué campos léxicos esta influencia del árabe fue aún mayor.
+ESTA_TILDE[12]	mal	¡Qué buena esta!
+ESTA_TILDE[12]	mal	¡Qué cerca esta!
+ESTA_TILDE[12]	mal	¿Sabes a qué distancia esta Australia de Nueva Zelanda?
+ESTA_TILDE[12]	bien	¿De qué trata esta historia?
+ESTA_TILDE[12]	bien	¡Qué mierda esta gelatina de pescado vuestra!
+ESTA_TILDE[13]	mal	Esta todo muy mal.
+ESTA_TILDE[13]	mal	Esta 100% seguro.
+ESTA_TILDE[14]	mal	Esta 100 % seguro.
+ESTA_TILDE[17]	mal	¿Cómo esta?
+ESTA_TILDE[17]	mal	¿Dónde esta, Gabriela?
+ESTA_TILDE[17]	mal	¿Dónde esta Gabriela?
+ESTA_TILDE[17]	mal	¿Dónde esta tu padre?
+ESTA_TILDE[17]	mal	¿Dónde esta mamá?
+ESTA_TILDE[17]	bien	¿Como esta?
+ESTA_TILDE[17]	bien	de cómo esta célula se regulan
+ESTA_TILDE[17]	bien	grandes polos financieros, donde esta actividad es la principal
+ESTA_TILDE[17]	bien	por debajo del lugar donde esta se divide en sus dos ramas
+ESTA_TILDE[17]	bien	para ver cómo esta se deshacía
+ESTA_TILDE[17]	bien	Está claro por qué le duele el estómago.
+ESTA_TILDE[17]	bien	Si esta parte es afirmativa, ¿por qué esta otra es una pregunta?
+ESTA_TILDE[17]	bien	¿Por qué esta región del Noroeste está siendo tan fuertemente impactada?
+ESTA_TILDE[18]	mal	Juan Carlos no esta.
+ESTA_TILDE[24]	mal	La oficina de correos esta media milla más allá.
+ESTA_TILDE[24]	mal	Mi reloj esta cinco minutos adelantado.
+ESTA_TILDE[24]	bien	Esta segunda temporada promete mucho más.
+ESTA_TILDE[24]	bien	Fue pasada esta hora cuando oyeron la campana.
+ESTA_TILDE[24]	bien	Esta hora que es como un cambio.
+ESTA_TILDE[26]	mal	¿Esta lista la habitación?
+ESTAS_NO_TILDE[3]	mal	Está misma mañana.
+IRA_TILDE[1]	mal	Deberías ira clase.
+IRA_TILDE[4]	mal	La ira viendo cuando pueda.
+IRA_TILDE[4]	mal	Está en germen e ira creciendo.
+ESTAS_TILDE[2]	mal	¿Cómo estas?
+ESTAS_TILDE[2]	mal	¿Dónde estas, Gabriela?
+ESTAS_TILDE[2]	mal	¿Dónde estas Gabriela?
+ESTAS_TILDE[2]	bien	¿Como estas?
+ESTAS_TILDE[2]	bien	de cómo estas células se regulan
+ESTAS_TILDE[3]	mal	¿Estas haciéndolo?
+ESTAS_TILDE[3]	bien	Ejemplos de estas cantando.
+ESTAS_TILDE[3]	bien	Algunas como estas corriendo.
+ESTAS_TILDE[4]	mal	¿Qué tal estas?
+ESTAS_TILDE[4]	mal	¿Estas despierto?
+ESTAS_TILDE[4]	bien	¿Podrías poner estas en una caja?
+ESTAS_TILDE[4]	bien	¿Reconoces estas?
+ESTAS_TILDE[4]	bien	¿Estas son las fotos que sacaste en Boston?
+ESTAS_TILDE[4]	bien	¿Son velas estas?
+ESTAS_TILDE[5]	mal	Se nota que estas con él.
+ESTAS_TILDE[5]	mal	Pues sí que estas como una regadera.
+ESTAS_TILDE[6]	mal	Si alguna vez estas con él.
+ESTAS_TILDE[8]	mal	Viendo lo moreno que estas, parece que hayas estado en la playa.
+ESTAS_TILDE[9]	mal	Al parecer estas en lo cierto.
+ESTAS_TILDE2[1]	mal	Si tú estas bien soy feliz.
+ESTAS_TILDE2[2]	mal	Si tú estas contento yo soy feliz.
+ESTAS_TILDE2[3]	mal	¡Bueno estas tú hecho!
+ESTAS_TILDE2[5]	mal	¡Ahí estas!
+ESTAS_TILDE2[5]	bien	Pero de verdad, que con columnas como estas, no tiene nada de culto ni distinto.
+ESTE_TILDE[1]	mal	Que no este al tanto.
+ESTE_TILDE[1]	mal	Lo que permite que cualquier negocio este a la vanguardia.
+ESTE_TILDE[1]	bien	Se derrumbó tras unas obras llevadas a cabo en 1995, dejando este al descubierto.
+ESTE_TILDE[2]	mal	Hay muchos que quieren que su país este por encima de ellos.
+ESTE_TILDE[3]	mal	Se le notificará tan pronto este disponible.
+ESTE_TILDE[4]	mal	Que este cansado.
+ESTE_TILDE[4]	mal	Cuando este muy cansado.
+ESTE_TILDE[4]	mal	Cuando este agotado.
+ESTE_TILDE[4]	mal	Aunque este cansada.
+ESTE_TILDE[4]	mal	Cuando tu orden este procesada pedimos la devolución.
+ESTE_TILDE[4]	bien	Este diario es antiguo.
+ESTE_TILDE[5]	mal	cuando este cantando.
+ESTE_TILDE[5]	mal	En donde se este realizando el contrato
+ESTE_TILDE[5]	mal	Tal vez este exagerando.
+ESTE_TILDE[5]	bien	¿Quién tan rico en un reino, como este siendo peregrino?
+ESTE_TILDE[6]	mal	Donde se este.
+ESTE_TILDE[7]	mal	Cuando el niño este en la guardería.
+ESTE_TILDE[7]	mal	Que este en la guardería.
+ESTE_TILDE[7]	mal	Que este cerca de la guardería.
+ESTE_TILDE[7]	bien	Señalando que este mal sería contrario
+ESTE_TILDE[7]	bien	lo que querían, y este lo buscaba
+ESTE_TILDE[7]	bien	enlazan el este con el oeste
+ESTE_TILDE[7]	bien	Un ecosistema como este en la taiga puede ser alto en biomasa.
+ESTE_TILDE[7]	bien	y espacios como este en la Qt DevNet
+ESTE_TILDE[7]	bien	No solo porque se sabe que este lo suele hacer con sus ayudantes.
+DE_TILDE[3]	mal	Cuando se le de esto.
+DE_TILDE[3]	mal	Cuando me les de esto.
+DE_TILDE[3]	mal	Cuando te las de a ellos.
+DE_TILDE[3]	bien	Cuando los de esto.
+DE_TILDE[3]	bien	La de es la tercera letra del abecedario.
+DE_TILDE[4]	mal	Cuando los de a mi amigo.
+DE_TILDE[4]	mal	Me ha indicado que me de prisa.
+DE_TILDE[4]	bien	Cuando los de esto.
+DE_TILDE[4]	bien	La de es la tercera letra del abecedario.
+DE_TILDE[6]	mal	Quieren que de voz a los marginados.
+DE_TILDE[6]	mal	Quieren que de una vez por todas de voz a los marginados.
+DE_TILDE[8]	mal	Y cualquiera que de de beber un vaso de agua fresca, no quedará sin recompensa..
+DE_TILDE[9]	mal	Necesito a alguien que de cuenta de los recursos.
+DE_TILDE[9]	mal	de manera que la situación límite de cuenta de la posibilidad
+DE_TILDE[10]	mal	Espero que de a luz pronto.
+DE_TILDE[11]	mal	Espero que de golpecitos.
+DE_TILDE[11]	bien	Tenemos que viajar más rápido que un rayo de luz. 
+DE_TILDE[11]	bien	Yo pensaba que la pena de muerte debía ser abolida.
+DE_TILDE[16]	mal	Pero, vamos a ver, una razón, de usted una razón
+TE_TILDE[1]	mal	El te del Paraguay.
+TE_TILDE[1]	mal	El te de Jersey.
+TE_TILDE[1]	mal	El te de los jesuitas.
+TE_TILDE[1]	bien	El té verde japonés es muy sabroso.
+TE_TILDE[2]	mal	El te verde japonés es muy sabroso.
+TE_TILDE[2]	bien	El té verde japonés es muy sabroso.
+TE_TILDE[3]	mal	El te japonés es muy sabroso.
+TE_TILDE[3]	bien	Te quiero ver mañana.
+TE_TILDE[3]	bien	Te Deum.
+TE_TILDE[3]	bien	No te cortés el dedo.
+TE_TILDE[3]	bien	Corre que te pillo.
+HACIA_NO_TILDE[1]	mal	Se fue hacía delante.
+HACIA_NO_TILDE[1]	bien	Se hacía delante de la casa.
+HACIA_NO_TILDE[1]	bien	Entonces se hacía atrás.
+HACIA_NO_TILDE[2]	mal	Se fue hacía más allá.
+HACIA_NO_TILDE[3]	mal	Se fue hacía el sur.
+HACIA_NO_TILDE[4]	mal	Se fue hacía la derecha.
+HACIA_NO_TILDE[4]	bien	El ruido que hacía la puerta.
+HACIA_NO_TILDE[5]	mal	Se fue hacía los lados.
+HACIA_NO_TILDE[5]	bien	Entonces hacía los deberes.
+HACIA_NO_TILDE[6]	mal	Miró hacía las estrellas.
+HACIA_NO_TILDE[6]	bien	Me gustaba cómo hacía las cosas.
+HACIA_TILDE[1]	mal	Eso se hacia mal.
+HACIA_TILDE[1]	mal	Eso le hacia mal.
+HACIA_TILDE[1]	mal	Esa bota la hacia otra compañía.
+HACIA_TILDE[1]	bien	Depende de lo hacia abajo que apuntes.
+HACIA_TILDE[2]	mal	Entonces hacia calor.
+HACIA_TILDE[2]	mal	Entonces hacia mucho tiempo.
+HACIA_TILDE[2]	bien	Vamos hacia allá.
+HACIA_TILDE[2]	bien	Vamos hacia abajo.
+HACIA_TILDE[2]	bien	Fabricada hacia 1988.
+HACIA_TILDE[3]	mal	Caía hacia tras.
+HACIA_TILDE[4]	mal	Caía hacia así.
+HACIA_TILDE[5]	mal	Vino hacia medio día.
+HACIA_TILDE[6]	mal	¿Qué hacia en aquel lugar?
+HACIA_TILDE[7]	mal	Se fue hacia a la puerta.
+HACIA_TILDE[10]	mal	Hacia dos años que no se veían.
+HACIA_TILDE[10]	mal	Hacia muchos, muchos meses que no se veían.
+HACIA_TILDE[10]	mal	Hacia casi dos años que no se veían.
+HACIA_TILDE[10]	mal	Hacia tantos años que no se veían.
+HACIA_TILDE[10]	mal	De eso hacia ya treinta y tres días.
+HACIA_TILDE[10]	mal	De eso hacia ya unos cuantos años.
+HACIA_TILDE[10]	mal	Hacia más o menos una hora que no se veían.
+HACIA_TILDE[10]	bien	Se volvió hacia O'Neill.
+HACIA_TILDE[10]	bien	hacia tiempos pasados
+HACIA_TILDE[10]	bien	Benjamín Otálora cuenta, hacia 1891, diecinueve años.
+HACIA_TILDE[10]	bien	Cruzaron una galería hacia un segundo patio.
+HACIA_TILDE[11]	mal	Pasaba desde hacia demasiado tiempo.
+HACIA_TILDE[12]	mal	No hacia más que moverse.
+HACIA_TILDE[14]	mal	Él hacia más difícil la solución.
+HACIA_TILDE[14]	bien	Se encaminó hacia más altas metas.
+HACIA_TILDE[14]	bien	iban hacia más felices regiones.
+HACIA_TILDE[14]	bien	Desde los 1990, existe un movimiento hacia más empleos en el sector privado.
+HACIA_TILDE[15]	mal	¿Qué hacia en la calle?
+HACIA_TILDE[15]	bien	¿Por qué hacia el norte?
+HACIA_TILDE[15]	bien	¿Para qué hacia atrás?
+HACIA_TILDE[16]	mal	Nunca hacia los deberes.
+HACIA_TILDE[17]	mal	Entonces hacia las veces de gerente.
+SOLICITO_NO_TILDE[1]	mal	Solícito:
+SOLICITO_NO_TILDE[1]	mal	Solícito que se ejecute la sentencia.
+SOLICITO_NO_TILDE[2]	mal	El demandante solícita se presenten los documentos.
+SOLICITO_NO_TILDE[2]	mal	Solícito me sean entregados los documentos.
+SOLICITO_NO_TILDE[2]	mal	Solícita se le dé respuesta.
+MAS[1]	mal	No hay mas que decir.
+AUN[1]	mal	Aún así, lo consiguieron.
+AUN[1]	bien	Siguen aún así.
+AUN[2]	mal	Aún si estas no tienen efecto.
+AUN[2]	bien	Mejor aún si es así.
+AUN[2]	bien	Más aún si es así.
+AUN[2]	bien	Decae más rápidamente aún si nos salimos del disco.
+AUN[3]	mal	ni aún la mitad
+AUN[4]	mal	Aún sin saberlo, se fue.
+AUN[5]	mal	Aún a riesgo de perder, lo intentó.
+AUN[6]	mal	Aún al cabo de los años, no se había cansado.
+AUN[7]	mal	Aún antes de saberlo, ya lo temía.
+AUN[10]	mal	Y aún solo cuando le interesaba.
+AUN[14]	mal	Aún lo más importante
+AUN[15]	mal	Aún cansado, lo intentó.
+AUN[16]	mal	¿Aún muerto sigues pendiente de la política partidista?
+AUN[17]	mal	Aún cuando lo desearas.
+AUN[18]	mal	Aún siendo cierto.
+AUN[19]	mal	Aún no siendo cierto.
+AUN2[4]	mal	Estaban aun durmiendo.
+AUN2[5]	mal	Aun dentro de plazo.
+AUN2[6]	mal	No había radios aun entonces.
+SI[1]	mal	Lo hizo de por si.
+SI[2]	mal	Estaba fuera de si.
+SI[3]	mal	Un si es no es.
+SI[4]	mal	En si mismo no tiene misterio.
+SI[4]	mal	Se olvidó de si mismo.
+SI[5]	mal	No se puede valer por si solo.
+SI[7]	mal	Si que me gusta mucho
+SI[7]	mal	He dicho que si.
+SI[8]	mal	Si, sí, claro.
+SI[9]	mal	Si, quiero que vengas.
+SI[9]	mal	He dicho que si, tienes que hacerlo.
+SI[9]	bien	Un entero es natural si, y solo si, es mayor o igual a 0.
+SI[9]	bien	¿Qué pasaría si, como regalo del día del niño, le dieras esto?
+SI[11]	mal	Estaba satisfecho con sí mismo.
+SI[11]	bien	No tiene nada que ver con si es un guion o un punto.
+SI_AFIRMACION2[2]	mal	Pues si, pero le gusta mucho.
+SI_AFIRMACION2[2]	mal	Si pero...
+SI_AFIRMACION2[2]	mal	Si, pero no lo puse en el anuncio, porque, ya sabes, sólo vienen indeseables a tocar la puerta.
+SI_AFIRMACION2[3]	mal	¡Pues si!
+SI_AFIRMACION2[4]	mal	¿Ah, si?
+SI_AFIRMACION2[5]	mal	Ayudado, eso si, por varios amigos.
+SI_AFIRMACION2[6]	mal	Pero este si.
+SI_AFIRMACION2[6]	bien	¿Qué tal si...?
+SI_AFIRMACION2[6]	bien	Pero incluso renunciaría a esto si...
+SI_AFIRMACION2[7]	mal	Aquello si era felicidad.
+SI_AFIRMACION2[7]	bien	Yo no haría eso si fuese ella. 
+SI_AFIRMACION2[7]	bien	Para qué agregar eso si es innecesario.
+SI_AFIRMACION2[7]	bien	¿Qué tal si cierran la boca?
+SI_AFIRMACION2[7]	bien	Esto si sigue así no serán partidos de izquierda tradicional.
+SI_AFIRMACION2[9]	mal	Que si, que no está bien.
+SI_AFIRMACION2[11]	mal	Si, me gusta mucho.
+SI_AFIRMACION2[11]	mal	¡Si, me gusta mucho!
+SI_AFIRMACION2[11]	bien	Si, por la razón que fuera, no puedo venir, te llamaré.
+SI_AFIRMACION2[11]	bien	Si, en cambio, se trata de un nombre propio, cada una de las palabras que forma la sigla se escribe con mayúscula inicial.
+SI_AFIRMACION2[11]	bien	Si, como yo, eres un apasionado de las alturas.
+SI_AFIRMACION2[11]	bien	Si, como él, lo primero que haces al llegar es quitarte los zapatos.
+SI_AFIRMACION2[12]	mal	Si!
+SI_AFIRMACION2[12]	mal	¡Si!
+SI_AFIRMACION2[12]	mal	Si: me gusta mucho.
+SI_AFIRMACION2[12]	mal	Si...
+SI_AFIRMACION2[14]	mal	No tengo casos reales, pero si hay casos artificiales.
+SI_AFIRMACION2[14]	mal	No tengo dinero que darle, no, pero si puedo dirigirle unas palabras.
+SI_AFIRMACION2[14]	mal	No suele verse a ancianos, pero si a jóvenes que ríen.
+SI_AFIRMACION2[14]	bien	Pero si hay casos reales, lo analizaremos.
+SI_AFIRMACION2[14]	bien	Pero si de repente un día quieres llamarme papá, hazlo.
+SI_AFIRMACION2[14]	bien	Pero si explicas que alguien ha muerto, te lo entregan de inmediato.
+SI_AFIRMACION2[14]	bien	¡Pero si fueron ellos los que se independizaron!
+SI_AFIRMACION2[14]	bien	Apenas estaba hablando generalmente, no de ti en concreto, pero si el zapato cabe, úsalo. 
+SI_AFIRMACION2[14]	bien	Como ahora 7/8 horas diarias, pero si te digo la verdad no lo sé.
+SI_AFIRMACION2[14]	bien	Pero si le mentí a Jerri eso no me preocupa.
+SI_AFIRMACION2[14]	bien	Pero si es feliz, yo también.
+SI_AFIRMACION2[14]	bien	Tengo que ganarme su confianza, pero si tengo suerte, sí.
+SI_AFIRMACION2[14]	bien	Pero si no sabes leer.
+SI_AFIRMACION2[14]	bien	Pero si lo hace...
+SI_AFIRMACION2[14]	bien	Si puedo acompañarte un trocito...
+SI_AFIRMACION2[14]	bien	Apenas estaba hablando generalmente, no de ti en concreto, pero si el zapato cabe, úsalo.
+SI_AFIRMACION2[14]	bien	¡Pero si están vacías!
+PASO[1]	mal	Esto paso el año pasado.
+ENVIO_ACENTO[1]	mal	La notificación de envio
+ENVIO_ACENTO[1]	mal	La notificación del envio
+ENVIO_ACENTO[1]	mal	La notificación de este envio
+ENVIO_ACENTO[1]	mal	Con su envio
+ENVIO_ACENTO[2]	mal	Yo se lo envio
+ENVIO_ACENTO[3]	mal	Él se lo envio
+ENVIO_ACENTO[4]	mal	El se lo envio
+ENVIO_ACENTO[5]	mal	Se lo envio
+ENVIO_ACENTO[6]	mal	Él se lo envio
+ENVIO_ACENTO[7]	mal	El envio sale barato.
+ENVIO_ACENTO[8]	mal	El envio
+ENVIO_ACENTO[9]	mal	Un envio
+ENVIO_ACENTO[10]	mal	Envio de documentos.
+ENVIO_ACENTO[11]	mal	envio
+ACE_HACE[1]	mal	Ace mucho tiempo.
+ACE_HACE[1]	mal	¿Ace él algo para sopalmanarlo?
+ACE_HACE[1]	mal	Ace mucho de todo esto.
+ACE_HACE[1]	bien	También predijeron un índice ACE de 165, mencionando que unas condiciones de El Niño eran improbabes para antes del inicio de la temporada.
+ACE_HACE[2]	mal	De esto ace mucho tiempo.
+ACE_HACE[2]	bien	También predijeron un índice ACE de 165, mencionando que unas condiciones de El Niño eran improbabes para antes del inicio de la temporada.
+AVER_A_VER[1]	mal	Voy aver qué pasa.
+AGUSTO[1]	mal	¿Estás agusto?
+EX_ALTO_CARGO[1]	mal	Condenados a cadena perpetua por corrupción unos exaltos cargos del Ejército chino.
+EX_ALTO_CARGO[1]	mal	Nombra a un exalto mando de finanzas como nuevo embajador en Colombia
+EX_ALTO_CARGO[1]	mal	Un exalto cargo de Rabat, detenido por apropiación de relojes
+D_ELA[1]	mal	Es el resultado d ela evaluación.
+D_ELA[1]	mal	D ela noche a la mañana.
+D_ELA[5]	mal	Pero l caso no es el mismo.
+D_ELA[6]	mal	Pero l mesa no está preparada.
+DEMAS[2]	mal	Todo esto estaba demás aquí.
+PLURAL_SEPARADO[2]	mal	Le s diré lo que pienso.
+PLURAL_SEPARADO[2]	bien	En Argentina la z se pronuncia igual que la s.
+CONTRACCIONES[2]	mal	Ve a el que más te guste
+CONTRACCIONES[2]	mal	autor de el cual no se sabe nada
+ARTICULO_EN_TOPONIMOS[2]	mal	Viene del Corte inglés
+SIGLAS[3]	mal	las ONGS
+SIGLAS[4]	mal	los ERES
+SEPARADO[1]	mal	Son 2000euros.
+SEPARADO[1]	mal	Es un pueblo de 5000habitantes.
+SEPARADO[1]	mal	Estudiaba 4ºESO.
+SEPARADO[1]	bien	A las 5hrs
+SEPARADO[1]	bien	Mide 5cm.
+SEPARADO[1]	bien	360crbrokers.com
+EXPRIMER[1]	mal	Estas fueron las declaraciones del exprimer ministro.
+CON_GUION[1]	mal	Pertenece a la zona marítimo terrestre.
+EN_TORNO[2]	mal	Corrían entorno de la mesa.
+EN_TORNO[2]	mal	Miraban entorno suyo.
+EN_TORNO[2]	mal	Habían mirado entorno suyo.
+EN_TORNO[2]	mal	Van a mirar entorno.
+EN_TORNO[2]	mal	Tienen que mirar entorno.
+EN_TORNO[2]	mal	Mirando entorno.
+EN_TORNO[2]	bien	Adaptarán el entorno a los animales.
+EN_TORNO[2]	bien	Para el entorno a otras personas.
+EN_TORNO[2]	bien	Cuando digo entorno me refiero incluso a la pareja y al médico.
+NO_SEPARADO[1]	mal	Hipotecas sub prime.
+NO_SEPARADO[2]	mal	Son unos cara duras.
+NO_SEPARADO[3]	mal	Cuestiones medio ambientales.
+NO_SEPARADO[4]	mal	Son social demócratas.
+NO_SEPARADO[6]	mal	Han llegado las pre-rebajas.
+NO_SEPARADO[6]	mal	Han llegado las pre rebajas.
+NO_SEPARADO[7]	mal	Es pro-demócrata.
+NO_SEPARADO[7]	mal	Es pro democrático.
+NO_SEPARADO[8]	mal	Son anti cariógenas.
+NO_SEPARADO[8]	mal	anti ruso
+NO_SEPARADO[8]	mal	anti-rusas
+NO_SEPARADO[9]	mal	Es el ciber comercio.
+NO_SEPARADO[9]	mal	Es el ciber-comercio.
+NO_SEPARADO[11]	mal	Son rayos ultra violetas.
+NO_SEPARADO[12]	mal	Es agro ecológico.
+NO_SEPARADO[14]	mal	El salva conducto
+NO_SEPARADO[15]	mal	El tele trabajo
+NO_SEPARADO[16]	mal	La tele realidad
+NO_SEPARADO[17]	mal	Un foto reportaje
+NO_SEPARADO[18]	mal	El foto periodismo.
+NO_SEPARADO[19]	mal	La socio diversidad.
+NO_SEPARADO[20]	mal	Los buco nasales
+NO_SEPARADO[21]	mal	geo localizaciones
+NO_SEPARADO[21]	mal	geo-localizaciones
+NO_SEPARADO[22]	mal	El Súper Martes
+NO_SEPARADO[24]	mal	corona virus
+NO_SEPARADO[25]	mal	Estoy con tigo
+NO_SEPARADO[26]	mal	cero tipo
+NO_SEPARADO[26]	mal	sero-prevalencias
+NO_SEPARADO[27]	mal	He perdido la master card.
+NO_SEPARADO[32]	mal	Le he escrito 4 wats apps.
+NO_SEPARADO[34]	mal	El porta oculares.
+NO_SEPARADO[35]	mal	Los Estado Unidenses
+NO_SEPARADO[37]	mal	El cubre bocas.
+NO_SEPARADO[37]	bien	El cubrebocas cubre las bocas.
+NO_SEPARADO[38]	mal	Necesito un saca leches.
+NO_SEPARADO[46]	mal	El vice presidente no acudió.
+NO_SEPARADO[47]	mal	Tuvo que cargar con el san benito.
+NO_SEPARADO[47]	mal	Le pusieron el san benito.
+NO_SEPARADO[47]	mal	Le pusieron aquel san benito.
+NO_SEPARADO[48]	mal	Eran situaciones de micro-racismo.
+NO_SEPARADO[48]	mal	Era un estudio de micro biología.
+NO_SEPARADO[53]	mal	Envíalo a mi e mail.
+NO_SEPARADO[54]	mal	No quiero que se mal interprete esto.
+NO_SEPARADO[55]	mal	El toma corriente.
+NO_SEPARADO[56]	mal	El cuenta cuentos lo hizo muy bien.
+NO_SEPARADO[56]	bien	Siempre nos cuenta cuentos bonitos.
+NO_SEPARADO[58]	mal	No tenían gel hidro alcohólico.
+NO_SEPARADO[63]	mal	Tengo que acabar el power point.
+NO_SEPARADO[64]	mal	Me instalé el Language tool para Microsoft Word.
+NO_SEPARADO[70]	mal	La promoción del astro turismo.
+NO_SEPARADO[71]	mal	La todo poderosa liga profesional de fútbol.
+NO_SEPARADO[71]	bien	Era en todoo poderoso
+NO_SEPARADO[73]	mal	Hubo un rifi-rafe al final del partido.
+NO_SEPARADO[73]	mal	Hubo un rifi rafe al final del partido.
+NO_SEPARADO[75]	mal	Era un problema de sobre uso.
+NO_SEPARADO[76]	mal	Las máquinas apaga fuegos.
+NO_SEPARADO[77]	mal	Un apaga fuegos.
+NO_SEPARADO[77]	mal	Un «apaga fuegos».
+NO_SEPARADO[78]	mal	Un pasa tiempo.
+NO_SEPARADO[78]	mal	Los «pasa tiempos».
+NO_SEPARADO[79]	mal	Los padres la sobre protegen.
+NO_SEPARADO[80]	mal	Un lanza misiles
+NO_SEPARADO[80]	mal	Un lanza-misiles
+BIEN_VENIDO[87]	mal	¡Bien venidos a la fiesta!
+TIK_TOK[1]	mal	Tik tok es un servicio para compartir vídeos.
+HIPER[2]	mal	Son hiper importantes
+AUTO_NO_SEPARADO[1]	mal	Un manual de auto-curación.
+AUTO_NO_SEPARADO[1]	mal	La auto-regulación del mercado financiero.
+AUTO_NO_SEPARADO[1]	mal	La auto regulación del mercado financiero.
+AUTO_NO_SEPARADO[1]	bien	Su auto rebasó el nuestro.
+AUTO_NO_SEPARADO[1]	bien	El auto chocó con el camión.
+AUTO_NO_SEPARADO[1]	bien	Encontré los vidrios del auto rotos.
+AUTO_NO_SEPARADO[1]	bien	La mantención de mi auto cuesta una fortuna.
+AUTO_NO_SEPARADO[1]	bien	¿Qué auto eligió Tom?
+LLEVAR_ACABO[1]	mal	Lo llevó acabo con solvencia.
+LLEVAR_ACABO[1]	mal	Hay que llevarlo acabo con solvencia.
+CABA[1]	mal	Lo llevó a caba con solvencia.
+CABA[3]	mal	Ahora a caba.
+DAR_ABASTO[1]	mal	No dábamos nunca a basto.
+DAR_A_LUGAR[1]	mal	Lo cual daría a lugar a varios cambios.
+HAIGA[1]	mal	Que haiga al menos una.
+HAIGA[2]	mal	No me importa lo que haigas dicho.
+HAIGA[3]	mal	No me importa lo que haigan dicho los demás.
+HALLA_HAYA[1]	mal	No parece que halla comprado nada.
+HALLA_HAYA[1]	mal	Espero que te halla servido de ayuda.
+HALLA_HAYA[1]	bien	Se halla situado en una colina.
+HALLA_HAYA[1]	bien	Halla muerto a su hermana.
+HALLA_HAYA[2]	mal	Halla muerto o no, hay que ir a buscarlo.
+HALLA_HAYA[3]	mal	Cuando lo hallan acabado, me lo mandan.
+HALLA_HAYA[3]	bien	Hallan muerto a un hombre de 50 años.
+HALLA_HAYA[3]	bien	«Hallan muerto a reo que cumplía condena por robo.»
+HALLA_HAYA[4]	mal	Para que halla climatización.
+HALLA_HAYA[5]	mal	Creo que me gustará halla lo que halla.
+SE_HALLA_SE_HAYA[6]	mal	No parece que se halla comprado nada.
+SE_HALLA_SE_HAYA[6]	mal	Nadie dice que se halla casado con ella.
+SE_HALLA_SE_HAYA[6]	mal	La causa de que se halla castellanizado.
+SE_HALLA_SE_HAYA[6]	mal	una situación singular que se halla llevado a cabo.
+SE_HALLA_SE_HAYA[6]	bien	El problema es que se halla demasiado lejos.
+SE_HALLA_SE_HAYA[6]	bien	descubrirá que Rodríguez se halla implicado 
+SE_HALLA_SE_HAYA[6]	bien	El calor al que se halla sometido.
+HALLA_HAYA[7]	mal	Si no quieren que halla más huelga, que se espabilen.
+HALLA_HAYA[7]	mal	Si no quieren que halla una huelga, que se espabilen.
+SE_HALLA_SE_HAYA_PARTICIPIO[1]	mal	No parece que se halla comprado nada.
+SE_HALLA_SE_HAYA_PARTICIPIO[1]	mal	Nadie dice que se halla casado con ella.
+SE_HALLA_SE_HAYA_PARTICIPIO[1]	mal	No parece que se halla roto nada
+SE_HALLA_SE_HAYA_PARTICIPIO[1]	bien	El problema es que se halla demasiado lejos.
+SE_HALLA_SE_HAYA_PARTICIPIO[1]	bien	descubrirá que Rodríguez se halla implicado 
+SE_HALLA_SE_HAYA_PARTICIPIO[1]	bien	El calor al que se halla sometido.
+SE_HALLA_SE_HAYA_PARTICIPIO[2]	mal	La causa de que se halla castellanizado.
+SE_HALLA_SE_HAYA_PARTICIPIO[2]	bien	El problema es que se halla demasiado lejos.
+SE_HALLA_SE_HAYA_PARTICIPIO[2]	bien	descubrirá que Rodríguez se halla implicado 
+SE_HALLA_SE_HAYA_PARTICIPIO[2]	bien	El calor al que se halla sometido.
+HAYA_HALLA[1]	mal	Se haya ubicado en el centro de la ciudad.
+HAYA_HALLA[1]	mal	Se haya situado al final de la avenida.
+HAYA_HALLA[1]	bien	Es posible que no se haya habitado nunca.
+HAYA_HALLA[2]	mal	Se haya en el centro de la ciudad.
+HAYA_HALLA[2]	mal	No se haya en ninguna parte.
+HAYA_HALLA[2]	mal	No se hayan en ninguna parte.
+HAYA_HALLA[2]	mal	¿Dónde se hayan ubicados?
+HAYA_HALLA[2]	bien	Aunque se haya siempre pensado así.
+HAYA_HALLA[2]	bien	Aunque se hayan hecho siempre así.
+HAYA_HALLA[2]	bien	Cuando los transportes se hayan de realizar.
+HAYA_HALLA[2]	bien	lo que probablemente se haya debido a la reducción de tamaño
+HAYA_HALLA[3]	mal	Hayan muerto a un hombre.
+HAYA_HALLA[3]	mal	Se hayan instalados en la capital.
+HAYA_HALLA[3]	bien	Hayan muerto o no, no nos importa.
+HAYA_HALLA[3]	bien	Hayan hecho lo que hayan hecho, no me importa.
+USO_HUSO[1]	mal	En el uso horario de las Canarias.
+USO_HUSO[1]	mal	En otros usos horarios.
+AN_PARTICIPIO[2]	mal	Ellos an llegado tarde.
+AN_PARTICIPIO[2]	mal	Ellos an muchas veces llegado tarde.
+AN_PARTICIPIO[2]	bien	Como presidente de la AN.
+E_PARTICIPIO[3]	mal	Siempre e comido bien.
+E_PARTICIPIO[3]	mal	Siempre e ido al cine.
+E_PARTICIPIO[3]	bien	Nos llevamos como anfitrión e invitado.
+E_PARTICIPIO[3]	mal	E invitado a un amigo.
+E_PARTICIPIO[3]	bien	de arquitectura ecléctica e inaugurado en la década de 1920
+E_PARTICIPIO[3]	bien	Se siente confundido en su orientación e inhibido en su productividad.
+PRON_HABER_PARTICIPIO[4]	mal	Nos e incluido en la lista.
+PRON_HABER_PARTICIPIO[4]	mal	Les emos incluido en la lista.
+PRON_HABER_PARTICIPIO[4]	bien	Les he invitado.
+AH_INF[1]	mal	Voy ah hablar con ella.
+HAZ_HAS[1]	mal	Haz agotado mi paciencia.
+HAZ_HAS[1]	mal	¿Haz acabado?
+HAZ_HAS[1]	mal	La gata que tanto haz buscado.
+HAZ_HAS[1]	bien	El haz dividido se proyecta en varios sitios.
+HAZ_HAS[1]	bien	faros de haz proyectado con acabado ahumado
+HAZ_HAS[1]	bien	Una haz de neutrones.
+HAZ_HAS[2]	mal	Haz de venir enseguida.
+HAZ_HAS[3]	mal	¿Te haz hecho daño?
+VOY_HA_INF[1]	mal	Voy ha hablar con ella.
+VOY_INF[1]	mal	Voy hablar con ella.
+VOY_INF[1]	mal	Voy contárselo todo.
+ECHO_HECHO[2]	mal	Parece echo de madera.
+ECHO_HECHO[2]	mal	Está echo de madera.
+ECHO_HECHO[2]	mal	Esta echa de madera.
+ECHO_HECHO[3]	mal	Ha echo un gran esfuerzo.
+ECHO_HECHO[3]	mal	Habías echo esto.
+ECHO_HECHO[4]	mal	Parece desecho.
+ECHO_HECHO[4]	mal	Está desecha de cansancio.
+ECHO_HECHO[5]	mal	Ha desecho el camino.
+ECHO_HECHO[5]	mal	Habías desecho esto.
+HECHO_ECHO[2]	mal	Porque si hechas cuenta salen caras.
+DESHECHO_DESECHO[1]	mal	Los océanos no procesan todos nuestros deshechos.
+DESHECHO_DESECHO[1]	mal	El reciclaje de los deshechos industriales.
+DESHECHO_DESECHO[1]	bien	Podría haberse deshecho de todo.
+DESHECHO_DESECHO[1]	bien	Después del maratón, estaban deshechos.
+DESHECHO_DESECHO[1]	bien	Llegaron a casa deshechos por el dolor.
+DESHECHO_DESECHO[2]	mal	Deshechos industriales.
+DESHECHO_DESECHO[2]	bien	Podría haberse deshecho de todo.
+DESHECHO_DESECHO[2]	bien	Después del maratón, estaban deshechos.
+DESHECHO_DESECHO[2]	bien	Llegaron a casa deshechos por el dolor.
+AY_HAY[1]	mal	Aquí no ay nada que hacer.
+AY_HAY[2]	mal	Aquí ay que esforzarse mucho.
+HABER_AVER[1]	mal	Mirad esto, haber que opináis.
+HABER_AVER[1]	bien	Tiene en su haber el Campeonato del Mundo.
+HABER_AVER[2]	mal	Haber si puedes arreglar esto.
+HABER_AVER[2]	bien	No va a haber si se ha acabado.
+HABER_AVER[3]	mal	Vamos haber lo que pasa.
+BASTANTES[1]	mal	Son bastantes peligrosos.
+BASTANTES[1]	bien	Aquí hay bastantes personas.
+BASTANTES[1]	bien	En este caso tienen bastantes hamburguesas en su menú.
+CONCORDANCIA_BUEN[2]	mal	Buen conocida por todos.
+CONCORDANCIA_BUEN[3]	mal	Buen conocidas por todos.
+TE_HAY[1]	mal	Te hay gustado.
+TE_HAY[1]	mal	El sector se hay diversificado.
+TE_HAY[2]	mal	De haberlos, nos hay.
+TE_HAY[3]	mal	Hay debido verla.
+TE_HAY[3]	mal	Algo que no hay podido satisfacer.
+TE_HAY[4]	mal	No hay tenido nada que ver.
+MUY_MUCHO[1]	mal	Esto es muy peor de lo que pensaba.
+MUY_MUCHO[2]	mal	Esto es muy mayor de lo que piensas.
+MUY_MUCHO[2]	bien	Yo soy muy mayor.
+MUY_GRAVISIMO[1]	mal	Esto es muy gravísimo.
+LOISMO_LAISMO[1]	mal	No la han dado el alta.
+LOISMO_LAISMO[1]	mal	No los dieron el alta.
+LOISMO_LAISMO[1]	mal	No las dieron la baja.
+LOISMO_LAISMO[1]	mal	Los iban a dar el alta.
+Y_E_O_U[2]	mal	Hitler e Himmler.
+Y_E_O_U[4]	mal	El torneo lo disputarán Alemania o Honduras.
+Y_E_O_U[4]	bien	¿El plural de hobby es hobbys o hobbies?
+Y_E_O_U[6]	mal	¿Se dice hobbys u hobbies?
+PORQUE[1]	mal	Quiero saber el porque.
+PORQUE[1]	bien	Lo haré porque quiero.
+PORQUE[1]	bien	Es nuestro porque lo compramos nosotros.
+PORQUE[2]	mal	¿Y el por qué no viene?
+PORQUE[3]	mal	Quiero saber el por qué.
+PORQUE[4]	mal	Me olvidé del por qué.
+PORQUE[5]	mal	Debe haber un por qué.
+PORQUE[5]	bien	Lo haré porque quiero.
+PORQUE[5]	bien	Es nuestro porque lo compramos nosotros.
+PORQUE[6]	mal	Quería saber los por qués.
+PORQUE[7]	mal	Quiero saber el por que.
+PORQUE[7]	bien	Lo haré porque quiero.
+PORQUE[7]	bien	Quiero saber por qué.
+PORQUE[10]	mal	No se sabe por que no ha venido
+PORQUE[10]	mal	Dime por que lo has hecho.
+PORQUE[10]	mal	No estoy diciendo que entienda completamente por que ha surgido este nuevo esfuerzo.
+PORQUE[12]	mal	He aquí porqué no ha venido
+PORQUE[13]	mal	He aquí por que no ha venido
+PORQUE[14]	mal	No tienes porque preocuparte.
+PORQUE[15]	mal	No tienes por que preocuparte.
+PORQUE[16]	mal	No hay por que preocuparse.
+PORQUE[17]	mal	No vino porqué no pudo.
+PORQUE[17]	mal	No puedo comprender porqué no vino.
+PORQUE[17]	bien	Quiero saber el porqué.
+PORQUE[17]	bien	Aún no se sabe la razón del porqué no va.
+PORQUE[18]	mal	No entiendo por que razón.
+PORQUE[19]	mal	No tengo la menor idea de por que ha venido.
+PORQUE[19]	mal	No se me ocurre por que razón.
+PORQUE[20]	mal	¿Recuerda ya por que estamos aquí?
+PREP_VERB[1]	mal	De estás cosas.
+PREP_VERB[3]	mal	En estás cosas.
+PREP_VERB[3]	mal	Con está definición.
+QUEISMO[1]	mal	Está bien alegrarse que haya dinero para todos.
+QUEISMO[1]	bien	No pareces enterarte de que todo está resuelto.
+QUEISMO[2]	mal	Nos quejamos que fuera obligatorio.
+QUEISMO[2]	mal	Me harté que no cumpliera.
+QUEISMO[2]	bien	Me hartó que no cumpliera.
+QUEISMO[2]	bien	Dudo que él venga.
+QUEISMO[2]	bien	Me alegra que hayas podido venir.
+QUEISMO[2]	bien	No sabes lo harta que estoy.
+QUEISMO[2]	bien	¿Tienes alguna queja que hacer?
+QUEISMO[2]	bien	No está todo lo bien informado que podría estar.
+QUEISMO[3]	mal	Está bien darse cuenta que no había dinero para todos.
+QUEISMO[7]	mal	Lo hizo a sabiendas que sería rechazada.
+QUEISMO[8]	mal	Lo hizo a pesar que no quería.
+QUEISMO[9]	mal	En caso que no sea posible, se hará en el patio.
+QUEISMO[10]	mal	Pese que se solicitó la suspensión, se hizo igualmente.
+QUEISMO[11]	mal	En el caso que no sea posible, se hará en el patio.
+QUEISMO[11]	mal	En el caso que estés buscando un producto que no encuentras, ponte en contacto con nosotros
+QUEISMO[11]	mal	En el caso que haya transcurrido 24 horas, deberás rellenar el documento.
+QUEISMO[11]	mal	 lo que prometió hacer en el caso que le desobedeciésemos.
+QUEISMO[11]	mal	En el caso que esa campaña llegue al 1%.
+QUEISMO[11]	bien	En el caso que me comenta, no sabría decirle si es posible.
+QUEISMO[11]	bien	Así, en el caso que tratamos, ¿debe o no el Notario declarar heredero abintestato al cónyuge viudo conforme a la ley personal del causante?
+DEQUEISMO[1]	mal	¿Puede decirme de que talla es esto?
+DEQUEISMO[3]	mal	Es fácil de que volvamos a encontrarnos
+DEQUEISMO[3]	mal	Estaba pensando si es posible de que entregues eso hoy.
+DEQUEISMO[3]	bien	Encontrarás útil que hayan cambiado el cartel
+DEQUEISMO[3]	bien	formaron parte de ese Estado antes de que existiera
+DEQUEISMO[3]	bien	Estoy orgulloso de que mi padre sea un buen cocinero.
+DEQUEISMO[3]	bien	Estoy seguro de que vendrá.
+DEQUEISMO[4]	mal	Me alegra de que volvamos a encontrarnos
+DEQUEISMO[4]	mal	Me alegró de que volvamos a encontrarnos
+DEQUEISMO[4]	mal	Nos alegró de que volvamos a encontrarnos
+DEQUEISMO[4]	bien	Me entristece que hayan cambiado el cartel
+DEQUEISMO[4]	bien	Se alegró de que vinieran.
+DEQUEISMO[4]	bien	Se alegraron de que vinieran.
+DEQUEISMO[4]	bien	Nos alegramos de que vinieran.
+DEQUEISMO[5]	mal	Y a no ser de que vengas
+DEQUEISMO[6]	mal	A medida de que lleguen.
+DEQUEISMO[7]	mal	Una vez de que lleguen.
+DADO_A_QUE[1]	mal	Hay que esperar turno, dado a que en muchas ciudades la oferta es menor.
+PP_SE[1]	mal	¡Como te agarre, te se cae el pelo!
+PP_SE[1]	bien	Lo agarraron y se le cayó el pelo.
+GROSSO_MODO[1]	mal	Las cifras indican a grosso modo que la gestión es correcta.
+GROSSO_MODO[1]	bien	La Tierra se encuentra, dicho grosso modo, a ocho minutos-luz del Sol.
+SIN_ENCAMBIO[1]	mal	Imagino que sin en cambio está de acuerdo.
+SIN_ENCAMBIO[1]	bien	La Tierra se encuentra, en cambio, a ocho minutos-luz del Sol.
+SI_QUIERA[1]	mal	Imagino que ni si quiera está de acuerdo.
+SI_QUIERA[1]	bien	La que sí quiera, puede venir.
+SINO_SI_NO[4]	mal	No quiero que venga, si no que no vuelva por aquí.
+AGREEMENT_NUMERAL_GENDER[1]	mal	Vinieron veintiún personas.
+AGREEMENT_NUMERAL_GENDER[2]	mal	Vinieron treinta y un personas.
+NOUN_PLURAL[3]	mal	Ninguno de ello tenía razón.
+AGREEMENT_DET_NOUN_EXCEPTIONS[1]	mal	En el amazonas
+AGREEMENT_DET_NOUN_EXCEPTIONS[2]	mal	En el mercedes tengo la documentación.
+AGREEMENT_DET_NOUN_EXCEPTIONS[3]	mal	Estudio en el sena
+AGREEMENT_DET_NOUN_EXCEPTIONS[5]	mal	Este es el Rut del titular.
+AGREEMENT_DET_NOUN_EXCEPTIONS[6]	mal	En los vedas
+LO_LOS[5]	mal	Lo más eficaces posibles.
+LO_LOS[5]	mal	Las medidas serán lo menos traumáticas posibles.
+TODO_LO[1]	mal	De toda lo grande que ha pasado.
+TODO_LO[1]	mal	Todos lo dulce me gusta.
+TODA_EL_AGUA[1]	mal	No uses todo el agua.
+TODA_EL_AGUA[1]	bien	Casi todo el arte románico.
+LOS_NUMBER_FEMALE[2]	mal	Cumplir dos de los tres preguntas.
+LOS_NUMBER_FEMALE[2]	mal	Puede dar los cinco ideas nuevas.
+LOS_NUMBER_FEMALE[2]	bien	¿Cuál de los dos eres?
+BUENAS_TARDES[1]	mal	Buenas tarde!
+BUENAS_TARDES[2]	mal	Buena tardes!
+BUENAS_TARDES[2]	bien	He tenido una buena tarde.
+POSTPONED_ADJ_PARTICULAR[1]	mal	Te daré mi dirección de correo electrónica.
+POSTPONED_ADJ_PARTICULAR[2]	mal	Dirección de correo electrónico no válido.
+POSTPONED_ADJ_PARTICULAR[2]	mal	Dirección de correo electrónico incorrecto.
+ET_ALII[1]	mal	Juan García et ál.
+ET_ALII[2]	mal	Juan García et álii
+MONOSILABOS[2]	mal	Se fué enseguida.
+MONOSILABOS[3]	mal	Me fuí enseguida.
+O_NO_TILDE[1]	mal	Son 15 ó 16 casos.
+LA_ESTA[1]	mal	Formado entre la costa oeste de la isla Delta y la este de la isla Olga. 
+LA_ESTA[1]	bien	El palacio consiste en cuatro fachadas: la oeste, la sur, la norte y la este. 
+LA_ESTA[1]	bien	La ética en la ESO.
+LA_ESTA[1]	bien	Ahora escribe la ese.
+EL_MENOS[1]	mal	Lo hizo el menos tres veces.
+ARA[1]	mal	Esto te ara mucha gracia.
+ARA[1]	bien	Se observa el baldaquino y el retablo de plata, así como el ara románica.
+ARA[1]	bien	A derecha e izquierda del conjunto sendos cipreses y sobre la cara anterior del ara, tres cruces.
+ARA[2]	mal	Son las más oportunas ara llegar al final.
+ARA[2]	bien	Se observa el baldaquino y el retablo de plata, así como el ara románica.
+ARA[2]	bien	A derecha e izquierda del conjunto sendos cipreses y sobre la cara anterior del ara, tres cruces.
+ARA[3]	mal	El programa ara ofrece más prestaciones.
+ARA[3]	bien	Se observa el baldaquino y el retablo de plata, así como el ara románica.
+ARA[3]	bien	A derecha e izquierda del conjunto sendos cipreses y sobre la cara anterior del ara, tres cruces.
+ARA[4]	mal	Ara negocio también con el IVA.
+ARA[5]	mal	El programa ofrece ara más prestaciones.
+ARA[5]	bien	Se observa el baldaquino y el retablo de plata, así como el ara románica.
+ARA[5]	bien	A derecha e izquierda del conjunto sendos cipreses y sobre la cara anterior del ara, tres cruces.
+AUNQUE[1]	mal	Aún que no vengas, hablaremos de ello.
+AUNQUE[1]	mal	Me gusta mucho esta, aún que la otra también.
+AUNQUE[2]	mal	Me gusta mucho esta, aún que la otra también.
+AUNQUE[2]	bien	Este me gusta más aún que el otro.
+AUNQUE[2]	bien	Esta banda es más efímera aún que Rigor Mortis.
+AUNQUE[2]	bien	¿Pensáis aún que yo estoy loco?
+AUNQUE[3]	mal	Me gusta aun que la otra también.
+AUNQUE[3]	bien	Este me gusta más aún que el otro.
+AUNQUE[3]	bien	Esta banda es más efímera aún que Rigor Mortis.
+AUNQUE[3]	bien	¿Pensáis aún que yo estoy loco?
+AUNQUE[4]	mal	Me gusta mucho esta, aun que la otra también.
+AUNQUE[4]	bien	Este me gusta más aún que el otro.
+AUNQUE[4]	bien	Esta banda es más efímera aún que Rigor Mortis.
+AUNQUE[4]	bien	¿Pensáis aún que yo estoy loco?
+LA_A[1]	mal	No entiendo la a propuesta.
+CENYO[1]	mal	Entonces frunció el seño.
+MASTATE[1]	mal	¿Por qué la mastate?
+PERSONES[1]	mal	Esas persones que vinieron no las conozco.
+PERSONES[1]	mal	Las persones que vinieron no las conozco.
+PERSONES[1]	bien	Han exigido que te persones en el juzgado.
+TAJO_TRAJO[1]	mal	Se lo tajo del Japón.
+DESDE_ERA[1]	mal	Lo sabe desde era niño.
+A_TRAVES[1]	mal	Trata los datos obtenidos través de las cookies.
+A_TRAVES[1]	mal	Se fue campo través.
+APESAR[1]	mal	Apesar de todo, lo comprendo.
+CUALQUIERA[1]	mal	Esta instalación no la puede hacer cuál quier electricista.
+CUALQUIERA[1]	mal	Esta instalación no la puede hacer cual quiera.
+CUALQUIERA[2]	mal	Ellos no son unos cuales quieras.
+HAZMERREIR[1]	mal	Son el hazme reír del país.
+CUIDAD_CIUDAD[1]	mal	En mi cuidad.
+CUIDAD_CIUDAD[1]	mal	En la cuidad.
+CUIDAD_CIUDAD[1]	mal	En nuestra cuidad.
+CUIDAD_CIUDAD[1]	mal	En el centro de la cuidad.
+TARTA_TRATA[1]	mal	Se tarta de otro tema.
+TARTA_TRATA[1]	bien	Tarta de frambuesa.
+TARTA_TRATA[1]	bien	La tarta es muy buena.
+TARTA_TRATA[1]	bien	Las tartas de manzana.
+HEMO_HEMOS[1]	mal	Hemo visto algunas mejoras.
+E_L[1]	mal	E l otro día.
+CONFUSION_ELE_I[1]	mal	Era el rey Carlos l.
+CONFUSION_ELE_I[1]	bien	Alqueria Nova l'.
+CONFUSION_ELE_I[2]	mal	Era el rey Carlos ll.
+CONFUSION_ELE_I[3]	mal	Era el rey Carlos lI.
+CONFUSION_ELE_I[3]	bien	Park Il-soon.
+CONFUSION_ELE_I[3]	bien	Kim Il-Sung.
+CONFUSION_ELE_I[4]	mal	Era el rey Carlos lll.
+CONFUSION_ELE_I[5]	mal	EI Sr. David.
+VULVA_VUELVA[1]	mal	No quiero que se vulva a producir.
+PAPA[2]	mal	¡Papa, ven aquí!
+PAPA[3]	mal	Mi papa dice que sí.
+PAPA[3]	bien	El papa de Roma.
+PAPA[4]	mal	Mis papas dicen que sí.
+PAPA[4]	bien	Los papas de Roma.
+PAPA[4]	bien	Naide quiere comer mis papas.
+MAMA[1]	mal	Es mi tía abuela biológicamente, pero siempre la vi como mi segunda mama.
+MAMA[2]	mal	Siempre la vi como mi segunda mama, aunque es mi tía abuela biológicamente.
+MAMA[3]	mal	¡Mama, ven aquí!
+MAMA[4]	mal	Mi mama dice que sí.
+MAMA[4]	bien	Una molestia en mi mama izquierda.
+ORIGINAL_ORIGINAR[1]	mal	Podría original problemas.
+U_NO[1]	mal	U no de los casos más habituales.
+U_NO[1]	bien	La u no es una consonante.
+U_NO[1]	bien	La vocal u no se pronuncia así.
+U_NO[1]	bien	La Nintendo 3DS y la Wii U no obtuvieron tantos beneficios como la Wii.
+DESDE[1]	mal	Des de otra parte.
+DESDE[1]	bien	No te las des de valiente.
+DESDE[1]	bien	No des de comer a los gatos callejeros.
+DESDE[1]	bien	Nunca des de comer a un animal salvaje.
+DESDE_EL[1]	mal	Des del otro lado.
+CON_O_SIN[1]	mal	¿Lo quiere con a sin leche?
+DURANTE_A[1]	mal	Pasó durante a primera mitad del siglo.
+DURANTE_AL[1]	mal	Pasó durante al día 30.
+DURANTE_AL[1]	bien	Durante al menos tres días.
+ADVERBIO_MENTE[1]	mal	Sucedió posterior mente.
+ADVERBIO_MENTE[1]	bien	Nadie entiende la brillante mente de Beethoven
+ADVERBIO_MENTE[1]	bien	Tu misma mente te hará sentir cansado.
+DEL_LA[1]	mal	Vivía en el centro del la ciudad.
+DEL_LA[1]	bien	bajaban del la hasta el fa sostenido
+DEL_LA[1]	bien	la cuerda del la del violín
+DEL_LA[1]	bien	Doug Marvin Asom viene y también Chris Knight, del LA Times!
+ESTABAMOS[1]	mal	Está vamos muy contentos.
+POR_NO[1]	mal	Me siento mal porno haberlo dicho antes.
+A_FINES[1]	mal	Al fines de año vendré.
+ABAJO[1]	mal	De arriba a bajo.
+ABAJO[2]	mal	Vive a bajo.
+ABAJO[2]	mal	Corre hacia a bajo.
+ABAJO[2]	bien	Se vendía a bajo precio.
+ABAJO[3]	mal	Corre hacia a abajo.
+ABAJO[3]	bien	De arriba a abajo.
+AVECES[1]	mal	Aveces pienso lo mismo.
+AVECES[1]	bien	Cuando te aveces, lo entenderás.
+PARA_MI_ERA[1]	mal	Para mi era el mejor.
+DEBIDO_AUN[1]	mal	Fue debido aun problema eléctrico.
+HICO[1]	mal	Se hico un lío con las respuestas.
+DENUDO[1]	mal	Dos personas denudas.
+BOCABAJO[1]	mal	Se quedó boca bajo.
+LARDO_LARGO[1]	mal	A lo lardo de la década.
+JUNTO_A[1]	mal	La vemos junto mares.
+JUNTO_A[2]	mal	El general junto el ejército.
+JUNTO_A[3]	mal	Las costumbres junto su principal opositor.
+ALA_A_LA[1]	mal	Vimos la película ala vez?
+ALA_A_LA[2]	mal	tienen que venir ala junta una vez al mes.
+ALA_A_LA[2]	bien	ala delta
+ALA_A_LA[2]	bien	El ala derecha del edificio.
+ALA_A_LA[3]	mal	voy ala ciudad
+ALA_A_LA[3]	bien	ala delta
+ALA_A_LA[3]	bien	El ala derecha del edificio.
+ALA_A_LA[3]	bien	tienen que venir ala junta una vez al mes.
+ALA_A_LA[4]	mal	Asistió alas juntas de defensa.
+ALA_A_LA[5]	mal	Dio instrucciones alas fuerzas de seguridad.
+DE_BASA[1]	mal	De basa en otra solución.
+JOHNS_HOPKINS[1]	mal	John Hopkins University.
+DEBIDO_QUE[1]	mal	No lo trajeron debido que no estaba acabado.
+PODAR_PODER[1]	mal	Y podes pensar lo que quieras.
+VEN[1]	mal	Pueden ven el resultado al final.
+VEN[2]	mal	Está ven deuda.
+VEN[2]	bien	Si tú me dices ven lo dejo todo.
+VEN[2]	bien	Los años que siguen ven la creación de asociaciones culturales croatas.
+VEN[2]	bien	Incluso algunos productores a gran escala ven descensos en la producción. 
+VEN[2]	bien	Mientras que las compañías de software espía ven una compra de exploits como un pago
+DE_LA[1]	mal	La situación del a inspección.
+DE_LA[1]	bien	La decisión del a quo.
+DE_LAS[1]	mal	La situación del as personas.
+DE_LAS[1]	mal	Al as excluidas.
+DE_LAS[1]	bien	Traspasado del AS Mónaco por 80 millones de euros.
+JAMAS[1]	mal	Jamas dije eso.
+AH_HA[1]	mal	Te eh mandado un correo.
+TAL_TAN[1]	mal	Tampoco está tal mal
+TAL_TAN[2]	mal	Está tal bueno que me lo comería todo.
+TAL_TAN[2]	bien	Debemos actuar de tal forma que luego no nos arrepintamos.
+TENER_QUE_INFINITIVO[1]	mal	Tiene que se el mejor.
+SIDO[1]	mal	Una protección similar ah sido argumentada.
+SIDO[1]	bien	Habían sido expulsados.
+SIDO[1]	bien	Habría sido excepcional.
+SIDO[1]	bien	Ha sido bonito.
+SIDO[2]	mal	Una protección similar sido argumentada.
+SIDO[2]	bien	Habían sido expulsados.
+SIDO[2]	bien	Habría sido excepcional.
+SIDO[2]	bien	Ha sido bonito.
+SIDO[2]	bien	Había muerto y sido sepultado en esta ciudad.
+REBELAR_REVELAR[1]	mal	Se reveló contra el rey.
+REBELAR_REVELAR[1]	mal	Tuvo que revelarse contra el rey.
+REBELAR_REVELAR[3]	mal	Según rebeló la prensa, el presidente dimitió.
+REBELAR_REVELAR[3]	mal	Tal y como ha rebelado el diario, el presidente no ha dimitido.
+REBELAR_REVELAR[4]	mal	El misterio rebelado por el detective.
+REBELAR_REVELAR[4]	mal	Los detalles rebelados por el presidente.
+VEMOS_HEMOS[1]	mal	Nos vemos visto obligados a hacerlo.
+VEMOS_HEMOS[1]	bien	Nos vemos obligados a hacerlo.
+LAQUE[1]	mal	Dame laque quieras.
+LAQUE[1]	bien	Cuando se laque el pelo, no la reconocerás.
+OLA_HOLA[1]	mal	Le quise decir ola, pero ya se había ido.
+HOLA_OLA[1]	mal	Vino una gran hola.
+HOLA_OLA[1]	mal	Una hola enorme.
+HOLA_OLA[2]	mal	hola de calor.
+HOLA_OLA[2]	bien	Hola de nuevo.
+HOLA_OLA[2]	bien	Hola de parte de mi hermano.
+HE_E[7]	mal	He me sentido muy bien.
+AYA_HAYA[1]	mal	Más aya de esto.
+AYA_HAYA[2]	mal	Cuando aya venido, llámala.
+VE_LE[1]	mal	No ve vale este resultado.
+VE_LE[1]	bien	El lago se ve com un mar.
+VE_LE[1]	bien	No ve nada allá abajo.
+VE_LE[1]	bien	Todo lo que ve despierta su curiosidad.
+A_VER_HABER[1]	mal	Podría a ber sido peor.
+A_VER_HABER[2]	mal	Podría, sin duda, a ver sido peor.
+A_VER_HABER[2]	mal	Podría, sin duda, a verlo hecho peor.
+A_VER_HABER[2]	mal	¡A ver estudiado!
+A_VER_HABER[2]	mal	¡A verlo dicho antes!
+A_VER_HABER[2]	mal	No se puede aprobar sin a ver presentado el trabajo.
+A_VER_HABER[2]	bien	Voy a verlos contento del esfuerzo.
+A_VER_HABER[3]	mal	Podría a ver otros.
+A_VER_HABER[3]	mal	Podría a verlos.
+A_VER_HABER[3]	mal	Tenía que a verlos dicho esto.
+A_VER_HABER[3]	mal	Tenía que a vérselo dicho.
+A_VER_HABER[3]	mal	Parece a ver algo ahí.
+A_VER_HABER[3]	mal	Sin a ver alguien más, no se puede.
+HABER_A_VER[3]	mal	Fue haber a su abuela.
+HABER_A_VER[4]	mal	Las llevaron haber una película.
+HABER_A_VER[4]	mal	Empezó haber la serie.
+HABER_A_VER[4]	mal	Empieza haber buenos melones.
+HABER_A_VER[4]	mal	¡Vamos haber!
+HABER_A_VER[4]	bien	Lo que más me molestó fue haber sido engañado.
+HABER_A_VER[4]	bien	su éxito fue haber seguido al pie de la letra una estrategia
+HABER_A_VER[5]	mal	Haber quién viene.
+HABER_A_VER[5]	mal	Haber cuántos hay.
+HABER_A_VER[5]	mal	Haber por qué tiene que ser así.
+HABER_A_VER[5]	bien	¡Tiene que haber quién lo diga!
+HABER_A_VER[6]	mal	Haber señor presidente.
+HABER_A_VER[6]	mal	Haber cuando me llega y os comento.
+HABER_A_VER[6]	bien	Lo que más me molestó fue haber sido engañado.
+HABER_A_VER[6]	bien	su éxito fue haber seguido al pie de la letra una estrategia
+HABER_A_VER[6]	bien	¡Tiene que haber quién lo diga!
+HABER_A_VER[6]	bien	haya (verbo “haber”)
+HABER_A_VER[6]	bien	SER, HABER Y HACER
+PUDE_PUEDE[1]	mal	Se pude hacer mejor.
+ESO_ESOS[1]	mal	Porque eso puntos son válidos.
+ESO_ESOS[1]	mal	Así que hay que discernir esto hermanos.
+ESO_ESOS[1]	bien	Y todo esto gracias al ojo de Pedro.
+ESO_ESOS[1]	bien	Y no afirmamos esto guiados solamente por un conjunto de formas externas.
+ESO_ESOS[1]	bien	Y no afirmamos esto guiados por un conjunto de formas externas.
+ESO_ESOS[1]	bien	Los Carrari eran gibelinos y fueron por eso exiliados en 1274.
+ESO_ESOS[1]	bien	Por eso cuantos más firmantes haya más difícil será que un grupo deshonesto tenga cierto éxito.
+ESO_ESOS[1]	bien	Por eso cerrajeros Calafell, se encarga de mejorar cada día la calidad de las cerraduras que instala.
+PRONOMBRE_SIN_VERBO[5]	mal	Lo que le dado es secreto.
+PRONOMBRE_SIN_VERBO[5]	mal	¿Cuándo te encontrado?
+MANTELO[1]	mal	¡Mantelo abierto.
+MANTELO[1]	bien	El mantelo es una especie de delantal.
+OJALA[1]	mal	¡Ojala vengas hoy!
+A_FINALES[1]	mal	Al finales del siglo XX.
+ENSERIO[1]	mal	¿Lo dices enserio?
+SON_CON[1]	mal	El gobierno cumple son su función.
+ANO[4]	mal	En octubre del ano pasado.
+ANO[4]	mal	Tres veces al ano.
+ANO[4]	mal	Todos los días del ano.
+ANO[5]	mal	Durante todo el ano.
+ANO[6]	mal	Le operarán el intestino el ano que viene.
+ANO[8]	mal	Le operaron del intestino el pasado ano.
+ANO[8]	mal	Le operarán del intestino el próximo ano.
+SIN_EMBRAGO[1]	mal	Sin embrago, me gusta.
+PRESA_PRENSA[1]	mal	Hable con el Departamento de Presa.
+VES_VEZ[1]	mal	Cada ves que te veo.
+VES_VEZ[1]	mal	Esto a su ves tendrá impacto.
+VES_VEZ[1]	mal	Esto tal ves tendrá impacto.
+VES_VEZ[1]	mal	Sé lo que dolería esta ves.
+VES_VEZ[2]	mal	Entrarás a tu ves.
+VES_VEZ[4]	mal	La primera ves que lo vi.
+VES_VEZ[4]	mal	La tercera ves que lo vi.
+VES_VEZ[4]	mal	aquella única ves
+VES_VEZ[4]	bien	¿La ves ahí?
+VES_VEZ[4]	bien	Tú misma ves lo que pasa.
+VES_VEZ[4]	bien	Al final ves pasar el día.
+VES_VEZ[4]	bien	En tu realidad lineal ves la experiencia.
+VES_VEZ[5]	mal	Lo haremos a la ves.
+VES_VEZ[5]	bien	¿La ves ahí?
+VES_VEZ[6]	mal	La primera ves.
+VES_VEZ[6]	mal	La milésima ves.
+VES_VEZ[6]	bien	¿La ves ahí?
+VES_VEZ[6]	bien	Primero ves la sonrisa, después el gato.
+VES_VEZ[7]	mal	Una ves quise llamarlo.
+VES_VEZ[7]	mal	Aquella ves quise llamarlo.
+VES_VEZ[7]	mal	Una ves terminado el trabajo, nos vamos de fiesta.
+VES_VEZ[7]	bien	¿La ves ahí?
+VES_VEZ[8]	mal	Una ves que quise llamarlo.
+VES_VEZ[8]	mal	La ves que quise llamarlo.
+VES_VEZ[8]	bien	¿La ves ahí?
+VES_VEZ[8]	bien	Pero por ahí la ves que viene caminando
+VES_VEZ[8]	bien	¿No la ves que se ahoga?
+VES_VEZ[9]	mal	¿Quién da la ves?
+VES_VEZ[9]	bien	¿La ves ahí?
+VES_VEZ[10]	mal	Esto sucedió la ves primera.
+VES_VEZ[10]	mal	Y sucederá la ves última.
+VES_VEZ[10]	bien	¿No la ves guapa?
+VES_VEZ[11]	mal	Esto sucedió la ves pasada.
+VES_VEZ[11]	mal	Y sucederá la ves siguiente.
+VES_VEZ[11]	bien	¿No la ves guapa?
+MANA_MAMA[1]	mal	De cáncer de mana.
+ERAR[1]	mal	Erase una vez.
+ERAR[2]	mal	Entonces eramos felices.
+ERAR[3]	mal	Entonces eren buenos.
+ERAR[3]	bien	Mi amigo Eren es de Turquía.
+ERAR[3]	bien	Eren es mi amigo de Turquía.
+ENSENAR[1]	mal	Le ensenaba los resultados.
+ENSENAR[1]	mal	Me ensenó cómo hacerlo.
+ENSENAR[1]	bien	La Plata-Ensenada
+ENSENAR[1]	bien	C/ Marqués de la Ensenada, 12.
+ENSENAR[1]	bien	en el centro de la ensenada
+ENSENAR[1]	bien	playas arenosas, ensenadas y bahías
+MONTANERO[1]	mal	Él es un montanero experimentado.
+PANO[1]	mal	Todos los panos están tendidos.
+ARANA[1]	mal	He visto una arana.
+ARANA[1]	bien	Sabino Arana.
+ARANA[1]	bien	Eligió a Arana.
+ARANA[1]	bien	Arana dijo esto.
+PESTANA[1]	mal	Me ha caído una pestana.
+EQUIVALENTE_A[1]	mal	Bailar es equivalente caminar deprisa.
+EQUIVALENTE_A[1]	mal	La multiplicación no es equivalente la división.
+EQUIVALENTE_A[1]	bien	Es equivalente bailar y caminar deprisa.
+EQUIVALENTE_A[1]	bien	No es equivalente la división a la multiplicación
+EQUIVALENTE_A[1]	bien	No es equivalente la división y la multiplicación
+DEPENDER_DE[1]	mal	Esto depende en si te gusta o no
+DESCONFIAR_DE[1]	mal	No desconfíes en el sistema.
+DESCONFIAR_DE[2]	mal	Desconfiamos en los políticos.
+INSISTIR_DE[1]	mal	No insistas de que vayamos al cine
+INSISTIR_DE[1]	mal	No insistas más de que vayamos al cine
+INSISTIR_DE[1]	bien	Inisitieron en que les faltaba un documento.
+ENFRENTARSE_ANTE[1]	mal	Se enfrentó ante las autoridades.
+ENFRENTARSE_ANTE[1]	mal	Se enfrentó siempre ante las autoridades.
+ENFRENTARSE_ANTE[1]	mal	Tuvo que enfrentarse ante las autoridades.
+PERSONAJES_FAMOSOS[1]	mal	Leonardo DeCaprio nació en 1974.
+PERSONAJES_FAMOSOS[2]	mal	Leonardo Di Caprio nació en 1974.
+PERSONAJES_FAMOSOS[3]	mal	Di Caprio nació en 1974.
+PERSONAJES_FAMOSOS[4]	mal	Borís Johnson es el presidente del Reino Unido.
+PERSONAJES_FAMOSOS[5]	mal	Alan Poe escribió 'El escarabajo de oro'.
+PERSONAJES_FAMOSOS[6]	mal	Recibió la visita de Angel Merkel.
+PERSONAJES_FAMOSOS[7]	mal	Humfrey Bogard protagoniza 'Casablanca'.
+PERSONAJES_FAMOSOS[8]	mal	Emanuel Macron
+PERSONAJES_FAMOSOS[8]	mal	Emmanuel Makron
+PERSONAJES_FAMOSOS[9]	mal	Waren Buffet es el hombre más rico del mundo.
+PERSONAJES_FAMOSOS[10]	mal	Jean-Paul Sastre es un filósofo francés.
+PERSONAJES_FAMOSOS[10]	mal	Jean Paul Sastre es un filósofo francés.
+PERSONAJES_FAMOSOS[11]	mal	Ali baba y los cuarenta ladrones.
+PERSONAJES_FAMOSOS[12]	mal	Rem Koolhass.
+PERSONAJES_FAMOSOS[12]	mal	Rem Kolhaas.
+PERSONAJES_FAMOSOS[12]	mal	"Rem" Kolhaas.
+PERSONAJES_FAMOSOS[14]	mal	Vladimir Poutin.
+PERSONAJES_FAMOSOS[17]	mal	Helados de Hägen Daz.
+PERSONAJES_FAMOSOS[18]	mal	Estoy probando chat-gpt.
+PERSONAJES_FAMOSOS[18]	mal	Estoy probando chat gpt.
+PERSONAJES_FAMOSOS[19]	mal	Scarlet Johanson
+PERSONAJES_FAMOSOS[20]	mal	Primo de ribera.
+NUNEZ_FEIJOO[22]	mal	Nuñez Fejioo.
+KATHARINE_HEPBURN[23]	mal	Katherine Hepburn.
+JANE_AUSTEN[24]	mal	Jean austen.
+JANE_FONDA[25]	mal	Jean Fonda.
+BARBRA_STREISAND[26]	mal	Barbara Streisand.

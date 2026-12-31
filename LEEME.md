@@ -1,14 +1,17 @@
-# Lucio
+# Palma
 
-Corrector de español: ortografía, tildes (también las que dependen de la frase: *esta/está*, *hablo/habló*), confusiones, concordancia y signos. Todo ocurre en el ordenador de quien escribe: no hay servidor, ni cuenta, ni se guarda lo escrito. Cuando duda, calla.
+Corrector de español y de inglés, que reconoce por su cuenta en qué lengua está cada frase. En español mira la ortografía, las tildes (también las que dependen de la frase: *esta/está*, *hablo/habló*), las confusiones, la concordancia y los signos; en inglés trabaja el motor de Harper. Todo ocurre en el ordenador de quien escribe: no hay servidor, ni cuenta, ni se guarda lo escrito. Cuando duda, calla.
 
 | Carpeta | Qué hay |
 | --- | --- |
-| `crates/lucio-core` | El motor, en Rust |
-| `crates/lucio-wasm` | El motor para el navegador y Obsidian |
-| `crates/lucio-datos` | Programa para hacer los datos, entrenar y medir |
+| `crates/palma-core` | El motor de español, en Rust, que también decide la lengua de cada frase (`idioma.rs`) |
+| `crates/palma-ingles` | El inglés: qué se enseña de lo que encuentra Harper, y cómo. Va en un módulo aparte, que solo se carga si aparece inglés |
+| `terceros/harper` | Harper 3.5.0, sin cambios |
+| `crates/palma-wasm` | El motor para el navegador y Obsidian |
+| `crates/palma-datos` | Programa para hacer los datos, entrenar y medir |
 | `crates/craft-afijos` | Lector de diccionarios, tomado de craft-libs |
 | `datos` | Las palabras y el modelo, y cómo se hacen (`datos/LEEME.md`) |
+| `datos/languagetool` | Las reglas y el diccionario de LanguageTool, y cómo se eligieron |
 | `extension` | Extensión de Chrome y Firefox |
 | `obsidian` | Plugin de Obsidian |
 | `herramientas` | Guiones para construir, medir y probar |
@@ -18,13 +21,14 @@ Corrector de español: ortografía, tildes (también las que dependen de la fras
 Las herramientas están en `.herramientas`, dentro de esta carpeta; fuera solo hace falta Rust, Node y Python.
 
 ```zsh
-herramientas/entrega.sh     # todo: motor, extensión, plugin y la carpeta «4 – Lucio listo para usar»
+herramientas/entrega.sh     # todo: motor, extensión, plugin y la carpeta «4 – Palma lista para usar»
 ```
 
 ## Probar
 
 ```zsh
-cargo test --release -p lucio-core                                     # el motor
+cargo test --release -p palma-core                                     # el motor de español y la lengua de cada frase
+cargo test --release -p palma-ingles                                   # el inglés
 cd extension && npm run tipos && npm run lint && npm run prueba        # la extensión, sin navegador
 node build.mjs --pruebas && node test/e2e.mjs && node test/firefox.mjs # Chrome y Firefox de verdad, con perfiles de usar y tirar
 node test/wordpress/prueba.mjs                                         # el editor de WordPress (npm install en test/wordpress)
@@ -32,4 +36,6 @@ cd ../obsidian && npm run build                                        # estilo,
 node ../herramientas/prueba-obsidian.mjs <carpeta de capturas>         # con un Obsidian aparte abierto en el vault de pruebas
 ```
 
-Licencia Apache 2.0; los datos, CC BY-SA 4.0. Los créditos están en `NOTICE`.
+El inglés se puede medir solo: `cargo run --release -p palma-ingles --example mide -- <texto>`. Para probar el plugin sin tocar un Obsidian ya abierto: `PUERTO=9224 VAULT=<nombre de la bóveda>` delante de la última orden.
+
+Licencia Apache 2.0; los datos, CC BY-SA 4.0, salvo `languagetool.dat`, LGPL 2.1 o posterior. Los créditos están en `NOTICE`.

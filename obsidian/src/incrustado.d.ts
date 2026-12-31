@@ -7,8 +7,12 @@ declare module 'incrustado:motor' {
   /** El motor y los datos, comprimidos con gzip y en base64. */
   export const wasm: string;
   export const datos: string;
+  /** Las reglas y el diccionario de LanguageTool (LGPL). */
+  export const languagetool: string;
+  /** El motor de inglés, que es Harper. */
+  export const ingles: string;
 }
 declare module 'incrustado:reglas' {
-  const reglas: { id: string; clase: 'ortografia' | 'tildes' | 'confusiones' | 'gramatica' | 'puntuacion'; titulo: string; ejemplo: string; encendida: boolean }[];
+  const reglas: import('../../extension/src/tipos').Regla[];
   export default reglas;
 }

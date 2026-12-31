@@ -11,6 +11,8 @@ export interface Campo {
   cursor(): number | null;
   /** Vuelve a leerlo todo la próxima vez, aunque no conste que haya cambiado nada. */
   refresca(): void;
+  /** Si leerlo entero se nota: entonces no se lee en cada tecla. */
+  lento(): boolean;
   suelta(): void;
 }
 
@@ -58,7 +60,18 @@ export class CampoForma implements Campo {
     return this.el.value;
   }
 
+  private medida: { x: number; y: number; ex: number; ey: number } | null = null;
+
+  /** Dónde cae la copia. En un mismo cuadro se piden cientos de sitios: se mide una vez. */
   private copia(): { x: number; y: number; ex: number; ey: number } {
+    if (!this.medida) {
+      this.medida = this.mide();
+      queueMicrotask(() => { this.medida = null; });
+    }
+    return this.medida;
+  }
+
+  private mide(): { x: number; y: number; ex: number; ey: number } {
     const c = getComputedStyle(this.el);
     const area = this.el instanceof HTMLTextAreaElement;
     const r = this.el.getBoundingClientRect();
@@ -117,6 +130,10 @@ export class CampoForma implements Campo {
     // El valor de un campo se lee siempre de nuevo.
   }
 
+  lento(): boolean {
+    return false;
+  }
+
   cursor(): number | null {
     const { selectionStart: a, selectionEnd: b } = this.el;
     return a !== null && a === b ? a : null;
@@ -140,6 +157,8 @@ const MUDOS = new Set(['CODE', 'PRE', 'KBD', 'SAMP', 'SCRIPT', 'STYLE', 'IMG', '
 export class CampoEditable implements Campo {
   private piezas: Pieza[] = [];
   private leido: string | null = null;
+  private coste = 0;
+  private cuando = 0;
   private readonly cambios: MutationObserver;
 
   constructor(readonly el: HTMLElement) {
@@ -148,13 +167,23 @@ export class CampoEditable implements Campo {
   }
 
   refresca(): void {
-    this.leido = null;
+    // Lo que cuesta leer se relee menos: nunca más de una vigésima parte del tiempo.
+    if (performance.now() - this.cuando > this.coste * 20) this.leido = null;
+  }
+
+  lento(): boolean {
+    return this.coste > 24;
   }
 
   /** Recorre el editor y arma su texto: una línea por bloque, y un hueco donde hay algo que no es texto. */
   texto(): string {
     if (this.cambios.takeRecords().length) this.leido = null;
-    this.leido ??= this.lee();
+    if (this.leido === null) {
+      const t = performance.now();
+      this.leido = this.lee();
+      this.cuando = performance.now();
+      this.coste = this.cuando - t;
+    }
     return this.leido;
   }
 
@@ -320,7 +349,7 @@ const secreto = (e: HTMLElement): boolean => {
 /** El elemento editable que hay que vigilar al enfocar `e`, o null. */
 export function editable(e: EventTarget | null): HTMLElement | null {
   if (!(e instanceof HTMLElement)) return null;
-  if (e.getAttribute('data-lucio') === 'no' || e.closest('[data-lucio="no"]')) return null;
+  if (e.getAttribute('data-palma') === 'no' || e.closest('[data-palma="no"]')) return null;
   if (e instanceof HTMLTextAreaElement) {
     // Los editores de código esconden un textarea por donde entra el teclado.
     const codigo = e.closest('.monaco-editor, .CodeMirror, .ace_editor, .xterm');
