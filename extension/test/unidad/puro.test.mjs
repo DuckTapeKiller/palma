@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { build } from 'esbuild';
@@ -12,6 +13,7 @@ globalThis.chrome = { storage: { local: { datos: {}, async get(d) { return { ...
 const E = await trae('edicion.ts');
 const { recoloca } = E;
 const A = await trae('ajustes.ts');
+const T = await trae('textos.ts');
 const aviso = (ini, escrito) => ({ ini, fin: ini + escrito.length, regla: 'tilde', clase: 'tildes', mensaje: '', escrito, propuestas: [] });
 
 test('los avisos siguen a su palabra', () => {
@@ -84,4 +86,135 @@ test('cada comilla encuentra su pareja, también en objetos nuevos', () => {
   assert.equal(E.pareja([xs[4]], xs[4]), null);
   const rs = [a(3, 'raya', '—'), a(9, 'raya', '—')];
   assert.deepEqual([E.pareja(rs, rs[0]).ini, E.pareja(rs, rs[1]).ini], [9, 3]);
+});
+
+// ─── la revisión a fondo ───
+
+test('un aviso del panel lleva el trozo de texto que lo rodea', () => {
+  const t = 'Una frase corta con una cancion dentro.';
+  const [antes, palabra, detras] = E.fragmento(t, aviso(24, 'cancion'));
+  assert.equal(palabra, 'cancion');
+  assert.ok(t.includes(antes.replace('…', '').trimStart()) && t.includes(detras.replace('…', '').trimEnd()));
+  const largo = `${'palabra '.repeat(80)}cancion${' palabra'.repeat(80)}`;
+  const r = E.fragmento(largo, aviso(640, 'cancion'));
+  assert.equal(r[1], 'cancion');
+  assert.ok(r.join('').length < 200, String(r.join('').length));
+});
+
+test('donde chocan, manda Palma y no el modelo', () => {
+  const palma = [aviso(0, 'cancion'), aviso(20, 'arbol')];
+  const modelo = [{ ...aviso(3, 'cion o'), modelo: true }, { ...aviso(12, 'telas'), modelo: true }];
+  assert.deepEqual(E.une(palma, modelo).map((a) => [a.ini, !!a.modelo]), [[0, false], [12, true], [20, false]]);
+  assert.deepEqual(E.une([], []), []);
+});
+
+test('la cuenta del panel, en las dos lenguas', () => {
+  assert.match(T.resumen('es', 2, 1), /2.*1/);
+  assert.match(T.resumen('en', 1, 3), /1.*3/);
+  assert.equal(T.leyendo('es', 0.459), 'Leyendo frase a frase: 45 %');
+  assert.equal(T.leyendo('en', 0.459), 'Reading each sentence: 45%');
+  assert.match(T.ofreceModelos('es', ['es', 'en'], 134), /en el español y el inglés.*una sola vez de GitHub \(134 MB\).*tu texto no se envía/);
+  assert.match(T.ofreceModelos('en', ['en'], 66), /in English,.*once from GitHub \(66 MB\).*never sent/);
+  assert.equal(T.modelosAyuda('es', ['es', 'en'], [], 0).includes('descargar'), false);
+  assert.match(T.modelosAyuda('en', ['es'], ['en'], 66), /Downloaded: Spanish\. To download from GitHub, once: English \(66 MB\)/);
+});
+
+/** Un motor de mentira: cada renglón es una frase, y se avisa de su primera letra. */
+const falso = (frases, mas = {}) => ({
+  frases_hondas: () => frases.join('\n'),
+  avisos_hondos: (i, r) => JSON.stringify([aviso(i * 10 + r[0], 'x')]),
+  ...mas,
+});
+const palmaFalsa = (es, en) => falso(es, { revisa_a_fondo: () => '[]', ingleses: () => en.length, ingles_texto: (i) => en[i], ingles_sitios: () => new Uint32Array(), ingles_buenas: () => '' });
+const inglesFalso = (en) => falso(en, { hondo_empieza() {}, hondo_prepara() {} });
+const LENGUAS = { es: true, en: true };
+
+test('cada modelo se carga solo si hay texto en su lengua', async () => {
+  const M = await trae('modelo.ts');
+  const pedidos = [];
+  let miradas = 0;
+  const lector = new M.Lector(async (l) => { pedidos.push(l); return { mira: () => { miradas++; return new Float32Array([l === 'es' ? 1 : 2]); }, free() {} }; });
+  const lee = (es, en, l = LENGUAS) => lector.lee(palmaFalsa(es, en), async () => inglesFalso(en), () => assert.fail('no falla'), '', false, l);
+  let r = await lee([''], []);
+  assert.deepEqual([r.avisos, r.leido, pedidos], [[], 1, []]);
+  r = await lee(['a', '', 'b'], []);
+  assert.deepEqual([r.avisos.map((a) => a.ini), r.leido, pedidos], [[1, 21], 1, ['es']]);
+  assert.ok(r.avisos.every((a) => a.modelo && a.dudoso));
+  r = await lee(['a'], ['c'], { es: true, en: false });
+  assert.deepEqual([r.avisos.length, pedidos], [1, ['es']]);
+  r = await lee(['a'], ['c']);
+  assert.deepEqual([r.avisos.map((a) => a.ini), pedidos], [[1, 2], ['es', 'en']]);
+  // Lo ya leído no se lee otra vez, y la misma frase en otra lengua es otra.
+  assert.equal(miradas, 3);
+  await lee(['c'], ['c'], { es: false, en: true });
+  assert.equal(miradas, 3);
+  await lee(['c'], ['c']);
+  assert.equal(miradas, 4);
+});
+
+test('si falta un modelo se dice, y si uno falla el otro sigue', async () => {
+  const M = await trae('modelo.ts');
+  const calla = console.warn;
+  console.warn = () => undefined;
+  let hay = false;
+  let rompe = false;
+  const lector = new M.Lector(async (l) => (l === 'en' && !hay ? null : { mira: () => { if (rompe && l === 'en') throw new Error('roto'); return new Float32Array([1]); }, free() {} }));
+  let caidas = 0;
+  const lee = () => lector.lee(palmaFalsa(['a'], ['c']), async () => inglesFalso(['c']), () => caidas++, '', false, LENGUAS);
+  let r = await lee();
+  assert.deepEqual([r.avisos.length, r.leido, r.faltan, r.falla], [1, 1, ['en'], false]);
+  hay = true;
+  assert.deepEqual((await lee()).faltan, ['en'], 'no se vuelve a buscar hasta que se le diga');
+  lector.olvida();
+  r = await lee();
+  assert.deepEqual([r.avisos.length, r.faltan], [2, []]);
+  lector.olvida();
+  rompe = true;
+  for (let i = 0; i < 5; i++) {
+    r = await lee();
+    assert.deepEqual([r.avisos.length, r.leido, r.falla], [1, 1, true]);
+  }
+  assert.equal(caidas, 3, 'tras tres fallos no se insiste');
+  console.warn = calla;
+});
+
+test('un texto largo se lee a ratos', async () => {
+  const M = await trae('modelo.ts');
+  const lector = new M.Lector(async () => ({ mira: () => { const t = performance.now(); while (performance.now() - t < 40); return new Float32Array([1]); }, free() {} }));
+  const frases = Array.from({ length: 20 }, (_, i) => `frase ${i}`);
+  const leidos = [];
+  for (let n = 0; n < 10; n++) {
+    const r = await lector.lee(palmaFalsa(frases, []), async () => null, () => undefined, '', false, LENGUAS);
+    leidos.push(r.leido);
+    if (r.leido === 1) break;
+  }
+  assert.ok(leidos.length > 1 && leidos.at(-1) === 1 && leidos.every((x, i) => i === 0 || x > leidos[i - 1]), String(leidos));
+});
+
+test('aunque prepararlo gaste todo el rato, siempre se lee algo más', async () => {
+  const M = await trae('modelo.ts');
+  const tarda = (ms) => { const t = performance.now(); while (performance.now() - t < ms); };
+  const lector = new M.Lector(async () => ({ mira: () => { tarda(350); return new Float32Array([1]); }, free() {} }));
+  const leidos = [];
+  for (let n = 0; n < 5; n++) leidos.push((await lector.lee(palmaFalsa(['a', 'b', 'c'], ['d', 'e', 'f']), async () => inglesFalso(['d', 'e', 'f']), () => undefined, '', false, LENGUAS)).leido);
+  assert.deepEqual(leidos.map((x) => Math.round(x * 6)), [2, 4, 6, 6, 6]);
+});
+
+test('si cambia lo que se propone, la lista ya no es igual', async () => {
+  const a = aviso(3, 'si');
+  assert.ok(E.iguales([a], [{ ...a }]));
+  assert.ok(!E.iguales([a], [{ ...a, propuestas: ['otra'] }]));
+  assert.ok(!E.iguales([a], [{ ...a, mensaje: 'otro' }]));
+  assert.ok(!E.iguales([a], []));
+});
+
+test('los modelos que descarga Obsidian son los de esta carpeta', async () => {
+  const G = await trae('../../obsidian/src/modelos.ts');
+  for (const l of G.LENGUAS) {
+    const f = readFileSync(new URL(`../../../datos/palma-modelo-${l}-1.bin`, import.meta.url));
+    assert.equal(f.length, G.MODELOS[l].bytes);
+    assert.equal(createHash('sha256').update(f).digest('hex'), G.MODELOS[l].sha256);
+    assert.ok(f.length < 100e6, 'GitHub no admite más de 100 MB');
+    assert.match(G.MODELOS[l].url, new RegExp(`^https://raw\\.githubusercontent\\.com/DuckTapeKiller/palma-obsidian/main/modelos/palma-modelo-${l}-1\\.bin$`));
+  }
 });

@@ -22,6 +22,29 @@ fn cadena(o: &mut String, t: &str) {
     o.push('"');
 }
 
+fn json<'a>(avisos: impl Iterator<Item = (&'a palma_core::avisos::Aviso, bool)>) -> String {
+    let mut o = String::from("[");
+    for (i, (a, dudoso)) in avisos.enumerate() {
+        if i > 0 {
+            o.push(',');
+        }
+        let _ = write!(o, "{{\"ini\":{},\"fin\":{},\"regla\":\"{}\",\"clase\":\"{}\",\"mensaje\":", a.ini, a.fin, a.regla, palma_core::avisos::regla(a.regla).clase.nombre());
+        cadena(&mut o, &a.mensaje);
+        o.push_str(",\"escrito\":");
+        cadena(&mut o, &a.escrito);
+        o.push_str(",\"propuestas\":[");
+        for (j, p) in a.propuestas.iter().enumerate() {
+            if j > 0 {
+                o.push(',');
+            }
+            cadena(&mut o, p);
+        }
+        o.push_str(if dudoso { "],\"dudoso\":true}" } else { "]}" });
+    }
+    o.push(']');
+    o
+}
+
 #[wasm_bindgen]
 impl Palma {
     /// `datos`: el contenido de `palma.dat`.
@@ -51,26 +74,25 @@ impl Palma {
     pub fn revisa(&mut self, texto: &str, markdown: bool) -> String {
         let (avisos, ingles) = self.0.revisa_todo(texto, markdown);
         self.1 = ingles;
-        let mut o = String::from("[");
-        for (i, a) in avisos.iter().enumerate() {
-            if i > 0 {
-                o.push(',');
-            }
-            let _ = write!(o, "{{\"ini\":{},\"fin\":{},\"regla\":\"{}\",\"clase\":\"{}\",\"mensaje\":", a.ini, a.fin, a.regla, palma_core::avisos::regla(a.regla).clase.nombre());
-            cadena(&mut o, &a.mensaje);
-            o.push_str(",\"escrito\":");
-            cadena(&mut o, &a.escrito);
-            o.push_str(",\"propuestas\":[");
-            for (j, p) in a.propuestas.iter().enumerate() {
-                if j > 0 {
-                    o.push(',');
-                }
-                cadena(&mut o, p);
-            }
-            o.push_str("]}");
-        }
-        o.push(']');
-        o
+        json(avisos.iter().map(|a| (a, false)))
+    }
+
+    /// Como `revisa`, y además lo que se calla por no estar segura, con `dudoso: true`.
+    pub fn revisa_a_fondo(&mut self, texto: &str, markdown: bool) -> String {
+        let (avisos, ingles) = self.0.revisa_a_fondo(texto, markdown);
+        self.1 = ingles;
+        json(avisos.iter().map(|a| (&a.0, a.1)))
+    }
+
+    /// Tras `revisa_a_fondo`, lo que hay que enseñarle al modelo pequeño: una frase por línea.
+    pub fn frases_hondas(&self) -> String {
+        self.0.frases_hondas().join("\n")
+    }
+
+    /// Lo que sale de la respuesta del modelo a la frase `i`, en el mismo JSON.
+    pub fn avisos_hondos(&self, i: usize, respuesta: &[f32]) -> String {
+        let avisos = self.0.avisos_hondos(i, respuesta);
+        json(avisos.iter().map(|a| (&a.0, true)))
     }
 
     pub fn ingleses(&self) -> usize {

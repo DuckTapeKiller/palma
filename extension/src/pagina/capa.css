@@ -190,6 +190,131 @@ button:focus-visible {
   color: var(--coral);
   font-size: 13px;
 }
+/* La revisión a fondo: una columna a la derecha; en una ventana estrecha, una banda abajo. */
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: 340px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--linea);
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 0 28px var(--sombra);
+  font: 14px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  text-align: left;
+  pointer-events: auto;
+}
+.panel:focus {
+  outline: none;
+}
+.panel header {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: 32px 1fr 32px;
+  gap: 12px;
+  padding: 14px 8px 12px 16px;
+  border-bottom: 1px solid var(--raya);
+  background: var(--papel);
+}
+.panel h2 {
+  margin: 0;
+  font: 400 19px/1.25 Palatino, "Palatino Linotype", "Book Antiqua", P052, "TeX Gyre Pagella", Georgia, serif;
+}
+.panel .cuenta {
+  margin: 2px 0 0;
+  color: var(--suave);
+  font-size: 13px;
+}
+.panel .cierra {
+  align-self: start;
+  width: 32px;
+  height: 32px;
+  color: var(--suave);
+  font-size: 22px;
+  line-height: 1;
+}
+.panel .cierra:hover {
+  color: var(--hoja);
+}
+.panel ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel li {
+  padding: 12px 4px 6px;
+  border-bottom: 1px solid var(--raya);
+}
+.panel .alto {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 0 12px;
+}
+.panel .posible {
+  padding: 0 7px;
+  border: 1px dashed var(--linea);
+  color: var(--suave);
+  font-size: 12px;
+}
+.panel .frase {
+  display: block;
+  width: 100%;
+  padding: 4px 12px;
+  color: var(--tinta);
+  font: 16px/1.4 Palatino, "Palatino Linotype", "Book Antiqua", P052, "TeX Gyre Pagella", Georgia, serif;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.panel .frase:hover {
+  background: var(--roce);
+}
+.panel footer {
+  padding: 12px 16px 16px;
+  color: var(--suave);
+  font-size: 13px;
+}
+.panel footer:empty {
+  display: none;
+}
+.panel mark {
+  background: rgb(79 192 106 / 30%);
+  color: inherit;
+}
+.panel .mensaje {
+  padding: 2px 12px 4px;
+  font-size: 13px;
+}
+.panel .propuestas {
+  padding: 0;
+}
+.panel .propuestas button:first-child {
+  flex-basis: auto;
+}
+.panel .propuestas button.ignora {
+  margin-left: auto;
+  color: var(--suave);
+  font: 12.5px/1.3 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+.panel .propuestas button.ignora:hover {
+  color: var(--hoja);
+}
+@media (max-width: 720px) {
+  .panel {
+    top: auto;
+    left: 0;
+    width: auto;
+    max-height: 45vh;
+    border-top: 1px solid var(--linea);
+    border-left: 0;
+  }
+}
 @media print {
   :host {
     display: none;

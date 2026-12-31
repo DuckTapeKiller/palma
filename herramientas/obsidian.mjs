@@ -15,7 +15,7 @@ const obrero = await build({ ...comun, entryPoints: [join(aqui, 'src/obrero.ts')
 initSync({ module: motor('palma_wasm_bg.wasm') });
 const dentro = {
   obrero: `export default ${JSON.stringify(obrero.outputFiles[0].text)};`,
-  motor: ['wasm:palma_wasm_bg.wasm', 'datos:palma.dat', 'languagetool:languagetool.dat', 'ingles:palma_ingles_bg.wasm', 'reglasIngles:languagetool-en.dat'].map((x) => x.split(':')).map(([n, f]) => `export const ${n} = "${gzipSync(motor(f), { level: 9 }).toString('base64')}";`).join('\n'),
+  motor: ['wasm:palma_wasm_bg.wasm', 'datos:palma.dat', 'languagetool:languagetool.dat', 'modelo:palma_modelo_bg.wasm', 'ingles:palma_ingles_bg.wasm', 'reglasIngles:languagetool-en.dat'].map((x) => x.split(':')).map(([n, f]) => `export const ${n} = "${gzipSync(motor(f), { level: 9 }).toString('base64')}";`).join('\n'),
   reglas: `export default ${reglas()};`,
 };
 

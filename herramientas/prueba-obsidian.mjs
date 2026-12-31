@@ -2,6 +2,7 @@
 // node herramientas/prueba-obsidian.mjs <carpeta de capturas>
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const fotos = process.argv[2];
 const PUERTO = process.env.PUERTO ?? '9223';
@@ -99,17 +100,17 @@ await prueba('no señala la palabra a medias', async () => {
   await palabras('estacion');
 });
 await prueba('diccionario, ignorar, apagar una regla y recuperarlo', async () => {
-  await pon('Un flurbon, un camion en españa.\n');
+  await pon('Un amigo mío, un camion en españa.\n');
   await palabras('camion', 'españa');
   const accion = async (cual, b) => { await js((c) => { app.workspace.activeEditor.editor.setCursor({ line: 0, ch: c }); app.commands.executeCommandById('palma:siguiente'); }, cual); await js((x) => { [...document.querySelectorAll('.palma-tarjeta button')].find((y) => y.textContent === x).click(); }, b); };
-  await accion(17, 'Añadir al diccionario');
+  await accion(19, 'Añadir al diccionario');
   await palabras('españa');
-  await accion(27, 'Apagar esta regla');
+  await accion(29, 'Apagar esta regla');
   await palabras();
   assert.deepEqual(await js(async () => { await sleep(100); const { palabras, reglas } = JSON.parse(await app.vault.adapter.read('.obsidian/plugins/palma/data.json')); return { palabras, reglas }; }), { palabras: ['camion'], reglas: { nombre: false } });
   await js(() => app.plugins.plugins.palma.cambia({ palabras: [], reglas: {} }));
   await palabras('camion', 'españa');
-  await accion(17, 'Ignorar');
+  await accion(19, 'Ignorar');
   await palabras('españa');
   await js(() => app.plugins.plugins.palma.cambia({ ignorados: [] }));
   await palabras('camion', 'españa');
@@ -211,17 +212,17 @@ await prueba('propiedades mal escritas, editores cerrados y un hilo que se cae',
 });
 await prueba('una nota larga no frena la escritura', async () => {
   await pon(`${'El tren salió de la ciudad a las ocho y nadie dijo nada durante el viaje. '.repeat(20)}\n\n`.repeat(60) + 'Un camion.\n');
-  await js(() => { const e = app.workspace.activeEditor.editor; e.setCursor({ line: e.lastLine(), ch: 0 }); window.t = []; let u = performance.now(); window.para = false; (function f() { const x = performance.now(); window.t.push(x - u); u = x; if (!window.para) requestAnimationFrame(f); })(); });
+  await js(() => { const e = app.workspace.activeEditor.editor; e.setCursor({ line: e.lastLine(), ch: 0 }); window.t = []; let u = performance.now(); window.para = false; (function f() { const x = performance.now(); window.t.push(x - u); u = x; if (!window.para) setTimeout(f, 4); })(); });
   for (const c of 'Aqui sigo escribiendo sin parar un rato mas') { await cdp('Input.insertText', { text: c }); await duerme(30); }
   await palabras('camion', 'Aqui', 'mas').catch(async () => palabras('camion', 'Aqui'));
   const [peor, largo] = await js(() => { window.para = true; return [Math.max(...window.t), app.workspace.activeEditor.editor.getValue().length]; });
-  console.log(`        ${largo} letras; el cuadro más lento, ${Math.round(peor)} ms`);
+  console.log(`        ${largo} letras; la parada más larga, ${Math.round(peor)} ms`);
   assert.ok(peor < 250, `${peor} ms`);
 });
 await prueba('la página de ajustes', async () => {
   await js(() => { app.setting.open(); app.setting.openTabById('palma'); });
   const x = await hasta(() => js(() => (app.setting.win ?? window).document.querySelector('.vertical-tab-content')?.innerText ?? ''), 'la página de ajustes');
-  for (const y of ['Revisar lo que escribo', 'Corregir inglés', 'Inglés que escribes', 'Español que escribes', 'Idioma de Palma', 'Tildes que faltan o sobran', 'Más tildes que dependen de la frase', 'Tu diccionario', 'Avisos ignorados']) assert.ok(x.includes(y), y);
+  for (const y of ['Revisar lo que escribo', 'Corregir inglés', 'Inglés que escribes', 'Español que escribes', 'Idioma de Palma', 'Modelos para revisar a fondo', 'Tildes que faltan o sobran', 'Más tildes que dependen de la frase', 'Tu diccionario', 'Avisos ignorados']) assert.ok(x.includes(y), y);
   const v = (await (await fetch(`http://127.0.0.1:${PUERTO}/json`)).json()).find((z) => /^(Settings|Ajustes|Opciones|Configuración)/.test(z.title));
   if (v) {
     const w = new WebSocket(v.webSocketDebuggerUrl);
@@ -231,6 +232,97 @@ await prueba('la página de ajustes', async () => {
     w.close();
   } else await foto('ajustes');
   await js(() => { app.setting.close(); });
+});
+const panel = () => js(() => { const c = document.querySelector('.palma-panel'); return c && { cuenta: c.querySelector('.palma-cuenta').textContent, pie: c.querySelector('.palma-lectura').textContent, filas: [...c.querySelectorAll('li')].map((l) => ({ palabra: l.querySelector('mark').textContent, posible: !!l.querySelector('.palma-posible'), propuestas: [...l.querySelectorAll('.palma-primera, .palma-otra')].map((b) => b.textContent) })) }; });
+const enPanel = (w, sel) => js((x, q) => { [...document.querySelectorAll('.palma-panel li')].find((l) => l.querySelector('mark').textContent === x).querySelector(q).click(); }, w, sel);
+await prueba('el panel de la revisión a fondo', async () => {
+  await js(() => app.plugins.plugins.palma.quitaModelos());
+  await pon('Manana iremos al cine. Llevo el autoplay puesto.\n\nMi arte se centra el la divulgación. Las operadoras telefónicos no dan la información.\n');
+  const antes = (await hasta(async () => { const m = await marcas(); return m.length ? m : null; }, 'los subrayados')).length;
+  await js(() => { app.commands.executeCommandById('palma:a-fondo'); });
+  const v = await hasta(async () => { const x = await panel(); return x?.filas.some((f) => f.posible) && /descarga una sola vez de GitHub/.test(x.pie) ? x : null; }, 'el panel');
+  assert.ok(v.filas.some((f) => f.palabra === 'Manana' && !f.posible && f.propuestas[0] === 'Mañana'), JSON.stringify(v));
+  assert.equal((await marcas()).length, antes, 'lo dudoso no se subraya');
+  await foto('panel');
+  await enPanel('Manana', '.palma-primera');
+  await hasta(async () => (await texto()).startsWith('Mañana'), 'la corrección');
+  await hasta(async () => !(await panel()).filas.some((f) => f.palabra === 'Manana'), 'que se vaya');
+  await enPanel('autoplay', '.palma-ignora');
+  await hasta(async () => !(await panel()).filas.some((f) => f.palabra === 'autoplay'), 'que se ignore');
+});
+const MODELOS = Object.fromEntries(['es', 'en'].map((l) => [l, new URL(`../datos/palma-modelo-${l}-1.bin`, import.meta.url)]));
+await prueba('los modelos pequeños en Obsidian', async () => {
+  const abre = (f, corta) => js(async (x, n) => { const b = require('fs').readFileSync(x); await app.plugins.plugins.palma.abreModelo(new File([n ? b.subarray(0, n) : b], 'modelo.bin')); }, f, corta);
+  await abre(fileURLToPath(MODELOS.es), 1000);
+  await hasta(() => js(() => [...document.querySelectorAll('.notice')].some((x) => /no es ninguno de los modelos/.test(x.textContent))), 'el aviso de que no vale');
+  await abre(fileURLToPath(MODELOS.es));
+  const v = await hasta(async () => { const x = await panel(); return x.filas.some((f) => f.palabra === 'telefónicos') ? x : null; }, 'lo que lee el modelo');
+  assert.ok(v.filas.some((f) => f.palabra === 'el' && f.posible && f.propuestas[0] === 'en'), JSON.stringify(v));
+  await hasta(async () => (await panel()).pie === '', 'que acabe');
+  await foto('panel-modelo');
+  await enPanel('telefónicos', '.palma-primera');
+  await hasta(async () => (await texto()).includes('operadoras telefónicas'), 'la corrección');
+  // Con inglés en la nota se ofrece el suyo, y se añade al español.
+  await pon('Las operadoras telefónicos no dan la información.\n\nHer brother is much taller that my sister. He walked to the station with his brother.\n');
+  await hasta(async () => { const x = await panel(); return /en el inglés.*\(66 MB\)/.test(x.pie) && x.filas.some((f) => f.palabra === 'telefónicos'); }, 'la oferta del inglés');
+  await foto('panel-oferta-en');
+  await abre(fileURLToPath(MODELOS.en));
+  await hasta(async () => { const x = await panel(); return x.pie === '' && x.filas.some((f) => f.palabra === 'that' && f.posible && f.propuestas[0] === 'than') && x.filas.some((f) => f.palabra === 'telefónicos'); }, 'lo que leen los dos');
+  await foto('panel-modelo-en');
+  // Mientras el modelo lee una nota larga, se puede escribir.
+  const frase = (i) => `El tren número ${i} salió de la ciudad a las ocho y nadie dijo nada durante el viaje hasta la frontera. `;
+  await pon(`${Array.from({ length: 150 }, (_, i) => frase(i) + (i % 5 === 4 ? '\n\n' : '')).join('')}Un camion.\n`);
+  await hasta(async () => /Leyendo frase a frase/.test((await panel()).pie), 'que vaya leyendo');
+  await foto('panel-leyendo');
+  await js(() => { const e = app.workspace.activeEditor.editor; const c = { line: e.lastLine(), ch: 0 }; e.setCursor(c); e.scrollIntoView({ from: c, to: c }); });
+  await palabras('camion');
+  assert.match((await panel()).pie, /Leyendo/);
+  const t0 = Date.now();
+  await js(() => { const e = app.workspace.activeEditor.editor; e.setCursor({ line: e.lastLine(), ch: 0 }); e.focus(); });
+  await cdp('Input.insertText', { text: 'Otra cancion. ' });
+  await palabras('camion', 'cancion');
+  console.log(`        el subrayado, con el modelo leyendo, tarda ${Date.now() - t0} ms`);
+  await js(() => app.plugins.plugins.palma.quitaModelos());
+  await hasta(async () => /descarga una sola vez de GitHub/.test((await panel()).pie), 'que se vuelva a ofrecer');
+  await js(() => { app.workspace.getLeavesOfType('palma-a-fondo').forEach((h) => h.detach()); });
+  await js(() => app.plugins.plugins.palma.cambia({ ignorados: [] }));
+  await pon('Un camion en españa.\n');
+  await palabras('camion', 'españa');
+});
+await prueba('el panel calla cuando debe', async () => {
+  await js(async (x) => { await app.plugins.plugins.palma.quitaModelos(); await app.plugins.plugins.palma.abreModelo(new File([require('fs').readFileSync(x)], 'modelo.bin')); }, fileURLToPath(MODELOS.es));
+  const nota = `${Array.from({ length: 200 }, (_, i) => `Aquel barco número ${i} salió del puerto a las nueve y nadie supo nada hasta la primavera. ${i % 5 === 4 ? '\n\n' : ''}`).join('')}Un camion.\n\nThe manager gave them some advice on how to write the letter. He walked to the station with his brother.\n`;
+  await pon(nota);
+  await js(() => { app.commands.executeCommandById('palma:a-fondo'); });
+  // El botón de descargar es siempre el mismo mientras se lee: así no pierde el foco.
+  await hasta(async () => /Leyendo.*GitHub/.test((await panel()).pie), 'que lea y ofrezca');
+  await js(() => { window.boton = document.querySelector('.palma-lectura button'); window.boton.focus(); });
+  const pie = (await panel()).pie;
+  await hasta(async () => (await panel()).pie !== pie, 'que siga leyendo');
+  assert.equal(await js(() => document.activeElement === window.boton && window.boton.isConnected), true);
+  await js(() => { app.workspace.setActiveLeaf(app.workspace.getLeavesOfType('markdown').find((h) => h.view.file?.name === 'zz Palma.md'), { focus: true }); });
+  await js(() => app.plugins.plugins.palma.cambia({ encendido: false }));
+  assert.deepEqual(await panel(), { cuenta: 'Palma está apagada.', pie: '', filas: [] });
+  await duerme(700);
+  assert.deepEqual((await panel()).filas, []);
+  await js(() => app.plugins.plugins.palma.cambia({ encendido: true }));
+  await hasta(async () => (await panel()).filas.some((f) => f.palabra === 'camion'), 'que vuelva');
+  await pon(`---\npalma: false\n---\n${nota}`);
+  await hasta(async () => (await panel()).cuenta === 'Palma no revisará esta nota.' && (await panel()).filas.length === 0, 'que calle en esta nota');
+  await pon(nota.replaceAll('barco', 'carro'));
+  await hasta(async () => /Leyendo/.test((await panel()).pie), 'que lea otra vez');
+  // Cerrar la nota mientras se lee deja el panel vacío.
+  await js(async () => { const h = app.workspace.getLeaf(false); await h.setViewState({ type: 'empty' }); });
+  await duerme(1500);
+  assert.deepEqual(await panel(), { cuenta: 'Abre una nota para revisarla.', pie: '', filas: [] });
+  await js(async () => {
+    await app.workspace.getLeaf(false).openFile(app.vault.getAbstractFileByPath('zz Palma.md'), { state: { mode: 'source', source: false } });
+    app.workspace.activeEditor.editor.focus();
+    await app.plugins.plugins.palma.quitaModelos();
+    app.workspace.getLeavesOfType('palma-a-fondo').forEach((h) => h.detach());
+  });
+  await pon('Un camion en españa.\n');
+  await palabras('camion', 'españa');
 });
 await prueba('se apaga sin dejar nada', async () => {
   await js(() => app.plugins.disablePluginAndSave('palma'));

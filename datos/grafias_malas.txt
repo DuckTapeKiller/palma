@@ -1,0 +1,9 @@
+# Grafías que UniMorph trae y la norma no admite, y que no suenan igual que la buena. Leídas a mano. El asterisco vale por cualquier final.
+reestable* sucit* suceptib* christian* confess* confussi* insercci* deflección deflecciones distención distenciones pretenci* narcici*
+preeliminar* conoscimiento* ortograph* theat* mathematica* applaus* bacallao* sugeto* cheff cheffs hico hicos magüey magüeyes paragüas
+rrey rreyes rreal rreales puevlo puevlos cesina cesinas narcicis* necessa* necessid* ustedees tristees niñes incha inchas
+# Con + delante, las que suenan igual que otra y son buenas.
++eczema* +puzzle* +dosier* +graffiti* +grappa* +gineta* +hornad* +heme +hemes +mousse* +neanderthal* +zirconi* +zirco* +serval* +shogún* +sunní* +yinn* +varonía* +vaquian* +vaquean*
++alarac* +haceres +vélic* +ondad* +taravilla* +emend* +acend* +emiend* +abano* +vulvar* +cigomorf* +bagel* +condottier* +neocelandes* +neocelandés +zebra* +halar* +hala* +cuarzita* +pínnula* +beleñ* +bangladeshí* +zizaña* +ollad*
++berraquera* +bisos +shan +sothos +sotho +hamam* +boladas +pretenciosidad* +heles +lampas* +sahíno* +sávila* +envasamiento*
++bane* +bané* +alógen* +ceugma* +reus* +reús* +hanta* +hertcian* +jim* +zircón* +ampo* +jívar* +latte* +cabás

@@ -33,6 +33,8 @@ Palma underlines mistakes as you type. Click one and a small card explains it an
 
 It works out the language of each sentence by itself, so you can mix Spanish and English in the same paragraph. Each card is written in the language of the sentence it corrects.
 
+**Check thoroughly**, in Palma's menu, lists every correction in the text and adds the ones Palma is less sure of, marked as possible. That is where the two [small language models](#the-two-small-models) work.
+
 | You write | Palma suggests |
 | --- | --- |
 | Ayer hable con tu hermano. | Ayer **hablé** con tu hermano. |
@@ -59,7 +61,7 @@ You can choose:
 
 ### Privacy
 
-All the checking happens on your computer. Palma has no server and no accounts, and it works offline. It stores your settings, the words you add and the corrections you ignore, and it never reads password fields.
+All the checking happens on your computer. Palma has no server and no accounts, and it works offline. It stores your settings, the words you add and the corrections you ignore, and it never reads password fields. The browser extension carries everything it needs. The Obsidian plugin can download the two small models from GitHub, once, if you press the button that offers them; your text is never sent.
 
 ### In Obsidian
 
@@ -111,6 +113,8 @@ herramientas/motor.sh
 # Spanish (and telling the languages apart), then English
 cargo test --release -p palma-core
 cargo test --release -p palma-ingles
+# The reader for the small models
+cargo test --release -p palma-modelo
 
 # The extension: types, style and unit tests
 cd extension
@@ -139,6 +143,7 @@ The engine is written in Rust and compiled to WebAssembly. English lives in a mo
 
 - **Spanish** has Palma's own engine. It uses the RLA-ES dictionaries for Spain and Latin America, a small statistical model that decides accents from the sentence (*hable* or *hablé*), and its own grammar and punctuation rules, plus 645 rules from LanguageTool.
 - **English** joins three sources. Palma's rules for quick messages go first, then 4,738 pattern rules (4,682 from LanguageTool and 56 of ours), then [Harper](https://github.com/Automattic/harper) 3.5.0, unchanged.
+- **"Check thoroughly" also reads whole sentences** with a small language model for each language.
 - **When in doubt, it says nothing.** A wrong correction does more harm than a missed one. If Palma cannot tell whether a sentence is Spanish or English, it treats it as Spanish, but stays quiet about words that look foreign.
 
 <details>
@@ -154,8 +159,9 @@ The code and its comments are in Spanish.
 | `crates/palma-ingles` | The English module |
 | `crates/palma-wasm` | The engine as the browser and Obsidian see it |
 | `crates/palma-datos` | The program that makes the data, trains the model and measures |
+| `crates/palma-modelo` | The reader for the two small models |
 | `crates/craft-afijos` | A reader for Hunspell dictionaries, taken from craft-libs |
-| `datos` | Words, model and rules, with notes on [how each file is made](datos/LEEME.md) |
+| `datos` | Words, models and rules, with notes on [how each file is made](datos/LEEME.md) |
 | `extension` | The Chrome and Firefox extension, and the code it shares with the plugin |
 | `obsidian` | The Obsidian plugin |
 | `herramientas` | Scripts to build, test and deliver |
@@ -163,21 +169,32 @@ The code and its comments are in Spanish.
 
 </details>
 
+### The two small models
+
+Rules see a few words at a time. Some mistakes only show when you read the whole sentence, so Palma has a small language model for Spanish and another for English, of about 66 MB each. They do not write or rewrite anything. For each word they choose from a fixed list of changes, such as *in* to *on* or a missing *the*, and Palma turns the choice into a possible correction.
+
+- They run on your computer, and only when you ask Palma to check thoroughly.
+- Each one is loaded when a text in its language appears, so if you write only in Spanish the English one is never opened.
+- In Chrome and Firefox they come with the extension. In Obsidian you download them with a button, because the plugin has to stay small.
+
+[datos/modelo/LEEME.md](datos/modelo/LEEME.md) explains, in Spanish, how they were trained and how to do it again.
+
 ## Accuracy
 
 These figures were taken on 31 December 2026.
 
-| Text | Length | Result |
-| --- | --- | --- |
-| English essays by students (JFLEG) | 14,096 words | 547 mistakes corrected; 10 of 629 alerts were wrong |
-| English web pages by native writers (CWEB) | 149,064 words | 236 mistakes corrected; 260 alerts were not needed |
-| Spanish sentences written to test Palma | 6,936 words | 344 of 697 mistakes found, 307 of them with the right correction first; 74 alerts the answer key does not count |
+| Text | Length | As you write | Checking thoroughly |
+| --- | --- | --- | --- |
+| English essays by students (JFLEG) | 14,096 words | 547 mistakes corrected; 10 of 629 alerts were wrong | 676 corrected; 24 of 819 alerts were wrong |
+| English web pages by native writers (CWEB) | 149,064 words | 236 corrected; 260 alerts were not needed | 339 corrected; 354 alerts were not needed |
+| Spanish messages from online forums | 6,936 words | 385 of 697 mistakes found, 345 of them with the right correction first; 81 alerts the answer key does not count | 488 of 697 found; 143 alerts the answer key does not count |
 
-The English texts were not used to adjust the rules. In the Spanish test, 44 of the 74 extra alerts point at things the answer key does not mark as mistakes: straight quotation marks (28), a missing comma before *pero* or *sino* (15) and a full stop (1).
+None of these sentences were used to adjust the rules or to train the models. The answer key of the Spanish test is still provisional: 44 of the extra alerts point at things it does not mark as mistakes: straight quotation marks (28), a missing comma before *pero* or *sino* (15) and a full stop (1).
 
 Palma has clear limits:
 
-- It misses about half the mistakes in the Spanish test.
+- As you write, it misses more than four in ten mistakes in the Spanish test. Checking thoroughly, it misses three in ten.
+- What it marks as possible is often right as it stands. Read the sentence before you accept.
 - It does not judge style, tone or facts.
 - A short sentence in a language very close to Spanish, such as Portuguese, can be mistaken for Spanish.
 
@@ -191,9 +208,14 @@ If Palma is useful to you, you can support it on [Ko-fi](https://ko-fi.com/duckt
 
 ## Licence and credits
 
-Palma's code is published under the [Apache 2.0](LICENSE) licence. The word and model data (`palma.dat`) are under CC BY-SA 4.0, and the LanguageTool files (`languagetool.dat` and `languagetool-en.dat`) under LGPL 2.1 or later.
+Palma's code is published under the [Apache 2.0](LICENSE) licence. The Spanish word data (`palma.dat`) are under CC BY-SA 4.0, and the LanguageTool files (`languagetool.dat` and `languagetool-en.dat`) under LGPL 2.1 or later.
 
-Palma grew out of [Harper](https://github.com/Automattic/harper), by Automattic, which still does part of the English checking. It also relies on [LanguageTool](https://github.com/languagetool-org/languagetool), the RLA-ES dictionaries, UniMorph, AnCora, Universal Dependencies and Wikipedia. [NOTICE](NOTICE) has the full credits.
+The two small models are derived from other people's work and carry their own terms:
+
+- **Spanish**: a cut-down [BETO](https://github.com/dccuchile/beto), by the University of Chile (CC BY 4.0), trained again on sentences from Tatoeba. It is published under CC BY 4.0. BETO's authors warn that they "are not sure that all the datasets used to train BETO have licenses compatible with CC BY 4.0 (specially for commercial use)". If you plan to use it commercially, check the original texts first.
+- **English**: [DistilBERT](https://huggingface.co/distilbert/distilbert-base-cased), by Hugging Face (Apache 2.0), trained again on UK Hansard, openly licensed news, Wikipedia and Tatoeba. It is published under CC BY-SA 4.0.
+
+Palma grew out of [Harper](https://github.com/Automattic/harper), by Automattic, which still does part of the English checking. It also relies on [LanguageTool](https://github.com/languagetool-org/languagetool), the RLA-ES dictionaries, UniMorph, AnCora, Universal Dependencies, Wikipedia and Tatoeba. [NOTICE](NOTICE) has the full credits.
 
 ## Add a language
 

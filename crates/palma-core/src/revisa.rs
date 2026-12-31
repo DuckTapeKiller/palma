@@ -11,7 +11,8 @@ use crate::norma;
 use crate::patrones::Patrones;
 use crate::reglas::{self, Frase, Hallazgo};
 use crate::posibles::imposibles;
-use crate::sugerencias::{Propuesta, lejana, propone};
+use crate::sugerencias::{Propuesta, lejanas, propone};
+use crate::hondo;
 use crate::texto::{es_abreviatura, Ficha, Parrafo, Tipo, fichas, frases, parrafos_llanos, parrafos_markdown, sin_cifra};
 use crate::variedad::{Variedad, de_vos, sin_vos};
 use std::cell::{Cell, RefCell};
@@ -39,8 +40,15 @@ impl Default for Ajustes {
     }
 }
 
-/// Lo revisado de un párrafo: los avisos y qué tramos de letras están en inglés.
-type Avisados = Rc<(Vec<Hallazgo>, Vec<std::ops::Range<usize>>)>;
+/// Lo revisado de un párrafo: los avisos, qué tramos de letras están en inglés y qué frases en español.
+type Avisados = Rc<Revisado>;
+#[derive(Default)]
+struct Revisado {
+    avisos: Vec<Hallazgo>,
+    ingles: Vec<std::ops::Range<usize>>,
+    /// Las frases españolas, en fichas, y cuáles de sus palabras no se miran.
+    frases: Vec<(std::ops::Range<usize>, Vec<bool>)>,
+}
 
 /// Un trozo de texto en inglés, que revisa otro motor.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -61,14 +69,18 @@ pub struct Palma {
     ajustes: Ajustes,
     grupos: RefCell<HashMap<String, Rc<Vec<Candidata>>>>,
     propuestas: RefCell<HashMap<String, Rc<Vec<Propuesta>>>>,
-    lejanas: RefCell<HashMap<String, Option<String>>>,
+    lejanas: RefCell<HashMap<String, Rc<Vec<Propuesta>>>>,
     /// Lo que ya se revisó, con la vuelta en que se usó por última vez.
-    parrafos: RefCell<HashMap<(String, u8, i8), (Avisados, u64)>>,
+    parrafos: RefCell<HashMap<(String, u16, i8, bool), (Avisados, u64)>>,
     vuelta: Cell<u64>,
     /// Cuántos bytes de texto guarda `parrafos`.
     guardado: Cell<usize>,
     /// El texto habla de «vos», aunque la variedad elegida no lo use: es un diálogo o una cita, y se deja en paz.
     vosea: Cell<bool>,
+    /// Se está haciendo la pasada a fondo, que también dice lo dudoso.
+    fondo: Cell<bool>,
+    /// Las frases que esperan al modelo pequeño, y los avisos que ya hay.
+    hondas: RefCell<(Vec<hondo::Frase>, Vec<Aviso>)>,
 }
 
 /// Cuánto le faltan las tildes a quien escribe, a la vista de las palabras que solo existen con ella.
@@ -95,9 +107,22 @@ const AJENAS: &[&str] = &[
     "der die und das den von zu mit sich des auf für ist im dem nicht ein eine als auch es an werden aus er hat dass sie nach wird bei einer um am sind noch wie",
 ];
 
+/// La frase como la verá el modelo.
+fn honda(p: &Parrafo, f: &[Ficha], muda: &[bool], nombres: Option<&crate::nombres::Nombres>) -> hondo::Frase {
+    let grita = f.iter().filter(|x| x.palabra() && es_sigla(&x.txt)).count() * 2 > f.iter().filter(|x| x.palabra()).count();
+    hondo::Frase {
+        palabras: f.iter().map(|x| x.txt.clone()).collect(),
+        escrito: f.iter().map(|x| x.txt.clone()).collect(),
+        sitios: f.iter().map(|x| p.tramo(x.ini, x.fin)).collect(),
+        mira: f.iter().zip(muda).map(|(x, m)| !m && !grita && x.palabra() && p.seguido(x.ini, x.fin)).collect(),
+        junto: (0..f.len()).map(|i| i > 0 && f[i].ini == f[i - 1].fin + 1 && p.seguido(f[i - 1].ini, f[i].fin)).collect(),
+        nombre: nombres.map_or_else(|| vec![false; f.len()], |n| n.conocidos(f)),
+    }
+}
+
 impl Palma {
     pub fn nuevo(datos: Datos) -> Self {
-        Palma { datos, patrones: None, ajustes: Ajustes::default(), grupos: RefCell::default(), propuestas: RefCell::default(), lejanas: RefCell::default(), parrafos: RefCell::default(), vuelta: Cell::new(0), guardado: Cell::new(0), vosea: Cell::new(false) }
+        Palma { datos, patrones: None, ajustes: Ajustes::default(), grupos: RefCell::default(), propuestas: RefCell::default(), lejanas: RefCell::default(), parrafos: RefCell::default(), vuelta: Cell::new(0), guardado: Cell::new(0), vosea: Cell::new(false), fondo: Cell::new(false), hondas: RefCell::default() }
     }
     /// Le da las reglas y el diccionario de LanguageTool.
     pub fn completa(&mut self, p: Patrones) {
@@ -124,6 +149,45 @@ impl Palma {
         self.revisa_todo(texto, markdown).0
     }
 
+    /// Lo de siempre y, detrás de cada aviso, si es dudoso: lo que `revisa_todo` calla por no estar segura.
+    pub fn revisa_a_fondo(&self, texto: &str, markdown: bool) -> (Vec<(Aviso, bool)>, Vec<Ingles>) {
+        let (seguros, ingles) = self.revisa_todo(texto, markdown);
+        self.hondas.take();
+        self.fondo.set(true);
+        let (todos, _) = self.revisa_todo(texto, markdown);
+        self.fondo.set(false);
+        let nuevos: Vec<Aviso> = todos.into_iter().filter(|d| !seguros.iter().any(|a| d.ini < a.fin && a.ini < d.fin || d.ini == a.ini)).collect();
+        let mut o: Vec<(Aviso, bool)> = seguros.into_iter().map(|a| (a, false)).chain(nuevos.into_iter().map(|a| (a, true))).collect();
+        o.sort_by_key(|a| a.0.ini);
+        let mut h = self.hondas.borrow_mut();
+        for f in &mut h.0 {
+            f.arregla(&o);
+        }
+        h.1 = o.iter().map(|a| a.0.clone()).collect();
+        drop(h);
+        (o, ingles)
+    }
+
+    /// Lo que hay que enseñarle al modelo pequeño tras `revisa_a_fondo`: cada frase, con sus palabras y signos separados por espacios.
+    pub fn frases_hondas(&self) -> Vec<String> {
+        self.hondas.borrow().0.iter().map(|f| f.palabras.join(" ")).collect()
+    }
+
+    /// Los avisos que salen de lo que ha contestado el modelo a la frase `i`. Donde Palma ya decía algo, manda Palma.
+    pub fn avisos_hondos(&self, i: usize, respuesta: &[f32]) -> Vec<(Aviso, f32)> {
+        let h = self.hondas.borrow();
+        let Some(f) = h.0.get(i) else { return vec![] };
+        let lx = &self.datos.lexico;
+        let cerca = |b: &str| self.propuestas(b).iter().filter(|p| p.coste <= 1.05 && p.frec >= 4).map(|p| p.palabra.clone()).collect::<Vec<_>>();
+        let mut o = hondo::avisos(lx, f, respuesta, cerca);
+        o.retain(|a| !self.ajustes.apagadas.contains(a.0.regla) && !h.1.iter().any(|x| {
+            // «Vamos tener»: si Palma ya pone la «a» detrás de «vamos», el modelo no la pone delante de «tener».
+            let al_lado = x.fin + 1 == a.0.ini && x.propuestas.iter().any(|p| p.contains(' '));
+            a.0.ini < x.fin && x.ini < a.0.fin || a.0.regla == FALTA_O_SOBRA && al_lado
+        }));
+        o
+    }
+
     /// Los avisos de lo que está en español, y los trozos en inglés.
     pub fn revisa_todo(&self, texto: &str, markdown: bool) -> (Vec<Aviso>, Vec<Ingles>) {
         let ps = if markdown { parrafos_markdown(texto) } else { parrafos_llanos(texto) };
@@ -138,26 +202,29 @@ impl Palma {
         self.vuelta.set(vuelta);
         // Hacia qué lengua se inclina el texto entero: −1, español; 1, inglés.
         let tira = self.datos.idiomas.as_ref().map_or(0, |d| if self.ajustes.solo_ingles { 3 } else { fs.iter().map(|f| d.frase(f).ventaja(6.0)).sum::<f32>().clamp(-4.0, 4.0) as i8 / 4 });
-        let lengua = self.lengua_del_texto(&fs, tira);
+        let (lengua, mezcla) = self.lengua_del_texto(&fs, tira);
         let mut o = vec![];
         let mut ing = vec![];
         for (p, f) in ps.iter().zip(&fs) {
-            let clave = (p.letras.iter().collect::<String>(), cos.cubo | if lengua { 128 } else { 0 } | if vosea { 32 } else { 0 }, tira);
+            let clave = (p.letras.iter().collect::<String>(), u16::from(cos.cubo) | if lengua { 128 } else { 0 } | if vosea { 32 } else { 0 } | if mezcla { 256 } else { 0 }, tira, self.fondo.get());
             let ya = self.parrafos.borrow_mut().get_mut(&clave).map(|x| {
                 x.1 = vuelta;
                 x.0.clone()
             });
             let h = ya.unwrap_or_else(|| {
-                let h = Rc::new(self.parrafo(p, f, cos, lengua, tira));
+                let h = Rc::new(self.parrafo(p, f, cos, lengua, mezcla, tira));
                 self.guardado.set(self.guardado.get() + clave.0.len());
                 self.parrafos.borrow_mut().insert(clave, (h.clone(), vuelta));
                 h
             });
-            for x in h.0.iter().filter(|x| p.seguido(x.ini, x.fin)) {
+            for x in h.avisos.iter().filter(|x| p.seguido(x.ini, x.fin)) {
                 let (ini, fin) = p.tramo(x.ini, x.fin);
                 o.push(Aviso { ini, fin, regla: x.regla, mensaje: x.mensaje.clone(), propuestas: x.propuestas.clone(), escrito: p.letras[x.ini..x.fin].iter().collect() });
             }
-            ing.extend(h.1.iter().map(|r| self.en_ingles(p, f, r)));
+            if self.fondo.get() {
+                self.hondas.borrow_mut().0.extend(h.frases.iter().map(|(r, muda)| honda(p, &f[r.clone()], muda, self.datos.nombres.as_ref())));
+            }
+            ing.extend(h.ingles.iter().map(|r| self.en_ingles(p, f, r)));
         }
         if self.guardado.get() > TOPE_TEXTO {
             let mut m = self.parrafos.borrow_mut();
@@ -188,9 +255,8 @@ impl Palma {
         Ingles { texto: l.into_iter().collect(), sitios: r.clone().map(|i| p.sitio(i)).collect(), buenas }
     }
 
-    /// Si el texto, en conjunto, está en español (o es demasiado corto para saberlo).
-    /// Si el texto está en español. Los párrafos en inglés se revisan aparte; si son más que los españoles, lo que no esté claro se deja en paz.
-    fn lengua_del_texto(&self, fs: &[Vec<Ficha>], tira: i8) -> bool {
+    /// Si el texto está en español (o es demasiado corto para saberlo) y si lleva también inglés. Los párrafos en inglés se revisan aparte; si son más que los españoles, lo que no esté claro se deja en paz.
+    fn lengua_del_texto(&self, fs: &[Vec<Ficha>], tira: i8) -> (bool, bool) {
         let (mut e, mut a, mut ing) = (0, 0, 0);
         for f in fs {
             if self.datos.idiomas.as_ref().is_some_and(|d| decide(d.frase(f), f32::from(tira)) == Some(true)) {
@@ -201,7 +267,8 @@ impl Palma {
             e += x;
             a += y;
         }
-        a <= e + e / 5 && (ing == 0 || e > ing)
+        let ajeno = a > e + e / 5;
+        (!ajeno && (ing == 0 || e > ing), !ajeno && ing > 0)
     }
 
     fn costumbre(&self, fs: &[Vec<Ficha>]) -> Costumbre {
@@ -287,12 +354,12 @@ impl Palma {
         (!s.is_empty()).then(|| (format!("«{t}» es la forma de «vos», que en {} no se usa.", v.donde()), s.iter().map(|w| como(t, w)).collect()))
     }
 
-    fn lejana(&self, w: &str) -> Option<String> {
+    fn lejanas(&self, w: &str) -> Rc<Vec<Propuesta>> {
         let mut m = self.lejanas.borrow_mut();
         if m.len() > TOPE * 4 {
             m.clear();
         }
-        m.entry(w.into()).or_insert_with(|| lejana(&self.datos.lexico, w)).clone()
+        m.entry(w.into()).or_insert_with(|| Rc::new(self.de_aqui(lejanas(&self.datos.lexico, w, 6)))).clone()
     }
 
     /// Una cifra que se ha colado en una palabra corriente.
@@ -351,7 +418,7 @@ impl Palma {
         o
     }
 
-    fn parrafo(&self, p: &Parrafo, f: &[Ficha], cos: Costumbre, texto_es: bool, tira: i8) -> (Vec<Hallazgo>, Vec<std::ops::Range<usize>>) {
+    fn parrafo(&self, p: &Parrafo, f: &[Ficha], cos: Costumbre, texto_es: bool, mezcla: bool, tira: i8) -> Revisado {
         let lx = &self.datos.lexico;
         let mut muda = vec![false; f.len()];
         let mut o: Vec<Hallazgo> = vec![];
@@ -379,11 +446,17 @@ impl Palma {
                 continue;
             }
             let (e, a) = marcas(s);
-            // Una frase española suelta entre inglés: la tabla de lenguas la reconoce y lleva alguna palabra que solo es española.
-            let parrafo_es = parrafo_es || (tira > 0 || hay_ingles) && lenguas.get(k) == Some(&Some(false)) && con_espanol(s);
+            // Una frase española suelta entre inglés: la tabla de lenguas la reconoce y lleva alguna palabra que solo es española, o lo son todas.
+            let parrafo_es = parrafo_es || (tira > 0 || hay_ingles || mezcla)
+                && (lenguas.get(k) == Some(&Some(false)) && con_espanol(s) || a == 0 && puntos.get(k).is_some_and(|p| p.es > p.en + 5.0) && self.solo_espanolas(s));
             let n = s.iter().filter(|x| x.palabra()).count();
             let raras = s.iter().filter(|x| x.palabra() && self.rara(&x.txt)).count();
             let es = if e == 0 && a == 0 { parrafo_es && (n == 1 || raras * 2 < n || n < 4 && raras * 2 == n) } else { a <= e + usize::from(parrafo_es && e > 2) && (parrafo_es || e >= 3 && a == 0) && !(raras * 3 > n * 2 && e < 2) };
+            // Tantas faltas que casi nada se reconoce: si las letras son las del español y no hay ninguna palabra ajena, es español.
+            let es = es
+                || a == 0 && parrafo_es && n > 2 && (lenguas.get(k) == Some(&Some(false))
+                    // O si casi todo lo que no se conoce tiene un arreglo claro y ninguna lengua gana de largo.
+                    || puntos.get(k).is_some_and(|p| p.es + 1.0 > p.en.max(p.otra - 1.5)) && s.iter().filter(|x| x.palabra() && self.rara(&x.txt) && !self.arreglo_claro(&x.txt)).count() * 4 <= n);
             for i in r.clone() {
                 muda[i] = !es || !f[i].palabra();
             }
@@ -400,7 +473,8 @@ impl Palma {
                     aj += usize::from(ajena(&f[w[j]].txt));
                     j += 1;
                 }
-                if j - i >= 2 && aj > 0 || j - i >= 4 {
+                let suena = || j - i < 7 && self.datos.idiomas.as_ref().is_some_and(|d| decide(d.frase(&f[w[i]..=w[j - 1]]), 0.0) == Some(false));
+                if j - i >= 2 && aj > 0 || j - i >= 4 && !suena() {
                     for k in &w[i..j] {
                         muda[*k] = true;
                     }
@@ -473,7 +547,8 @@ impl Palma {
             }
         }
         o.sort_by_key(|h| h.ini);
-        (o, ingles)
+        let frases = fr.into_iter().filter(|r| r.clone().any(|i| !muda[i])).map(|r| (r.clone(), muda[r].to_vec())).collect();
+        Revisado { avisos: o, ingles, frases }
     }
 
     /// Calla en lo que se cita en otra lengua, entre comillas o paréntesis, y en los nombres científicos.
@@ -524,12 +599,15 @@ impl Palma {
         o.retain(|h| !self.ajustes.apagadas.contains(h.regla));
         let pri = |h: &Hallazgo| match h.regla {
             LOCUCION | PEGADAS | TILDE_CONTEXTO => 0,
-            PALABRA | NOMBRE | TILDE => 1,
+            // Un nombre de varias palabras manda sobre lo que se diga de cada una.
+            NOMBRE => -1,
+            PALABRA | TILDE => 1,
             PARECIDA => 2,
             HABER | DEQUE | REPETIDA | CONTRACCION => 3,
             // Antes que la concordancia: en «si estas enfermo» no hay artículo que corregir.
             PATRON_TILDE => 4,
             APERTURA => 9,
+            MAYUSCULA_SOBRA => 6,
             _ => 5,
         };
         o.sort_by_key(|h| (pri(h), h.ini));
@@ -562,9 +640,23 @@ impl Palma {
         })
     }
 
+    /// La palabra que se quiso escribir está muy cerca y es muy corriente.
+    fn arreglo_claro(&self, w: &str) -> bool {
+        self.propuestas(&w.to_lowercase()).first().is_some_and(|p| p.coste <= w.chars().count() as f32 * 0.12 && p.frec >= 8 && !p.palabra.contains(' '))
+    }
+
     /// Palabra que no parece española, sin contar los nombres propios.
     fn rara(&self, w: &str) -> bool {
         !empieza_mayuscula(w) && self.datos.lexico.busca(w).is_none_or(|e| e.origen == Origen::Vista) && self.falta_segura(w).is_none() && !derivada(&self.datos.lexico, w)
+    }
+
+    /// Tres palabras o más, y todas españolas, aunque estén mal escritas: «Mañana voi alli».
+    fn solo_espanolas(&self, f: &[Ficha]) -> bool {
+        let w: Vec<&Ficha> = f.iter().filter(|x| x.palabra()).collect();
+        w.len() > 2 && w.iter().all(|x| {
+            let b = x.txt.to_lowercase();
+            !self.rara(&b) || self.propuestas(&b).first().is_some_and(|p| p.coste <= 0.5 && p.frec >= 8)
+        })
     }
 
     fn frase(&self, f: &[Ficha], muda: &[bool], cos: Costumbre, o: &mut Vec<Hallazgo>) {
@@ -594,6 +686,9 @@ impl Palma {
             }
         }
         o.extend(fijas);
+        if !grita && let Some(n) = &self.datos.nombres {
+            n.frase(self.fondo.get(), lx, f, muda, |w| self.ajustes.propias.contains(w), o);
+        }
         if !grita && let Some(p) = &self.patrones {
             o.extend(p.frase(f, muda, |h| {
                 h.propuestas.retain(|w| self.existe(p, w));
@@ -659,6 +754,8 @@ impl Palma {
             ("ay", _) if sig == "de" => return,
             // «No había qué comer», «no tengo dónde ir».
             ("qué" | "quién" | "cómo" | "dónde" | "cuándo", _) if ["ar", "er", "ir"].iter().any(|f| sig.ends_with(f)) => return,
+            // «Dime cuanto te apetezca», «haz como quieras»: con subjuntivo es «todo lo que», no una pregunta.
+            ("cuanto" | "cuanta" | "cuantos" | "cuantas" | "como" | "cuando" | "donde", _) if (1..4).map(|k| u.en + k).take_while(|k| x.palabra(*k)).find_map(|k| x.c(k).filter(|c| c.verbo > 0)).is_some_and(|c| c.tiene("VSPr")) => return,
             // «¿Que qué quiero?»
             ("que", _) if lleva_tilde(sig) && matches!(sin_tilde(sig).as_str(), "que" | "quien" | "como" | "cuando" | "donde" | "cual" | "cuanto") => return,
             // «Me caso», «me retiro»: con «me», la primera persona es lo esperable.
@@ -679,6 +776,8 @@ impl Palma {
             // Nadie pone por descuido la tilde de «entré» o «tardó».
             (m.umbrales[1] + interroga + if u.escrita.ends_with(['é', 'ó']) && u.ancho == 1 && u.escrita.chars().count() > 3 { 1.5 } else { 0.0 }, TILDE_CONTEXTO, r)
         };
+        // A fondo basta con que gane por algo, y se dice que es dudoso.
+        let umbral = if self.fondo.get() { umbral.min(if igual && !lleva_tilde(&u.escrita) { 0.4 } else { 1.5 }) } else { umbral };
         if ventaja > umbral {
             o.push(Hallazgo { ini, fin, regla, mensaje, propuestas: vec![caja(bien)] });
         }
@@ -781,7 +880,11 @@ impl Palma {
             }
             return;
         }
-        if derivada(lx, b) || estirada(b) {
+        // Con la lista de palabras raras se sabe si alguien la escribe alguna vez.
+        let nadie = self.datos.raras.as_ref().is_some_and(|r| !r.tiene(b) && !r.tiene(t));
+        // «Nesecito» parece un diminutivo y «agas» está en los diccionarios grandes, pero nadie las escribe queriendo.
+        let clara = |tope: f32, frec: u8| nadie && self.propuestas(b).first().is_some_and(|p| p.coste <= tope && p.frec >= frec && !p.palabra.contains(' '));
+        if !clara(0.75, 7) && derivada(lx, b) || estirada(b) {
             // Sin vocales suele ser una abreviatura; si es larga y nada encaja, son teclas al azar.
             let distintas = b.chars().collect::<std::collections::HashSet<_>>().len();
             if n > 5 && distintas > 4 && !b.chars().any(|c| "aeiouáéíóúüy".contains(c)) && t == b && !entre_comillas(x, i) && imposibles(b) > 2 {
@@ -790,7 +893,7 @@ impl Palma {
             return;
         }
         // Lo que recoge el diccionario de LanguageTool se da por bueno, salvo que la misma palabra con otra tilde esté en el nuestro.
-        if self.patrones.as_ref().is_some_and(|p| p.conoce(b)) && !crate::letras::con_tilde(&sin_tilde(b)).chain([sin_tilde(b)]).any(|w| w != b && lx.busca(&w).is_some_and(|e| e.origen != Origen::Nombre)) {
+        if !clara(0.35, 4) && self.patrones.as_ref().is_some_and(|p| p.conoce(b)) && !crate::letras::con_tilde(&sin_tilde(b)).chain([sin_tilde(b)]).any(|w| w != b && lx.busca(&w).is_some_and(|e| e.origen != Origen::Nombre)) {
             return;
         }
         if b.contains('-') {
@@ -803,16 +906,30 @@ impl Palma {
         }
         let p = self.propuestas(b);
         let lejos = |pon: &mut dyn FnMut(&'static str, String, Vec<String>)| {
-            if inicial || t != b || n < 5 || entre_comillas(x, i) && n < 7 {
+            // Al empezar la frase la mayúscula no dice nada, pero puede ser un apellido: hay que estar más seguro.
+            if t != b && !(inicial && nadie && n > 6) || n < 5 || entre_comillas(x, i) && n < 7 {
                 return;
             }
-            let raros = imposibles(b);
-            let s = if n >= 7 || n > 5 && raros > 0 { self.lejana(b) } else { None };
-            // Sin corrección que ofrecer, solo se señala lo que no puede ser una palabra: «mariccaonç».
-            if s.is_some() || raros > 1 && !entre_comillas(x, i) {
-                pon(PALABRA, format!("«{t}» no está en el diccionario."), s.into_iter().collect());
+            // Lo que alguien usa solo se señala si no puede ser una palabra: «mariccaonç».
+            let imposible = imposibles(b) > 1;
+            if nadie || imposible && !entre_comillas(x, i) {
+                // Lo que queda demasiado lejos no se ofrece: distraería más de lo que ayuda.
+                let s: Vec<Propuesta> = self.lejanas(b).iter().filter(|p| p.coste <= (n as f32 * 0.2).max(1.2)).cloned().collect();
+                // Una palabra corta que nadie conoce suele ser una abreviatura o una voz de la calle.
+                let clara = s.first().is_some_and(|p| p.coste <= n as f32 * 0.13 && p.frec >= 6 || p.frec >= 9);
+                let nueva = nueva(lx, b);
+                if inicial && !((clara && s[0].coste <= n as f32 * 0.1 && s[0].frec >= 8 || n > 12 && !s.is_empty()) && !nueva && !forastera(b) || self.fondo.get() && !s.is_empty()) {
+                    return;
+                }
+                if self.fondo.get() || clara && (!nueva || s[0].coste <= n as f32 * 0.1) || imposible || n > 5 && !s.is_empty() && !(nueva || forastera(b)) {
+                    pon(PALABRA, format!("«{t}» no está en el diccionario."), s.iter().take(4).map(|p| como(t, &p.palabra)).collect());
+                }
             }
         };
+        // Una palabra rara que se ha visto varias veces no es una errata de otra que se le parece: «notte» no es «norte».
+        if !nadie && self.datos.raras.is_some() && t == b && p.first().is_none_or(|p| p.coste > 0.5) {
+            return lejos(&mut pon);
+        }
         let Some(una) = p.first() else { return lejos(&mut pon) };
         // Cuanto más corta o más ajena parece la palabra, más cerca tiene que estar la corrección.
         if !inicial && t.chars().any(char::is_uppercase) {
@@ -923,7 +1040,7 @@ fn entre_comillas(x: &Frase, i: usize) -> bool {
 /// Risas y letras alargadas: jajaja, holaaa, siii.
 fn estirada(b: &str) -> bool {
     let c: Vec<char> = b.chars().collect();
-    c.windows(3).any(|v| v[0] == v[1] && v[1] == v[2]) || c.iter().all(|x| "jae".contains(*x)) || c.iter().all(|x| "jei".contains(*x)) || c.iter().all(|x| "jo".contains(*x)) || c.iter().all(|x| "hm".contains(*x)) || !c.iter().any(|x| "aeiouáéíóúüy".contains(*x))
+    c.windows(3).any(|v| v[0] == v[1] && v[1] == v[2] && !"bcdflpqtvx".contains(v[0])) || c.iter().all(|x| "jae".contains(*x)) || c.iter().all(|x| "jei".contains(*x)) || c.iter().all(|x| "jo".contains(*x)) || c.iter().all(|x| "hm".contains(*x)) || !c.iter().any(|x| "aeiouáéíóúüy".contains(*x))
 }
 
 /// Palabras bien formadas que ningún diccionario enumera: casitas, buenísimo, superbién, antigripal.
@@ -961,6 +1078,40 @@ fn derivada(lx: &Lexico, b: &str) -> bool {
         }
     }
     false
+}
+
+/// Tiene pinta de ser de otra lengua: *theologia*, *cruzensis*, *paysager*.
+fn forastera(b: &str) -> bool {
+    let c: Vec<char> = b.chars().collect();
+    let v = |c: char| "aeiouáéíóúü".contains(c);
+    b.contains(['k', 'w'])
+        || !b.ends_with(['a', 'e', 'o', 'á', 'é', 'í', 'ó', 'ú', 'n', 's', 'r', 'l', 'd', 'z'])
+        || ["us", "is", "ii", "ae", "um", "sh", "th", "yl", "ys"].iter().any(|f| b.ends_with(f)) && !b.ends_with("áis") && !b.ends_with("éis")
+        || ["th", "ph", "sh", "gh", "ck", "oo", "ee", "aa", "uu", "ae", "sch", "tz", "yn", "yr", "ys"].iter().any(|f| b.contains(f))
+        || c.first() == Some(&'s') && c.get(1).is_some_and(|x| !v(*x))
+        || c.windows(2).any(|w| w[0] == w[1] && !v(w[0]) && !"lrcn".contains(w[0]))
+}
+
+/// Bien formada sobre una palabra conocida, aunque nadie la haya escrito: *adultismo*, *protocristianos*, *objetificación*.
+fn nueva(lx: &Lexico, b: &str) -> bool {
+    let hay = |w: &str, f: u8| lx.busca(w).is_some_and(|e| matches!(e.origen, Origen::Diccionario | Origen::Unimorph) && e.frec >= f);
+    const DELANTE: &str = "a acro aero alo ambi amino angio anti archi auto bi bio cardio centro ciber circun co contra crio cripto cromo cuadri des di dis eco electro endo entre epi equi etno euro ex extra ferro filo fisio fito foto galacto gastro geo gluco hemi hemo hepato hetero hidro hiper hipo histo homo icono in infra inmuno inter intra iso leuco linfo lito macro mal maxi mega meta micro mili mini mono morfo multi nano necro neo neuro no octo oligo omni orto paleo pan para penta peri petro pluri pneumo poli post pre pro proto pseudo psico radio re retro rino semi seudo sobre socio sub super supra tecno tele termo tetra trans tras tri turbo ultra vice xeno zoo";
+    let con_r = |r: &str| r.strip_prefix('r').filter(|x| x.starts_with('r')).unwrap_or(r).to_string();
+    if DELANTE.split(' ').any(|p| b.strip_prefix(p).is_some_and(|r| r.chars().count() > 4 && (hay(&con_r(r), 3) || derivada(lx, &con_r(r))))) {
+        return true;
+    }
+    // Las de la química y la medicina se forman sin fin: *fenileno*, *leucoencefalopatía*.
+    const CIENCIA: &str = "ileno eno ilo ósido asa oide osis itis emia uria algia patía scopia tomía ectomía fobia filia logía grafía metría génico génica cracia plastia terapia ácido amina amida azol oxina micina cilina trofia tróficas plejía stomía";
+    let uno = b.strip_suffix('s').unwrap_or(b);
+    if b.chars().count() >= 8 && CIENCIA.split(' ').any(|f| b.ends_with(f) || uno.ends_with(f)) {
+        return true;
+    }
+    let s = b.strip_suffix("es").filter(|x| x.ends_with(['n', 'd', 'l', 'r'])).or_else(|| b.strip_suffix('s')).unwrap_or(b);
+    const DETRAS: &str = "ismo ista ización izacion izador izadora izar izado izada ificación idad edad able ible ero era ería oso osa ano ana iano iana ino ina eño eña ense al ear eo eada eado aje ivo iva dor dora ción logía lógico lógica grafía metría ésimo ésima ito ita ito iza izo ante iente ico ica";
+    DETRAS.split(' ').any(|f| {
+        // La tilde del derivado no es la del primitivo: «histón-ica», de «histona».
+        s.strip_suffix(f).map(sin_tilde).is_some_and(|r| r.chars().count() > 3 && ["", "a", "o", "e", "ia", "io", "r", "ar", "er", "ir"].iter().any(|v| hay(&format!("{r}{v}"), 3) || crate::letras::con_tilde(&format!("{r}{v}")).any(|t| hay(&t, 5))))
+    })
 }
 
 /// Verbo con pronombres detrás: vérsele, mátame, llevátelo, habíanse. La tilde ha de estar donde toca.

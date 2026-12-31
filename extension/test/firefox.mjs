@@ -1,15 +1,22 @@
 // Palma en el Firefox instalado, con un perfil de usar y tirar: node build.mjs --pruebas && node test/firefox.mjs
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { servidor, TEXTO } from './servidor.mjs';
 
 const perfil = mkdtempSync(join(tmpdir(), 'palma-ff-'));
+// La ventanita no se puede abrir desde fuera: la extensión de probar lleva una pieza más, que abre el panel cuando la página cambia de título.
+const palma = join(perfil, 'palma');
+cpSync(fileURLToPath(new URL('../dist-pruebas/firefox', import.meta.url)), palma, { recursive: true });
+const manifiesto = JSON.parse(readFileSync(join(palma, 'manifest.json'), 'utf8'));
+manifiesto.background.scripts.push('prueba.js');
+writeFileSync(join(palma, 'manifest.json'), JSON.stringify(manifiesto));
+writeFileSync(join(palma, 'prueba.js'), "browser.tabs.onUpdated.addListener((id, c) => { if (c.title === 'a fondo') void browser.tabs.sendMessage(id, { tipo: 'abre-panel' }); });");
 const puerto = 9333 + Math.floor(Math.random() * 500);
-const ff = spawn(process.env.FIREFOX ?? '/Applications/Firefox.app/Contents/MacOS/firefox', ['--headless', '--no-remote', '--profile', perfil, `--remote-debugging-port=${puerto}`, 'about:blank'], { stdio: 'ignore' });
+const ff = spawn(process.env.FIREFOX ?? '/Applications/Firefox.app/Contents/MacOS/firefox', ['--headless', '--no-remote', '--profile', perfil, `--remote-debugging-port=${puerto}`, 'about:blank'], { stdio: process.env.VER ? 'inherit' : 'ignore' });
 const web = await servidor();
 const duerme = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
@@ -24,7 +31,7 @@ const orden = (method, params) => new Promise((r, x) => { n++; esperan.set(n, [r
 let mal = 0;
 try {
   await orden('session.new', { capabilities: {} });
-  await orden('webExtension.install', { extensionData: { type: 'path', path: fileURLToPath(new URL('../dist-pruebas/firefox', import.meta.url)) } });
+  await orden('webExtension.install', { extensionData: { type: 'path', path: palma } });
   await duerme(1500);
   const { context } = await orden('browsingContext.create', { type: 'tab' });
   const js = async (f, ...a) => { const r = await orden('script.evaluate', { target: { context }, awaitPromise: true, expression: `Promise.resolve((${f})(...${JSON.stringify(a)})).then((x)=>JSON.stringify(x??null))` }); if (r.type === 'exception') throw new Error(r.exceptionDetails.text); return JSON.parse(r.result.value); };
@@ -53,6 +60,23 @@ try {
     } catch (e) {
       mal++;
       console.log(`  MAL   ${ruta} ${sel}: ${e.message.split('\n').slice(0, 8).join(' / ')}`);
+    }
+  }
+  // Los dos modelos pequeños, cada uno con su lengua.
+  if (!process.argv[2] || 'modelos'.includes(process.argv[2])) {
+    try {
+      await orden('browsingContext.navigate', { context, url: `${web.url}/campos`, wait: 'complete' });
+      await js(() => { const a = document.querySelector('#area'); a.value = 'Mi arte se centra el la divulgación. Las operadoras telefónicos no dan la información.\n\nHe walked to the station with his brother. Her brother is much taller that my sister.'; a.focus(); a.dispatchEvent(new Event('input', { bubbles: true })); });
+      await duerme(1500);
+      await js(() => { document.title = 'a fondo'; });
+      const filas = () => js(() => [...(document.querySelector('palma-capa')?.shadowRoot.querySelectorAll('.panel li') ?? [])].map((l) => `${l.querySelector('mark').textContent}>${l.querySelector('.propuestas button')?.textContent}`));
+      let v = [];
+      for (let i = 0; i < 200 && !(v.includes('telefónicos>telefónicas') && v.includes('that>than')); i++) { await duerme(100); v = await filas(); }
+      assert.ok(v.includes('telefónicos>telefónicas') && v.includes('that>than'), `${v.join(' ')} | ${await js(() => document.querySelector('palma-capa').shadowRoot.querySelector('.panel footer').innerText)}`);
+      console.log('  bien  los modelos pequeños');
+    } catch (e) {
+      mal++;
+      console.log(`  MAL   los modelos pequeños: ${e.message.split('\n').slice(0, 8).join(' / ')}`);
     }
   }
 } finally {

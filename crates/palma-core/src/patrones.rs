@@ -522,6 +522,14 @@ impl Patrones {
     pub fn conoce(&self, w: &str) -> bool {
         !w.contains(char::from(self.dic.corte)) && !self.dic.lecturas(w).is_empty()
     }
+    /// Lo que el diccionario sabe de una palabra: de cuál viene y qué forma es.
+    pub fn lee_palabra(&self, w: &str) -> Vec<(String, String)> {
+        if w.contains(char::from(self.dic.corte)) { vec![] } else { self.dic.lecturas(w) }
+    }
+    /// Una forma de una palabra: «go», `VBZ` → «goes». Solo el inglés las trae.
+    pub fn forma(&self, lema: &str, etiqueta: &str) -> Vec<String> {
+        self.formas.as_ref().map_or(vec![], |d| d.lecturas(&format!("{lema}|{etiqueta}")).into_iter().map(|x| x.0).filter(|w| !w.starts_with('\'')).collect())
+    }
     pub fn cuantas(&self) -> usize {
         self.reglas.len()
     }

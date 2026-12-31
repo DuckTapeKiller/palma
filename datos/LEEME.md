@@ -1,6 +1,6 @@
 # De dónde sale `palma.dat`
 
-`palma.dat` lleva seis cosas: las palabras (`fst`), sus clases gramaticales (`clases`), los grupos de palabras que se confunden por la tilde (`iguales`) o por el sonido (`parecidas`) los pesos que deciden por el contexto (`modelo`) y la tabla que reconoce la lengua (`idiomas`). No contiene ningún texto.
+`palma.dat` lleva las palabras (`fst`), sus clases gramaticales (`clases`), los grupos de palabras que se confunden por la tilde (`iguales`) o por el sonido (`parecidas`), los pesos que deciden por el contexto (`modelo`), la tabla que reconoce la lengua (`idiomas`), los nombres propios y las palabras raras. No contiene ningún texto.
 
 | Archivo | Qué es |
 | --- | --- |
@@ -8,8 +8,13 @@
 | `palabras_malas.txt` | Formas que los diccionarios admiten y la norma no |
 | `equivalentes.txt` | Parejas en las que las dos formas valen (*solo/sólo*, *periodo/período*) |
 | `parecidas.txt` | Palabras que suenan igual (*haber / a ver*, *echo / hecho*) |
+| `grafias_malas.txt`, `limpia.py` | Quitan las grafías que UniMorph trae y la norma no (*bolver*, *enbiar*) |
+| `coloquiales.txt`, `raras.py` | Las palabras raras que no se subrayan al escribir: `raras.py` descarta las que parecen erratas |
+| `nombres.py`, `no_nombres.txt`, `gentilicios.txt` | Qué se escribe siempre con mayúscula y qué no la lleva en mitad de la frase |
 | `lexico.py` | Reúne todo lo que se sabe de cada palabra |
 | `injerta.py` | Pone un modelo o una tabla de lenguas ya hechos en otro archivo de datos |
+| `une.py` | Junta dos archivos de datos; donde chocan, manda el primero |
+| `modelo/` | Los dos modelos pequeños de «Revisar a fondo», que van en archivos aparte: [modelo/LEEME.md](modelo/LEEME.md) |
 | `idiomas/entrena.py` | Hace la tabla que reconoce la lengua |
 | `idiomas/corrientes.py` | Hace `crates/palma-ingles/src/corrientes.txt`, las palabras inglesas que más se escriben |
 
@@ -38,6 +43,25 @@ palma-datos entrena $W/base.dat $W/modelo.dat textos=AnCora_train_s.tok*2,GSD_tr
 # 7. Todo junto
 python3 -I datos/injerta.py $W/base.dat $W/modelo.dat datos/palma.dat
 ```
+
+### Lo que se añadió el 31 de diciembre de 2026
+
+El modelo de contexto (orden 6) se volvió a entrenar con otra parte de Wikipedia (`art2.tok`) y con frases de Tatoeba: `textos=AnCora_train_s.tok*2,GSD_train_s.tok*2,art.tok*0.7,art2.tok*0.5,tal.tok,tatoeba.tok*4` y `l1=1.0`. Entre las órdenes 4 y 5, `limpia.py` quita las grafías malas de la tabla de palabras. Al final se ponen los nombres propios y las palabras raras:
+
+```zsh
+python3 -I datos/limpia.py $W/lexico.tsv datos/grafias_malas.txt $W/limpio.tsv
+# Los nombres, contados en frases de Wikipedia partidas en palabras
+palma-datos nombres $W/nombres.tsv 15 $W/art.tok
+python3 -I datos/nombres.py $W/nombres.tsv $W/lexico.tsv crates/palma-ingles/src/corrientes.txt datos/no_nombres.txt $W
+palma-datos mayusculas $W/palma.dat $W/nombres.txt $W/bajas.txt $W/con-nombres.dat
+# Las palabras raras: vistas dos veces en artículos, o tres en conversación
+TODAS=1 palma-datos raras $W/con-nombres.dat $W/raras.tsv 2 $W/art.tok
+TODAS=1 palma-datos raras $W/con-nombres.dat $W/conversa.tsv 3 $W/tal.tok $W/tatoeba.tok
+python3 -I datos/raras.py $W/raras.tsv $W/lexico.tsv $W/limpio.tsv datos/coloquiales.txt $W/elegidas.tsv $W/conversa.tsv
+palma-datos conraras $W/con-nombres.dat $W/elegidas.tsv datos/palma.dat
+```
+
+Si solo cambian las listas, `une.py` pone las palabras nuevas sobre un `con-nombres.dat` ya hecho.
 
 ## La lengua de cada frase
 
