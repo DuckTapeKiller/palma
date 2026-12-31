@@ -47,14 +47,14 @@ const nuevos = new Map();
 const pon = (f, t) => { nuevos.set(f, Buffer.from(t)); };
 const copia = (f, donde) => { pon(donde, readFileSync(de(f))); };
 
-for (const f of ['main.ts', 'ajustes.ts', 'editor.ts', 'motor.ts', 'obrero.ts', 'incrustado.d.ts']) {
+for (const f of ['main.ts', 'ajustes.ts', 'editor.ts', 'panel.ts', 'motor.ts', 'modelos.ts', 'obrero.ts', 'incrustado.d.ts']) {
   pon(`src/${f}`, lee(`obsidian/src/${f}`).replaceAll('../../extension/src/', './palma/').replaceAll('../../motor/', '../motor/'));
 }
 // Lo que comparte con la extensión. Desde «src/palma», el motor cae en el mismo sitio.
-for (const f of ['textos', 'tipos', 'bilingue', 'edicion', 'logo', 'enlaces']) copia(`extension/src/${f}.ts`, `src/palma/${f}.ts`);
+for (const f of ['textos', 'tipos', 'bilingue', 'edicion', 'logo', 'enlaces', 'modelo']) copia(`extension/src/${f}.ts`, `src/palma/${f}.ts`);
 
 // El motor viaja dentro del plugin: sobra la parte de wasm-bindgen que lo descargaría, y con ella la única mención de «fetch».
-for (const n of ['palma_wasm', 'palma_ingles']) {
+for (const n of ['palma_wasm', 'palma_modelo', 'palma_ingles']) {
   let t = lee(`motor/${n}.js`);
   t = quita(t, 'async function __wbg_load(', 'function initSync(');
   t = quita(t, 'let __wbg_init_promise;', 'export {');
@@ -70,8 +70,10 @@ for (const n of ['palma_wasm', 'palma_ingles']) {
   d = quita(d, '/**\n * If `module_or_path`', null);
   pon(`motor/${n}.d.ts`, d);
 }
-const PIEZAS = { wasm: 'palma_wasm_bg.wasm', datos: 'palma.dat', languagetool: 'languagetool.dat', ingles: 'palma_ingles_bg.wasm', reglasIngles: 'languagetool-en.dat' };
+const PIEZAS = { wasm: 'palma_wasm_bg.wasm', datos: 'palma.dat', languagetool: 'languagetool.dat', modelo: 'palma_modelo_bg.wasm', ingles: 'palma_ingles_bg.wasm', reglasIngles: 'languagetool-en.dat' };
 for (const f of Object.values(PIEZAS)) pon(`motor/${f}.gz`, gzipSync(readFileSync(de(`motor/${f}`)), { level: 9 }));
+// Los modelos no caben dentro de main.js: el plugin los descarga de este repositorio.
+for (const l of ['es', 'en']) copia(`datos/palma-modelo-${l}-1.bin`, `modelos/palma-modelo-${l}-1.bin`);
 pon('motor/piezas.js', Object.entries(PIEZAS).map(([n, f]) => `export { default as ${n} } from './${f}.gz';\n`).join(''));
 initSync({ module: readFileSync(de('motor/palma_wasm_bg.wasm')) });
 pon('motor/reglas.json', `${JSON.stringify(JSON.parse(reglas()), null, 2)}\n`);
@@ -96,6 +98,7 @@ They are built from the main Palma repository, https://github.com/DuckTapeKiller
 | File | What it is | Source in the main repository |
 | --- | --- | --- |
 | \`palma_wasm*\` | The Spanish checker and the language detector | \`crates/palma-core\`, \`crates/palma-wasm\` |
+| \`palma_modelo*\` | What runs the small model of the thorough check; the models themselves are in \`modelos/\`, and the plugin downloads them when the user asks | \`crates/palma-modelo\` |
 | \`palma_ingles*\` | The English checker, which contains Harper | \`crates/palma-ingles\`, \`terceros/harper\` |
 | \`palma.dat.gz\` | Spanish words and models | \`datos/LEEME.md\` |
 | \`languagetool.dat.gz\` | Spanish rules from LanguageTool | \`datos/languagetool\` |

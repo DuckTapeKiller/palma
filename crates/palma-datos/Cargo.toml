@@ -9,4 +9,5 @@ publish.workspace = true
 [dependencies]
 craft-afijos = { path = "../craft-afijos" }
 palma-core = { path = "../palma-core" }
+palma-modelo = { path = "../palma-modelo" }
 fst = "0.4.7"

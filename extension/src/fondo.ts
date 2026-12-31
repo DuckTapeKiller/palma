@@ -2,8 +2,10 @@ import { CAMBIAN_LOS_AVISOS, apagadas, aprende, ignora, lee, pon } from './ajust
 import { ext } from './ext';
 import iniciar, { Palma, reglas as listaDeReglas } from '../../motor/palma_wasm.js';
 import { revisa } from './bilingue';
+import { Lector } from './modelo';
+import iniciarModelo, { Modelo } from '../../motor/palma_modelo.js';
 import iniciarIngles, { Ingles } from '../../motor/palma_ingles.js';
-import { reglaQueSeApaga, type Peticion, type Regla } from './tipos';
+import { reglaQueSeApaga, type OrdenAPagina, type Peticion, type Regla } from './tipos';
 
 let motor: Promise<{ palma: Palma; reglas: Regla[] }> | null = null;
 let fallos = 0;
@@ -50,6 +52,12 @@ function fallaIngles(e: unknown): void {
   console.warn('Palma: el motor de inglés ha fallado.', e);
 }
 
+/** Los dos modelos vienen con la extensión, y cada uno espera a que se revise a fondo un texto en su lengua. */
+const lector = new Lector(async (l) => {
+  const [pesos] = await Promise.all([trae(`palma-modelo-${l}.bin`), iniciarModelo({ module_or_path: ext.runtime.getURL('motor/palma_modelo_bg.wasm') })]);
+  return new Modelo(new Uint8Array(pesos));
+});
+
 function carga(): Promise<{ palma: Palma; reglas: Regla[] }> {
   motor ??= (async () => {
     const [datos, languagetool] = await Promise.all([
@@ -88,19 +96,36 @@ async function alDia(): Promise<void> {
   if (m) await ajustaIngles(m, reglas).catch(fallaIngles);
 }
 
-async function atiende(p: Peticion, tab: number | undefined, url: string | undefined): Promise<unknown> {
+/** En qué marco de cada pestaña se escribe. Se apunta fuera, porque el navegador apaga este guion cuando no hace falta. */
+const marco = (tab: number): string => `marco-${tab}`;
+
+async function abrePanel(tab: number): Promise<boolean> {
+  const k = marco(tab);
+  const frameId = (await ext.storage.session.get(k))[k] as number | undefined;
+  const di = (o: OrdenAPagina, a?: { frameId: number }): Promise<unknown> => (a ? ext.tabs.sendMessage(tab, o, a) : ext.tabs.sendMessage(tab, o)).catch(() => null);
+  if (frameId !== undefined && (await di({ tipo: 'abre-panel' }, { frameId })) === true) return true;
+  // Si ese marco ya no está, o no se sabe cuál es, el primero que tenga un texto. Se lo abre solo él: la orden llega a todos.
+  const ficha = await di({ tipo: 'quien-tiene' });
+  return typeof ficha === 'string' && (await di({ tipo: 'abre-panel', ficha })) === true;
+}
+
+async function atiende(p: Peticion, tab: number | undefined, url: string | undefined, frameId: number | undefined): Promise<unknown> {
   switch (p.tipo) {
     case 'revisa': {
       const { palma, reglas } = await carga();
       const a = await lee();
       try {
-        return await revisa(palma, p.texto, p.markdown, a, () => cargaIngles(reglas), fallaIngles);
+        return await revisa(palma, p.texto, p.markdown, a, () => cargaIngles(reglas), fallaIngles, p.fondo);
       } catch (e) {
         // Un motor que ha fallado puede haberse quedado a medias: se hace otro, pero no sin fin, que cada uno ocupa sitio.
         fallos++;
         if (fallos <= 3) motor = null;
         throw e;
       }
+    }
+    case 'lee': {
+      const { palma, reglas } = await carga();
+      return lector.lee(palma, () => cargaIngles(reglas), fallaIngles, p.texto, p.markdown, await lee());
     }
     case 'reglas':
       return (await carga()).reglas;
@@ -116,15 +141,20 @@ async function atiende(p: Peticion, tab: number | undefined, url: string | undef
     case 'dominio':
       return url ? new URL(url).hostname : null;
     case 'cuenta':
-      if (tab !== undefined) await ext.action.setBadgeText({ tabId: tab, text: p.cuantos ? String(Math.min(p.cuantos, 999)) : '' });
+      if (tab !== undefined) {
+        await ext.action.setBadgeText({ tabId: tab, text: p.cuantos ? String(Math.min(p.cuantos, 999)) : '' });
+        if (frameId !== undefined) await ext.storage.session.set({ [marco(tab)]: frameId });
+      }
       return null;
+    case 'a-fondo':
+      return abrePanel(p.tab);
     case 'abre-ajustes':
       return ext.runtime.openOptionsPage();
   }
 }
 
 ext.runtime.onMessage.addListener((p: Peticion, quien, responde) => {
-  atiende(p, quien.tab?.id, quien.tab?.url).then(
+  atiende(p, quien.tab?.id, quien.tab?.url, quien.frameId).then(
     (r) => {
       responde({ bien: r ?? null });
     },
@@ -145,3 +175,5 @@ ext.runtime.onInstalled.addListener((d) => {
 });
 
 void ext.action.setBadgeBackgroundColor({ color: '#c72a26' });
+
+ext.tabs.onRemoved.addListener((tab) => void ext.storage.session.remove(marco(tab)));

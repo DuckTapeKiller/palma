@@ -1,5 +1,7 @@
 //! Motor de Palma.
+pub use fst;
 pub mod avisos;
+pub mod cambios;
 pub mod comillas;
 pub mod contexto;
 pub mod datos;
@@ -7,9 +9,12 @@ pub mod letras;
 pub mod lexico;
 pub mod idioma;
 pub mod mensajes;
+pub mod hondo;
+pub mod nombres;
 pub mod norma;
 pub mod patrones;
 pub mod posibles;
+pub mod raras;
 pub mod reglas;
 pub mod revisa;
 pub mod sugerencias;

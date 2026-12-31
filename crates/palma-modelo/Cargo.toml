@@ -1,0 +1,13 @@
+[package]
+name = "palma-modelo"
+description = "El modelo pequeño de Palma: lee una frase entera y dice qué palabras no encajan. Se descarga aparte y corre en el ordenador de cada uno."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "=0.2.131"

@@ -210,7 +210,9 @@ pub fn mira(f: &[Ficha], muda: &[bool], lx: &Lexico) -> Vec<Retoque> {
         let primera = s == 0 || minuscula && f[s].sep && f[s - 1].es(".");
         // «Donde k es la constante», «y los dioses»: siguen algo que va antes, como una fórmula o un verso.
         let continua = p.is_none() && !cierre.contains(['?', '!']) && !en(t(s + 1), EXCLAMA) && en(&b[s], "donde que o y e u ni es era de del al con sin para sobre") || en(&b[s], "por a en") && s == 0 && cierre.is_empty() && p.is_none();
-        minuscula = baja && primera && frase && !continua;
+        // Pero una frase larga, con su verbo y su punto, empieza ahí aunque lo haga por «con», «de» o «que».
+        let larga = palabras.len() > 9 && cierre.contains(['.', '?', '!']) && palabras.iter().any(|i| lx.clase(&b[*i]).is_some_and(|c| c.verbo == 2));
+        minuscula = baja && primera && frase && (!continua || larga && s == 0);
         if minuscula {
             let mut alta = |i: usize| o.push(Retoque { ini: f[i].ini, fin: f[i].fin, hasta: f[i].fin, alta: true, regla: MAYUSCULA, mensaje: "La frase empieza con mayúscula.", ..Retoque::default() });
             alta(s);

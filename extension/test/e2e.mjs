@@ -1,6 +1,6 @@
 // Palma en un Chrome de verdad: node build.mjs --pruebas && node test/e2e.mjs [parte de un nombre]
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -597,7 +597,7 @@ await prueba('la interfaz en inglés', `chrome-extension://${id}/ajustes.html`, 
   assert.match(await tarjeta(p), /Ignorar/);
   await p.goto(`chrome-extension://${id}/menu.html`);
   await hasta(async () => (await p.innerText('body')).includes('Check what I write'), 'el menú en inglés');
-  await p.setViewportSize({ width: 310, height: 330 });
+  await p.setViewportSize({ width: 310, height: 400 });
   await p.screenshot({ path: join(fotos, 'menu-en.png') });
 });
 
@@ -624,8 +624,148 @@ await prueba('las comillas se cambian las dos', '/campos', async (p) => {
   await cuantas(p, 0);
 });
 
+/** El panel de la revisión a fondo: lo que dice arriba y sus filas. */
+const panel = (p) => p.evaluate(() => { const c = document.querySelector('palma-capa')?.shadowRoot.querySelector('.panel'); return c && !c.hidden ? { cuenta: c.querySelector('.cuenta').textContent, filas: [...c.querySelectorAll('li')].map((l) => ({ palabra: l.querySelector('mark').textContent, posible: Boolean(l.querySelector('.posible')), propuestas: [...l.querySelectorAll('.propuestas button:not(.ignora)')].map((b) => b.textContent) })) } : null; });
+const enPanel = async (p, sel, n = 0) => { const c = await p.evaluate(([q, i]) => { const b = document.querySelector('palma-capa').shadowRoot.querySelectorAll(`.panel ${q}`)[i]; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, [sel, n]); await p.mouse.click(...c); };
+/** Como desde la ventanita, que aquí no se puede abrir encima de la página. */
+async function aFondo(p) {
+  const tab = await fondo.evaluate(async (u) => (await chrome.tabs.query({})).filter((t) => t.url === u).pop()?.id ?? (await chrome.tabs.query({ active: true }))[0].id, p.url());
+  const m = await nav.newPage();
+  await m.goto(`chrome-extension://${id}/menu.html`);
+  const r = await m.evaluate((t) => chrome.runtime.sendMessage({ tipo: 'a-fondo', tab: t }), tab);
+  await m.close();
+  await p.bringToFront();
+  return r.bien;
+}
+// Va antes que las demás del panel, que ya los cargan. Los modelos vienen con la extensión, y cada uno se carga al revisar a fondo un texto en su lengua.
+await fondo.evaluate(() => { const f = globalThis.fetch; globalThis.pedidos = []; globalThis.fetch = (u, ...x) => { globalThis.pedidos.push(String(u)); return f(u, ...x); }; });
+const cargados = () => fondo.evaluate(() => globalThis.pedidos.map((u) => /palma-modelo-(..)\.bin/.exec(u)?.[1]).filter(Boolean).sort().join(' '));
+const pie = (p) => p.evaluate(() => document.querySelector('palma-capa').shadowRoot.querySelector('.panel footer').innerText);
+const ES = 'Mi arte se centra el la divulgación. Las operadoras telefónicos no dan la información.';
+const EN = 'He walked to the station and waits there for a hour. Her brother is much taller that my sister.';
+await prueba('los modelos pequeños: cada uno con su lengua', '/campos', async (p) => {
+  await p.setViewportSize({ width: 1100, height: 800 });
+  // Al escribir no se cargan, y lo que encuentran no se subraya.
+  await p.fill('#area', ES);
+  await p.click('#area');
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.equal(await cargados(), '');
+  const antes = (await marcas(p)).length;
+  assert.equal(await aFondo(p), true);
+  let v = await hasta(async () => { const x = await panel(p); return x.filas.some((f) => f.palabra === 'telefónicos') ? x : null; }, 'lo que lee el modelo español', 20000);
+  assert.ok(v.filas.some((f) => f.palabra === 'el' && f.posible && f.propuestas[0] === 'en'), JSON.stringify(v));
+  assert.equal(v.filas.find((f) => f.palabra === 'telefónicos').propuestas[0], 'telefónicas');
+  await hasta(async () => (await pie(p)) === '', 'que acabe de leer');
+  assert.equal((await marcas(p)).length, antes, 'lo que dice el modelo no se subraya');
+  assert.equal(await cargados(), 'es');
+  await p.screenshot({ path: join(fotos, 'panel-modelo.png') });
+  await enPanel(p, 'li:has(mark) .propuestas button', v.filas.slice(0, v.filas.findIndex((f) => f.palabra === 'el')).reduce((n, f) => n + f.propuestas.length + 1, 0));
+  await hasta(async () => (await p.inputValue('#area')).includes('centra en la'), 'la corrección');
+  // Un texto en las dos lenguas.
+  await p.fill('#area', `${ES}\n\n${EN}`);
+  v = await hasta(async () => { const x = await panel(p); return x.filas.some((f) => f.palabra === 'that') && x.filas.some((f) => f.palabra === 'telefónicos') ? x : null; }, 'lo que lee el modelo inglés', 20000);
+  const f = v.filas.find((x) => x.palabra === 'that');
+  assert.ok(f.posible && f.propuestas[0] === 'than', JSON.stringify(v));
+  await hasta(async () => (await pie(p)) === '', 'que acabe de leer');
+  assert.equal(await cargados(), 'en es');
+  await p.screenshot({ path: join(fotos, 'panel-modelo-en.png') });
+  // Con el inglés apagado, el modelo inglés calla.
+  await fondo.evaluate(() => chrome.storage.local.set({ en: false }));
+  await p.click('#area');
+  await p.keyboard.press('End');
+  await p.keyboard.type(' ');
+  await hasta(async () => { const x = await panel(p); return x.filas.length > 0 && !x.filas.some((y) => y.palabra === 'that'); }, 'que calle');
+});
+
+await prueba('la revisión a fondo', '/campos', async (p) => {
+  await p.setViewportSize({ width: 1100, height: 800 });
+  await p.fill('#area', 'Manana iremos al cine. Me dijo que falto al trabajo por la gripe. Es para mi. Llevo el autoplay puesto.');
+  await hasta(async () => (await marcas(p)).length > 0, 'los subrayados');
+  const antes = (await marcas(p)).length;
+  assert.equal(await aFondo(p), true);
+  const v = await hasta(async () => { const x = await panel(p); return x?.filas.length ? x : null; }, 'el panel');
+  assert.ok(v.filas.some((f) => f.palabra === 'Manana' && !f.posible && f.propuestas[0] === 'Mañana'), JSON.stringify(v));
+  assert.ok(v.filas.some((f) => f.posible), JSON.stringify(v));
+  assert.match(v.cuenta, /posible/);
+  // Lo dudoso no se subraya en el texto.
+  assert.equal((await marcas(p)).length, antes);
+  await p.screenshot({ path: join(fotos, 'panel-light.png') });
+  // Ir a un sitio lo ilumina.
+  const i = v.filas.findIndex((f) => f.posible);
+  await enPanel(p, 'li .frase', i);
+  await hasta(async () => (await marcas(p)).some((m) => m.c.includes('viva')), 'la palabra elegida');
+  await p.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await p.screenshot({ path: join(fotos, 'panel-dark.png') });
+  await p.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  // Un clic fingido no hace nada.
+  await p.evaluate(() => { document.querySelector('palma-capa').shadowRoot.querySelector('.panel .propuestas button').click(); });
+  assert.match(await p.inputValue('#area'), /^Manana/);
+  await enPanel(p, '.propuestas button');
+  await hasta(async () => (await p.inputValue('#area')).startsWith('Mañana'), 'la corrección');
+  await hasta(async () => !(await panel(p)).filas.some((f) => f.palabra === 'Manana'), 'que se vaya de la lista');
+  // Ignorar vale también para el subrayado.
+  const n = (await panel(p)).filas.length;
+  await new Promise((r) => setTimeout(r, 400));
+  await enPanel(p, 'li .ignora');
+  await hasta(async () => (await panel(p)).filas.length === n - 1, 'una menos');
+  // Lo que se escribe después también se revisa.
+  await p.click('#area');
+  await p.keyboard.press('End');
+  await p.keyboard.type(' La estacion.');
+  await hasta(async () => (await panel(p)).filas.some((f) => f.palabra === 'estacion'), 'lo nuevo');
+  await enPanel(p, '.cierra');
+  assert.equal(await panel(p), null);
+});
+await prueba('a fondo, con el teclado, tapado y sin decir nada antes de tiempo', '/campos', async (p) => {
+  await p.setViewportSize({ width: 1100, height: 800 });
+  await p.fill('#area', 'Manana iremos al cine. La cancion es bonita. El camion no llega.');
+  await hasta(async () => (await marcas(p)).length > 0, 'los subrayados');
+  await p.evaluate(() => {
+    const c = document.querySelector('palma-capa').shadowRoot.querySelector('.panel');
+    window.dichos = [];
+    new MutationObserver(() => window.dichos.push(c.querySelector('.cuenta')?.textContent)).observe(c, { subtree: true, childList: true, characterData: true });
+  });
+  assert.equal(await aFondo(p), true);
+  await hasta(async () => (await panel(p))?.filas.length === 3, 'las filas');
+  const dichos = await p.evaluate(() => window.dichos);
+  assert.ok(!dichos.some((x) => /nada que corregir|nothing/i.test(x)), JSON.stringify(dichos));
+  const foco = () => p.evaluate(() => { const a = document.querySelector('palma-capa').shadowRoot.activeElement; return a && (a.matches('.panel') ? 'panel' : a.closest('li')?.querySelector('mark').textContent ?? a.className); });
+  assert.equal(await foco(), 'panel');
+  // Cerrar, la frase y la primera propuesta.
+  for (let i = 0; i < 3; i++) await p.keyboard.press('Tab');
+  assert.equal(await foco(), 'Manana');
+  await p.keyboard.press('Enter');
+  await hasta(async () => (await p.inputValue('#area')).startsWith('Mañana'), 'la corrección');
+  await hasta(async () => (await foco()) === 'cancion', 'el foco en la fila siguiente');
+  // Con algo de la página por encima no se puede ignorar para siempre.
+  await p.evaluate(() => { const d = document.createElement('div'); d.id = 'velo'; d.style.cssText = 'position:fixed;inset:0;background:white;pointer-events:none;z-index:2147483647'; d.popover = 'manual'; document.body.append(d); d.showPopover(); });
+  await new Promise((r) => setTimeout(r, 600));
+  await enPanel(p, 'li .ignora');
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal((await panel(p)).filas.length, 2);
+  await p.evaluate(() => { document.querySelector('#velo').remove(); });
+  await new Promise((r) => setTimeout(r, 600));
+  await enPanel(p, 'li .ignora');
+  await hasta(async () => (await panel(p)).filas.length === 1, 'ignorado');
+  await p.keyboard.press('Escape');
+  assert.equal(await panel(p), null);
+  assert.equal(await p.evaluate(() => document.activeElement?.id), 'area');
+});
+await prueba('a fondo, en una ventana estrecha y con un texto largo', '/campos', async (p) => {
+  await p.setViewportSize({ width: 420, height: 700 });
+  await p.fill('#area', `${'Todo va bien por aquí. '.repeat(60)}La estacion está lejos.`);
+  await p.click('#area');
+  assert.equal(await aFondo(p), true);
+  await hasta(async () => (await panel(p))?.filas.length === 1, 'la fila');
+  await enPanel(p, 'li .frase');
+  const m = await hasta(async () => (await marcas(p)).find((x) => x.c.includes('viva')), 'que se vea');
+  const c = await p.evaluate(() => { const r = document.querySelector('palma-capa').shadowRoot.querySelector('.panel').getBoundingClientRect(); return r.top; });
+  assert.ok(m.y > 0 && m.y < c, `la palabra queda a la vista: ${m.y}, el panel empieza en ${c}`);
+  await p.screenshot({ path: join(fotos, 'panel-estrecho.png') });
+});
+
 await prueba('el menú', `chrome-extension://${id}/menu.html`, async (p) => {
-  await p.setViewportSize({ width: 310, height: 330 });
+  await p.setViewportSize({ width: 310, height: 400 });
   await hasta(() => p.locator('#encendido').isChecked(), 'encendido');
   await p.locator('.regla').first().click();
   await hasta(async () => (await fondo.evaluate(() => chrome.storage.local.get('encendido'))).encendido === false, 'apagado');

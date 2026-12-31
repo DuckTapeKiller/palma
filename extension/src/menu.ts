@@ -1,6 +1,7 @@
 import { cambia, idioma, lee, sitio } from './ajustes';
 import { campo, decora, por, teclaAyuda, traduce } from './dom';
 import { ext } from './ext';
+import { pide } from './pide';
 import { enLoQueEscribes, texto } from './textos';
 
 async function empieza(): Promise<void> {
@@ -17,6 +18,7 @@ async function empieza(): Promise<void> {
     traduce(i);
     por('dominio').textContent = dominio ?? texto(i, 'sinPagina');
     const si = dominio !== null && !a.sitios.includes(dominio);
+    (por('fondo') as HTMLButtonElement).disabled = !si || !a.encendido;
     encendido.checked = a.encendido;
     aqui.checked = si;
     aqui.disabled = dominio === null || !a.encendido;
@@ -26,6 +28,19 @@ async function empieza(): Promise<void> {
   encendido.addEventListener('change', () => void cambia(() => ({ encendido: encendido.checked })).then(pinta));
   aqui.addEventListener('change', () => {
     if (dominio) void sitio(dominio, aqui.checked).then(pinta);
+  });
+  por('fondo').addEventListener('click', () => {
+    if (t?.id === undefined) return;
+    void pide<boolean>({ tipo: 'a-fondo', tab: t.id })
+      .catch(() => false)
+      .then(async (abierto) => {
+        if (abierto) {
+          window.close();
+          return;
+        }
+        por('falla').textContent = texto(idioma(await lee()), 'sinCampo');
+        por('falla').hidden = false;
+      });
   });
   por('ajustes').addEventListener('click', () => {
     void ext.runtime.openOptionsPage();
