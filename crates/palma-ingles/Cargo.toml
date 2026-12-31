@@ -14,6 +14,9 @@ palma-core = { path = "../palma-core" }
 harper-core = { path = "../../terceros/harper/harper-core", default-features = false }
 wasm-bindgen = "=0.2.131"
 
+[dev-dependencies]
+palma-modelo = { path = "../palma-modelo" }
+
 # Harper pide números al azar en alguna de sus bibliotecas; en el navegador los da el navegador.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 getrandom = { version = "0.3.4", default-features = false, features = ["wasm_js"] }

@@ -2,6 +2,8 @@
 use crate::contexto::Modelo;
 use crate::idioma::Idiomas;
 use crate::lexico::Lexico;
+use crate::nombres::Nombres;
+use crate::raras::Raras;
 
 const MARCA: &[u8] = b"PALMA1";
 
@@ -88,6 +90,10 @@ pub struct Datos {
     pub modelo: Option<Modelo>,
     /// Para reconocer la lengua de una frase. Sin él, solo se mira el español.
     pub idiomas: Option<Idiomas>,
+    /// Las mayúsculas de los nombres propios. Sin ella, solo se conocen los del diccionario.
+    pub nombres: Option<Nombres>,
+    /// Palabras raras que existen. Con ella, lo que no conoce nadie se marca.
+    pub raras: Option<Raras>,
 }
 
 pub fn lee(b: &[u8]) -> Result<Datos, String> {
@@ -97,5 +103,7 @@ pub fn lee(b: &[u8]) -> Result<Datos, String> {
     let lexico = Lexico::nuevo(sec("fst").ok_or("falta el diccionario")?.to_vec(), txt("clases")?, txt("iguales")?, txt("parecidas")?)?;
     let modelo = sec("modelo").map(lee_modelo).transpose()?;
     let idiomas = sec("idiomas").map(Idiomas::lee).transpose()?;
-    Ok(Datos { lexico, modelo, idiomas })
+    let nombres = sec("bajas").map(|b| Nombres::nuevo(txt("nombres")?, b.to_vec())).transpose()?;
+    let raras = sec("raras").map(Raras::nuevo).transpose()?;
+    Ok(Datos { lexico, modelo, idiomas, nombres, raras })
 }

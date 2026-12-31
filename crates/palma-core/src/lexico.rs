@@ -100,6 +100,8 @@ pub struct Lexico {
     igual: HashMap<String, String>,
     /// Palabras que se confunden al escribir: clave sin tildes → formas del grupo.
     parecidas: HashMap<String, Vec<String>>,
+    /// Las palabras que se proponen, listas para buscar entre todas.
+    indice: std::sync::OnceLock<Vec<crate::sugerencias::Candidata>>,
 }
 
 impl Lexico {
@@ -115,7 +117,7 @@ impl Lexico {
                 }
             }
         }
-        let mut s = Lexico { mapa, clases: clases.lines().map(Clase::nueva).collect(), igual, parecidas: HashMap::new() };
+        let mut s = Lexico { mapa, clases: clases.lines().map(Clase::nueva).collect(), igual, parecidas: HashMap::new(), indice: std::sync::OnceLock::new() };
         // Se unen los grupos que comparten clave: echo/hecho y hecho/hecha no, pero haya/halla y halla/allá sí.
         let mut g: Vec<Vec<String>> = vec![];
         for l in limpia(parecidas) {
@@ -185,6 +187,9 @@ impl Lexico {
             o.clear();
         }
         o
+    }
+    pub fn indice(&self) -> &[crate::sugerencias::Candidata] {
+        self.indice.get_or_init(|| crate::sugerencias::indice(self))
     }
     pub fn mapa(&self) -> &Map<Vec<u8>> {
         &self.mapa

@@ -2,7 +2,7 @@
 
 *La presentación, la instalación y cómo añadir una lengua están en [README.md](README.md), en inglés. Esto son las notas técnicas.*
 
-Corrector de español y de inglés, que reconoce por su cuenta en qué lengua está cada frase. En español mira la ortografía, las tildes (también las que dependen de la frase: *esta/está*, *hablo/habló*), las confusiones, la concordancia y los signos; en inglés trabajan juntos el motor de Harper, las reglas de LanguageTool y las propias. Todo ocurre en el ordenador de quien escribe: no hay servidor, ni cuenta, ni se guarda lo escrito. Cuando duda, calla.
+Corrector de español y de inglés, que reconoce por su cuenta en qué lengua está cada frase. En español mira la ortografía, las tildes (también las que dependen de la frase: *esta/está*, *hablo/habló*), las confusiones, la concordancia y los signos; en inglés trabajan juntos el motor de Harper, las reglas de LanguageTool y las propias. Todo ocurre en el ordenador de quien escribe: no hay servidor, ni cuenta, ni se guarda lo escrito. Cuando duda, calla; lo que calla por dudoso sale en «Revisar a fondo», donde además un modelo pequeño para cada lengua lee las frases enteras.
 
 | Carpeta | Qué hay |
 | --- | --- |
@@ -11,12 +11,20 @@ Corrector de español y de inglés, que reconoce por su cuenta en qué lengua es
 | `terceros/harper` | Harper 3.5.0, sin cambios |
 | `crates/palma-wasm` | El motor para el navegador y Obsidian |
 | `crates/palma-datos` | Programa para hacer los datos, entrenar y medir |
+| `crates/palma-modelo` | Lee los dos modelos pequeños. Va en su propio módulo, que se carga al revisar a fondo |
 | `crates/craft-afijos` | Lector de diccionarios, tomado de craft-libs |
 | `datos` | Las palabras y el modelo, y cómo se hacen (`datos/LEEME.md`) |
+| `datos/modelo` | Cómo se entrenan los modelos pequeños (`datos/palma-modelo-es-1.bin` y `datos/palma-modelo-en-1.bin`), con sus licencias |
 | `datos/languagetool`, `datos/languagetool-en` | Las reglas y los diccionarios de LanguageTool, en español y en inglés, y cómo se eligieron |
 | `extension` | Extensión de Chrome y Firefox |
 | `obsidian` | Plugin de Obsidian |
 | `herramientas` | Guiones para construir, medir y probar |
+
+## Revisar a fondo
+
+El motor hace una segunda pasada en la que también dice lo dudoso (`revisa_a_fondo`) y prepara las frases para el modelo. `extension/src/modelo.ts` carga el modelo de cada lengua cuando aparece un texto en ella, le va enseñando las frases a ratos de 300 milisegundos, para no estorbar a quien escribe, y recuerda lo que contestó a cada una. Qué hace Palma con la respuesta está en `hondo.rs`, uno en `palma-core` y otro en `palma-ingles`. Donde Palma ya decía algo, manda Palma.
+
+En Chrome y Firefox los dos modelos van dentro de la extensión. En Obsidian se descargan con un botón (`obsidian/src/modelos.ts`), se comprueba su huella y se guardan en el almacenamiento de Obsidian, fuera de la bóveda.
 
 ## Construir
 
@@ -31,6 +39,7 @@ herramientas/entrega.sh     # todo: motor, extensión, plugin y, junto a esta ca
 ```zsh
 cargo test --release -p palma-core                                     # el motor de español y la lengua de cada frase
 cargo test --release -p palma-ingles                                   # el inglés
+cargo test --release -p palma-modelo                                   # el lector de los modelos pequeños
 cd extension && npm run tipos && npm run lint && npm run prueba        # la extensión, sin navegador
 node build.mjs --pruebas && node test/e2e.mjs && node test/firefox.mjs # Chrome y Firefox de verdad, con perfiles de usar y tirar
 node test/wordpress/prueba.mjs                                         # el editor de WordPress (npm install en test/wordpress)
@@ -40,7 +49,7 @@ node ../herramientas/prueba-obsidian.mjs <carpeta de capturas>         # con un 
 
 El inglés se puede medir solo: `cargo run --release -p palma-ingles --example mide -- <texto> GB datos/languagetool-en.dat`. Para probar el plugin sin tocar un Obsidian ya abierto: `PUERTO=9224 VAULT=<nombre de la bóveda>` delante de la última orden.
 
-Licencia Apache 2.0; los datos, CC BY-SA 4.0, salvo `languagetool.dat` y `languagetool-en.dat`, LGPL 2.1 o posterior. Los créditos están en `NOTICE`.
+Licencia Apache 2.0; los datos, CC BY-SA 4.0, salvo `languagetool.dat` y `languagetool-en.dat`, LGPL 2.1 o posterior, y el modelo español, CC BY 4.0 con el aviso de los autores de BETO. Los créditos están en `NOTICE`.
 
 ## El repositorio del plugin de Obsidian
 

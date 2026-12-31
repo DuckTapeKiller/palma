@@ -61,7 +61,8 @@ for (const [nombre, manifiesto] of Object.entries(manifiestos)) {
   });
   for (const f of ['menu.html', 'ajustes.html', 'estilo.css']) cpSync(join(aqui, 'src/paginas', f), join(a, f));
   cpSync(join(aqui, 'iconos'), join(a, 'iconos'), { recursive: true });
-  for (const f of ['palma.dat', 'languagetool.dat', 'languagetool-en.dat', 'palma_wasm_bg.wasm', 'palma_ingles_bg.wasm']) cpSync(join(aqui, '../motor', f), join(a, 'motor', f));
+  for (const f of ['palma.dat', 'languagetool.dat', 'languagetool-en.dat', 'palma_wasm_bg.wasm', 'palma_modelo_bg.wasm', 'palma_ingles_bg.wasm']) cpSync(join(aqui, '../motor', f), join(a, 'motor', f));
+  for (const l of ['es', 'en']) cpSync(join(aqui, `../datos/palma-modelo-${l}-1.bin`), join(a, `motor/palma-modelo-${l}.bin`));
   for (const f of ['LICENSE', 'NOTICE']) cpSync(join(aqui, '..', f), join(a, f));
   cpSync(join(aqui, '../terceros/harper/LICENSE'), join(a, 'LICENSE-Harper.txt'));
   cpSync(join(aqui, '../datos/languagetool/COPYING.txt'), join(a, 'LICENSE-LanguageTool.txt'));

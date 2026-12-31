@@ -10,6 +10,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 use wasm_bindgen::prelude::*;
 
+pub mod cambios;
+pub mod hondo;
 mod informal;
 mod reglas;
 
@@ -63,15 +65,16 @@ impl Parser for Lee {
 }
 
 /// Un aviso, con las posiciones en letras del trozo.
-struct Aviso {
-    ini: usize,
-    fin: usize,
-    regla: String,
-    clase: &'static str,
-    mensaje: String,
-    propuestas: Vec<String>,
+#[derive(Clone)]
+pub struct Aviso {
+    pub ini: usize,
+    pub fin: usize,
+    pub regla: String,
+    pub clase: &'static str,
+    pub mensaje: String,
+    pub propuestas: Vec<String>,
     /// Las otras reglas que dicen lo mismo de lo mismo: se apagan con ella.
-    tambien: Vec<String>,
+    pub tambien: Vec<String>,
 }
 
 impl Aviso {
@@ -102,6 +105,16 @@ pub struct Ingles {
     ya: HashMap<String, (Rc<Vec<Aviso>>, u32)>,
     guardado: usize,
     vuelta: u32,
+    /// Las frases que esperan al modelo, cada una con el trozo del que sale.
+    hondas: Vec<(usize, hondo::Frase)>,
+    trozos: Vec<Trozo>,
+}
+
+/// Un trozo de texto que se está revisando a fondo.
+struct Trozo {
+    letras: Vec<char>,
+    sitios: Vec<u32>,
+    avisos: Rc<Vec<Aviso>>,
 }
 
 fn grupo_de(regla: &str, k: LintKind) -> &'static str {
@@ -157,7 +170,7 @@ impl Ingles {
     pub fn nuevo(d: &str) -> Ingles {
         let dic = FstDictionary::curated();
         let dialecto = dialecto(d);
-        Ingles { grupo: motor(&dic, dialecto), reglas: None, dic, corrientes: include_str!("corrientes.txt").lines().collect(), dialecto, apagadas: HashSet::new(), ya: HashMap::new(), guardado: 0, vuelta: 0 }
+        Ingles { grupo: motor(&dic, dialecto), reglas: None, dic, corrientes: include_str!("corrientes.txt").lines().collect(), dialecto, apagadas: HashSet::new(), ya: HashMap::new(), guardado: 0, vuelta: 0, hondas: vec![], trozos: vec![] }
     }
 
     /// `datos`: el contenido de `languagetool-en.dat`. Si no se puede leer, el inglés sigue sin él y lo dice.
@@ -205,45 +218,55 @@ impl Ingles {
     pub fn revisa(&mut self, texto: &str, sitios: &[u32], buenas: &str) -> String {
         let l: Vec<char> = texto.chars().collect();
         let v = self.mira(texto, &l, buenas);
-        let mut o = String::from("[");
-        for a in v.iter() {
-            // Solo se puede cambiar lo que en el original va seguido.
-            let Some(s) = sitios.get(a.ini..a.fin).filter(|s| !s.is_empty()) else { continue };
-            let junto = s.iter().all(|x| x & SALTO == 0) && s.windows(2).zip(&l[a.ini..]).all(|(p, c)| p[1] == p[0] + c.len_utf16() as u32);
-            if !junto {
-                continue;
-            }
-            if o.len() > 1 {
-                o.push(',');
-            }
-            o.push_str(&format!("{{\"ini\":{},\"fin\":{},\"regla\":", s[0], s[s.len() - 1] + l[a.fin - 1].len_utf16() as u32));
-            cadena(&mut o, &a.regla);
-            o.push_str(&format!(",\"clase\":\"{}\",\"mensaje\":", a.clase));
-            cadena(&mut o, &a.mensaje);
-            o.push_str(",\"escrito\":");
-            cadena(&mut o, &l[a.ini..a.fin].iter().collect::<String>());
-            o.push_str(",\"propuestas\":[");
-            for (i, p) in a.propuestas.iter().enumerate() {
-                if i > 0 {
-                    o.push(',');
-                }
-                cadena(&mut o, p);
-            }
-            o.push(']');
-            if !a.tambien.is_empty() {
-                o.push_str(",\"tambien\":[");
-                for (i, r) in a.tambien.iter().enumerate() {
-                    if i > 0 {
-                        o.push(',');
-                    }
-                    cadena(&mut o, r);
-                }
-                o.push(']');
-            }
-            o.push('}');
+        json(v.iter(), &l, sitios)
+    }
+
+    /// Empieza una revisión a fondo.
+    pub fn hondo_empieza(&mut self) {
+        self.hondas.clear();
+        self.trozos.clear();
+    }
+
+    /// Prepara para el modelo las frases de un trozo, con los mismos datos que `revisa`.
+    pub fn hondo_prepara(&mut self, texto: &str, sitios: &[u32], buenas: &str) {
+        let l: Vec<char> = texto.chars().collect();
+        let avisos = self.mira(texto, &l, buenas);
+        if let Some(r) = &self.reglas {
+            let buenas = buenas.lines().map(str::to_lowercase).collect();
+            let k = self.trozos.len();
+            self.hondas.extend(hondo::frases(&l, &r.0, &avisos, &buenas).into_iter().map(|f| (k, f)));
+            self.trozos.push(Trozo { letras: l, sitios: sitios.to_vec(), avisos });
         }
-        o.push(']');
-        o
+    }
+
+    /// Las frases que esperan, una por línea, con las palabras separadas por un espacio.
+    pub fn frases_hondas(&self) -> String {
+        self.hondas.iter().map(|x| x.1.palabras.join(" ")).collect::<Vec<_>>().join("\n")
+    }
+
+    /// Lo que se saca de la respuesta del modelo a la frase `i`, en el mismo JSON que `revisa`.
+    pub fn avisos_hondos(&self, i: usize, respuesta: &[f32]) -> String {
+        let v = self.hondos(i, respuesta, hondo::SEGURO);
+        self.hondas.get(i).map_or("[]".into(), |(k, _)| json(v.iter().map(|x| &x.0), &self.trozos[*k].letras, &self.trozos[*k].sitios))
+    }
+}
+
+impl Ingles {
+    /// Los avisos del modelo que no repiten los demás ni son de una regla apagada, con lo seguro que está.
+    pub fn hondos(&self, i: usize, respuesta: &[f32], seguro: f32) -> Vec<(Aviso, f32)> {
+        let (Some((k, f)), Some(r)) = (self.hondas.get(i), &self.reglas) else { return vec![] };
+        let t = &self.trozos[*k];
+        let mut v = hondo::avisos(&r.0, &self.corrientes, &t.letras, f, respuesta, seguro, |w| hondo::cerca(w, &self.corrientes));
+        v.retain(|(a, _)| !t.avisos.iter().any(|b| a.toca(b)) && !self.apagadas.contains(&a.regla) && !hondo::REGLAS.iter().any(|r| r.0 == a.regla && self.apagadas.contains(r.1)));
+        v
+    }
+
+    /// El diccionario de LanguageTool, si está.
+    pub fn patrones(&self) -> Option<&palma_core::patrones::Patrones> {
+        self.reglas.as_ref().map(|r| &r.0)
+    }
+    pub fn corrientes(&self) -> &HashSet<&'static str> {
+        &self.corrientes
     }
 
     /// Una cifra que se ha colado en una palabra: «proble4m».
@@ -264,7 +287,7 @@ impl Ingles {
         o
     }
 
-    fn mira(&mut self, texto: &str, l: &[char], buenas: &str) -> Rc<Vec<Aviso>> {
+    pub fn mira(&mut self, texto: &str, l: &[char], buenas: &str) -> Rc<Vec<Aviso>> {
         let clave = format!("{buenas}\u{0}{texto}");
         if let Some(v) = self.ya.get_mut(&clave) {
             v.1 = self.vuelta;
@@ -552,6 +575,48 @@ fn comillas(m: &str) -> String {
             if abre { '”' } else { '“' }
         })
         .collect()
+}
+
+fn json<'a>(v: impl Iterator<Item = &'a Aviso>, l: &[char], sitios: &[u32]) -> String {
+    let mut o = String::from("[");
+    for a in v {
+        // Solo se puede cambiar lo que en el original va seguido.
+        let Some(s) = sitios.get(a.ini..a.fin).filter(|s| !s.is_empty()) else { continue };
+        let junto = s.iter().all(|x| x & SALTO == 0) && s.windows(2).zip(&l[a.ini..]).all(|(p, c)| p[1] == p[0] + c.len_utf16() as u32);
+        if !junto {
+            continue;
+        }
+        if o.len() > 1 {
+            o.push(',');
+        }
+        o.push_str(&format!("{{\"ini\":{},\"fin\":{},\"regla\":", s[0], s[s.len() - 1] + l[a.fin - 1].len_utf16() as u32));
+        cadena(&mut o, &a.regla);
+        o.push_str(&format!(",\"clase\":\"{}\",\"mensaje\":", a.clase));
+        cadena(&mut o, &a.mensaje);
+        o.push_str(",\"escrito\":");
+        cadena(&mut o, &l[a.ini..a.fin].iter().collect::<String>());
+        o.push_str(",\"propuestas\":[");
+        for (i, p) in a.propuestas.iter().enumerate() {
+            if i > 0 {
+                o.push(',');
+            }
+            cadena(&mut o, p);
+        }
+        o.push(']');
+        if !a.tambien.is_empty() {
+            o.push_str(",\"tambien\":[");
+            for (i, r) in a.tambien.iter().enumerate() {
+                if i > 0 {
+                    o.push(',');
+                }
+                cadena(&mut o, r);
+            }
+            o.push(']');
+        }
+        o.push('}');
+    }
+    o.push(']');
+    o
 }
 
 fn cadena(o: &mut String, t: &str) {

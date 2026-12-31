@@ -234,3 +234,45 @@ pub fn ingles(datos: &str, texto: &str) -> Result<(), String> {
     }
     Ok(())
 }
+
+/// Lo que añade el modelo pequeño en un texto, una línea por párrafo, y lo seguro que está de cada cosa.
+pub fn hondo(base: &str, modelo: &str, archivo: &str, salida: &str) -> Result<(), String> {
+    let red = palma_modelo::Modelo::lee(fs::read(modelo).map_err(|e| e.to_string())?)?;
+    let t = fs::read_to_string(archivo).map_err(|e| e.to_string())?;
+    let l: Vec<&str> = t.lines().collect();
+    let hay = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let (cuenta, red) = (std::sync::atomic::AtomicUsize::new(0), &red);
+    let t0 = std::time::Instant::now();
+    let r: Vec<Result<(String, usize, usize), String>> = std::thread::scope(|s| {
+        let h: Vec<_> = (0..hay).map(|_| s.spawn(|| {
+            let p = abre(base)?;
+            let (mut o, mut n, mut avisos) = (String::new(), 0, 0);
+            while let Some(x) = l.get(cuenta.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                p.revisa_a_fondo(x, false);
+                for (i, f) in p.frases_hondas().iter().enumerate() {
+                    let w: Vec<&str> = f.split(' ').collect();
+                    n += w.len();
+                    for (a, seguro) in p.avisos_hondos(i, &red.palabras(&w)) {
+                        avisos += 1;
+                        let u: Vec<u16> = x.encode_utf16().collect();
+                        let cerca = |a: usize, b: usize| String::from_utf16_lossy(&u[a.min(u.len())..b.min(u.len())]);
+                        let (ini, fin) = (a.ini as usize, a.fin as usize);
+                        o += &format!("{seguro:.3}\t{}\t{}\t{}\t{}[{}]{}\n", a.regla, a.escrito, a.propuestas.join("/"), cerca(ini.saturating_sub(50), ini), cerca(ini, fin), cerca(fin, fin + 50));
+                    }
+                }
+            }
+            Ok((o, n, avisos))
+        })).collect();
+        h.into_iter().map(|h| h.join().unwrap_or_else(|_| Err("un hilo ha fallado".into()))).collect()
+    });
+    let (mut o, mut n, mut avisos) = (String::new(), 0, 0);
+    for x in r {
+        let x = x?;
+        o += &x.0;
+        n += x.1;
+        avisos += x.2;
+    }
+    fs::write(salida, o).map_err(|e| e.to_string())?;
+    println!("{archivo}: {n} palabras y signos, {avisos} avisos del modelo ({:.1} por mil), {:.0} por segundo", avisos as f64 * 1000.0 / n as f64, n as f64 / t0.elapsed().as_secs_f64());
+    Ok(())
+}

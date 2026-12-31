@@ -55,6 +55,8 @@ reglas! {
     ARTICULO "articulo" Gramatica true "Concordancia del artículo y el nombre" "la problema → el problema";
     ADJETIVO "adjetivo" Gramatica true "Concordancia del nombre y el adjetivo" "las casas blanco → las casas blancas";
     SUJETO "sujeto" Gramatica true "Concordancia del pronombre y el verbo" "nosotros va → nosotros vamos";
+    CONCORDANCIA "concordancia" Gramatica true "Otras concordancias, al revisar a fondo" "la gente que vinieron → la gente que vino";
+    FALTA_O_SOBRA "falta-o-sobra" Gramatica true "Palabras que faltan o sobran, al revisar a fondo" "voy ir → voy a ir";
     HABER "haber" Gramatica true "«Haber» y «hacer» impersonales" "habían muchas personas → había muchas personas";
     DEQUE "deque" Gramatica true "«Que» y «de que»" "pienso de que → pienso que";
     LE_LA "le-la" Gramatica true "«La» por «le»" "la dije que no → le dije que no";
@@ -76,6 +78,7 @@ reglas! {
     UNIDADES "unidades" Puntuacion false "Espacio entre la cifra y el símbolo" "el 50% → el 50 %";
     MINUSCULA "minuscula" Puntuacion true "Idiomas y cargos en minúscula" "hablo Inglés → hablo inglés";
     MAYUSCULA "mayuscula" Puntuacion true "Mayúscula al empezar la frase" "Llegó. luego → Llegó. Luego";
+    MAYUSCULA_SOBRA "mayuscula-sobra" Puntuacion true "Mayúsculas que sobran en mitad de frase" "hoy hay Comida casera → hoy hay comida casera";
     MESES "meses" Puntuacion true "Meses y días en minúscula" "15 de Enero → 15 de enero";
     DOBLE_ESPACIO "doble-espacio" Puntuacion false "Dos espacios seguidos" "la  casa → la casa";
     PATRON_TILDE "patron-tilde" Tildes true "Más tildes que dependen de la frase" "si estas enfermo → si estás enfermo";

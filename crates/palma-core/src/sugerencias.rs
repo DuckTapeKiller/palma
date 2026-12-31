@@ -4,6 +4,7 @@
 use crate::letras::{como, sin_tilde_c};
 use crate::lexico::{Lexico, Origen};
 use fst::raw::{CompiledAddr, Fst};
+use fst::Streamer;
 
 /// Una propuesta y lo que cuesta llegar a ella.
 #[derive(Clone, Debug, PartialEq)]
@@ -104,6 +105,21 @@ struct Busca<'a> {
 }
 
 impl Busca<'_> {
+    /// Lo que cuesta llegar de lo escrito a una palabra dada.
+    fn distancia(&self, w: &str) -> f32 {
+        let mut filas = vec![vec![0.0f32]];
+        for j in 0..self.q.len() {
+            let x = filas[0][j] + sobra(self.q[j], (j > 0).then(|| self.q[j - 1]));
+            filas[0].push(x);
+        }
+        let c: Vec<char> = w.chars().collect();
+        for i in 0..c.len() {
+            let f = self.fila(&c[..i], c[i], &filas[i], (i > 0).then(|| filas[i - 1].as_slice()));
+            filas.push(f);
+        }
+        filas[c.len()][self.q.len()]
+    }
+
     fn fila(&self, pre: &[char], c: char, ant: &[f32], ant2: Option<&[f32]>) -> Vec<f32> {
         let q = &self.q;
         let m = pre.len();
@@ -177,24 +193,134 @@ impl Busca<'_> {
 /// Lo más que puede costar una propuesta: una letra y poco más.
 const LEJOS: f32 = 1.05;
 
-/// Para una palabra con dos faltas («probelam», «temparatura»): la única muy corriente que se le parece, si no hay otra que le haga
-/// sombra. Una palabra rara o de otra lengua también se parece a alguna, así que se pide que tenga las mismas letras en otro orden, o
-/// que sea larga y termine como las españolas.
-pub fn lejana(lx: &Lexico, escrita: &str) -> Option<String> {
-    // Si no puede ser una palabra rara, basta con que la que se propone sea corriente.
-    let imposible = crate::posibles::imposibles(escrita) > 0;
-    let v = busca(lx, escrita, 1.8);
-    let v: Vec<&Propuesta> = v.iter().filter(|p| p.palabra.chars().next() == escrita.chars().next() && !p.palabra.contains(' ')).collect();
-    let una = v.first()?;
-    let letras = |w: &str| {
-        let mut c: Vec<char> = w.chars().map(sin_tilde_c).collect();
-        c.sort_unstable();
-        c
+/// Las letras de una palabra, sin tildes y sin contar las que se confunden al oído.
+fn bolsa(w: impl Iterator<Item = char>) -> ([i8; 28], usize) {
+    let (mut b, mut n) = ([0i8; 28], 0);
+    for c in w {
+        let i = match sin_tilde_c(c) {
+            'h' => continue,
+            'v' => 1,
+            'z' | 'c' | 'k' | 'q' => 18,
+            'y' => 8,
+            'ü' => 20,
+            'ñ' => 26,
+            c @ 'a'..='z' => c as usize - 'a' as usize,
+            _ => 27,
+        };
+        b[i] += 1;
+        n += 1;
+    }
+    (b, n)
+}
+
+/// Qué letras hay, sin contar cuántas.
+fn marca(b: &[i8; 28]) -> u32 {
+    b.iter().enumerate().fold(0, |m, (i, n)| if *n > 0 { m | 1 << i } else { m })
+}
+
+/// Una palabra que se puede proponer, con lo justo para descartarla deprisa.
+pub struct Candidata {
+    palabra: Box<str>,
+    marca: u32,
+    letras: u8,
+    inicial: char,
+    frec: u8,
+    dudosa: bool,
+}
+
+/// Las palabras que se proponen cuando hay varias faltas. Se saca del diccionario la primera vez que hace falta.
+pub fn indice(lx: &Lexico) -> Vec<Candidata> {
+    let mut o = vec![];
+    let mut r = lx.mapa().stream();
+    while let Some((k, v)) = r.next() {
+        let e = crate::lexico::Entrada::desempaqueta(v);
+        if e.frec < 3 || k.len() < 4 || !matches!(e.origen, Origen::Diccionario | Origen::Unimorph) {
+            continue;
+        }
+        if let Ok(w) = std::str::from_utf8(k) && w.chars().all(char::is_lowercase) {
+            let (b, n) = bolsa(w.chars());
+            o.push(Candidata { palabra: w.into(), inicial: w.chars().next().unwrap_or(' '), marca: marca(&b), letras: n as u8, frec: e.frec, dudosa: e.origen == Origen::Unimorph });
+        }
+    }
+    // Por su largo: así solo se miran las que pueden parecerse.
+    o.sort_by_key(|x| x.letras);
+    o
+}
+
+/// Por qué letra puede empezar lo que se quiso escribir con `c` delante.
+fn comienzos(q: &[char]) -> String {
+    let mut o = String::new();
+    let mut pon = |c: char| {
+        let c = sin_tilde_c(c);
+        o.push(c);
+        o.push_str(match c {
+            'b' => "v", 'v' => "bu", 's' => "czpe", 'z' => "sc", 'c' => "skqz", 'k' => "cq", 'q' => "ck", 'g' => "jhw", 'j' => "gh", 'y' => "l", 'l' => "y", 'i' => "yh", 'x' => "s", 'w' => "gh",
+            'a' | 'e' | 'o' | 'u' => "h",
+            _ => "",
+        });
     };
-    let n = escrita.chars().count();
-    let extranjera = escrita.ends_with(|c: char| !"aeiouáéíóúnsrldz".contains(c)) || ["ss", "tt", "ff", "pp", "mm", "th", "ph", "ck", "k", "w"].iter().any(|x| escrita.contains(x));
-    let vale = if imposible { una.frec >= 9 } else if letras(escrita) == letras(&una.palabra) { una.frec >= 9 } else { n >= 10 && !extranjera && una.frec >= if n >= 11 { 10 } else { 11 } };
-    (vale && v.get(1).is_none_or(|p| p.nota >= una.nota + 0.4)).then(|| una.palabra.clone())
+    pon(q[0]);
+    // Las dos primeras cambiadas de sitio, o una hache que sobra.
+    if let Some(c) = q.get(1) {
+        pon(*c);
+    }
+    o.chars().flat_map(|c| [Some(c), match c { 'a' => Some('á'), 'e' => Some('é'), 'i' => Some('í'), 'o' => Some('ó'), 'u' => Some('ú'), _ => None }]).flatten().collect()
+}
+
+/// Lo que se puede haber querido escribir cuando hay varias faltas juntas: «extraoridinarmiante», «enbestigazion». Se comparan
+/// primero las letras, sin mirar el orden, y solo con las que más se parecen se mide lo que cuesta llegar.
+pub fn lejanas(lx: &Lexico, escrita: &str, cuantas: usize) -> Vec<Propuesta> {
+    let q: Vec<char> = escrita.to_lowercase().chars().collect();
+    let n = q.len();
+    if !(4..=30).contains(&n) {
+        return vec![];
+    }
+    let (bolsa_q, nq) = bolsa(q.iter().copied());
+    // Cuantas más letras tiene la palabra, más faltas aguanta sin dejar de reconocerse.
+    let tope = (n as f32 * 0.27).clamp(1.3, 5.0);
+    let letras: Vec<char> = comienzos(&q).chars().collect();
+    let b = Busca { fst: lx.mapa().as_fst(), q, max: tope, salida: vec![], pasos: 0 };
+    let ix = lx.indice();
+    let huella_q = marca(&bolsa_q);
+    let mira = |dentro: bool, tope: f32| {
+        let mut l: Vec<(f32, &str, u8, bool)> = vec![];
+        let (menos, mas) = ((nq as f32 - tope).ceil().max(0.0) as u8, (nq as f32 + tope).floor() as u8);
+        for x in &ix[ix.partition_point(|x| x.letras < menos)..ix.partition_point(|x| x.letras <= mas)] {
+            // Cada letra que está en una y no en la otra es, por lo menos, media falta.
+            if (x.marca ^ huella_q).count_ones() as f32 > tope * 2.0 || letras.contains(&x.inicial) != dentro {
+                continue;
+            }
+            let (b, m) = bolsa(x.palabra.chars());
+            let suma: u32 = b.iter().zip(&bolsa_q).map(|(x, y)| u32::from(x.abs_diff(*y))).sum();
+            // Cambiar una letra cuenta dos veces; ponerla o quitarla, una.
+            let faltas = (suma as f32 + m.abs_diff(nq) as f32) / 2.0;
+            if faltas <= tope {
+                l.push((faltas - 0.09 * f32::from(x.frec), &x.palabra, x.frec, x.dudosa));
+            }
+        }
+        l.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(b.1)));
+        l.truncate(400);
+        l.into_iter()
+            .filter_map(|(_, w, frec, dudosa)| {
+                let d = b.distancia(w);
+                (d <= tope).then(|| Propuesta { nota: d + if dudosa { 0.3 } else { 0.0 } - 0.075 * f32::from(frec), palabra: w.into(), coste: d, frec })
+            })
+            .collect::<Vec<_>>()
+    };
+    let mut o = mira(true, tope);
+    // Si por esa letra no empieza nada que se le parezca bastante, la falta puede estar en la primera.
+    if n > 5 && o.iter().all(|p| p.coste > n as f32 * 0.12) {
+        o.extend(mira(false, tope.min(3.0)));
+    }
+    o.sort_by(|a, b| a.nota.total_cmp(&b.nota).then_with(|| a.palabra.cmp(&b.palabra)));
+    if let Some(una) = o.first().map(|p| p.nota) {
+        o.retain(|p| p.nota <= una + 0.8);
+    }
+    o.truncate(cuantas);
+    for p in &mut o {
+        p.palabra = como(escrita, &p.palabra);
+    }
+    o
 }
 
 /// Las mejores propuestas para `escrita`, de la más probable a la menos, con sus mayúsculas.

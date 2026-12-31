@@ -1,8 +1,11 @@
-import { claveDe, pareja, recoloca } from '../edicion';
+import { claveDe, iguales, pareja, recoloca, une } from '../edicion';
 import type { Aviso, Peticion } from '../tipos';
 import { ext } from '../ext';
 import { apuntaContrasenas, CampoEditable, CampoForma, editable, type Campo } from './campo';
+import type { Idioma } from '../textos';
 import { Capa, type Marca } from './capa';
+import { Panel } from './panel';
+import type { Lectura } from '../modelo';
 
 interface Estado {
   campo: Campo;
@@ -16,6 +19,18 @@ interface Estado {
   tecla: number;
   reloj: number | undefined;
   mira: ResizeObserver;
+}
+
+interface Hondo {
+  campo: Estado;
+  texto: string;
+  avisos: Aviso[];
+  elegido: Aviso | null;
+  reloj: number | undefined;
+  vuelta: number;
+  desde: number;
+  /** Si ya se ha revisado alguna vez: hasta entonces no se dice cuántos hay. */
+  listo: boolean;
 }
 
 /** Si la extensión que puso este guion sigue ahí. Al actualizarla, Chrome vacía `runtime`, aunque sus tipos no lo digan. */
@@ -59,12 +74,16 @@ export class Vigila {
   private vivo = true;
   private latido: number | undefined;
   private readonly fin = new AbortController();
+  private readonly panel: Panel;
+  /** Lo que enseña el panel: de qué campo es, con qué texto se revisó y qué se ha elegido. */
+  private hondo: Hondo | null = null;
 
   constructor(
     private readonly d: Document,
     private readonly pide: Pide,
   ) {
     this.capa = new Capa(d);
+    this.panel = new Panel(d, this.capa.raiz);
     apuntaContrasenas(d);
     const o = { capture: true, signal: this.fin.signal };
     for (const s of ['pointerdown', 'keydown']) d.addEventListener(s, () => { apuntaContrasenas(d); }, o);
@@ -82,6 +101,7 @@ export class Vigila {
 
   ponIgnorados(xs: string[]): void {
     this.ignorados = new Set(xs);
+    this.pintaPanel();
     this.pinta();
   }
 
@@ -91,6 +111,7 @@ export class Vigila {
       e.pedido = null;
       void this.revisa(e, true);
     }
+    void this.revisaHondo();
   }
 
   para(): void {
@@ -98,6 +119,7 @@ export class Vigila {
     this.vivo = false;
     this.fin.abort();
     clearInterval(this.latido);
+    this.cierraPanel();
     for (const e of this.campos.values()) this.olvida(e);
     this.capa.quita();
   }
@@ -172,6 +194,7 @@ export class Vigila {
   }
 
   private olvida(e: Estado): void {
+    if (this.hondo?.campo === e) this.cierraPanel();
     clearTimeout(e.reloj);
     e.mira.disconnect();
     e.campo.suelta();
@@ -187,10 +210,9 @@ export class Vigila {
     e.pedido = texto;
     let avisos: Aviso[] = [];
     if (texto.length > 1 && texto.length <= TOPE) {
-      const markdown = e.campo instanceof CampoForma && /```|\]\(|^#{1,6} |^\s*>|`[^`\n]+`/m.test(texto);
       e.espera = true;
       try {
-        avisos = await this.pide<Aviso[]>({ tipo: 'revisa', texto, markdown });
+        avisos = await this.pide<Aviso[]>({ tipo: 'revisa', texto, markdown: esMarkdown(e.campo, texto) });
       } catch {
         // El fondo de la extensión estaba despertando: se volverá a pedir en el próximo repaso.
         // Si falla una y otra vez con el mismo texto, se deja hasta que cambie.
@@ -274,6 +296,13 @@ export class Vigila {
         if (rects.length) ms.push({ aviso, rects });
       }
     }
+    this.sigueAlTexto();
+    const h = this.hondo;
+    if (h?.elegido && h.campo.campo.el.isConnected) {
+      const hueco = ventana(h.campo.campo.el);
+      const rects = hueco ? h.campo.campo.rects(h.elegido.ini, h.elegido.fin).flatMap((r) => corta(r, hueco) ?? []) : [];
+      if (rects.length) ms.push({ aviso: h.elegido, rects, elegida: true });
+    }
     this.capa.pinta(ms);
     if (this.capa.actual) {
       if (ms.some((m) => m.aviso === this.capa.actual)) this.capa.situa();
@@ -305,6 +334,10 @@ export class Vigila {
   private teclea(e: KeyboardEvent): void {
     if (!e.isTrusted) return;
     if (this.capa.dentro(e)) return;
+    if (e.key === 'Escape' && !this.capa.actual && this.panel.abierto) {
+      this.cierraPanel();
+      return;
+    }
     if (e.key === 'Escape' && this.capa.actual) {
       e.preventDefault();
       e.stopPropagation();
@@ -336,19 +369,9 @@ export class Vigila {
       a,
       {
         corrige: async (x, nuevo) => {
-          // El texto puede haber cambiado desde que se abrió la tarjeta.
-          const ahora = st.campo.texto();
-          if (ahora.slice(x.ini, x.fin) !== x.escrito) return false;
-          // Unas comillas o unas rayas se cambian las dos, primero la de detrás, que no mueve a la otra.
-          const otro = nuevo === x.propuestas[0] ? pareja(st.avisos, x) : null;
-          const y = otro?.escrito === ahora.slice(otro?.ini, otro?.fin) ? otro : null;
-          if (y && y.ini > x.ini) await st.campo.cambia(y.ini, y.fin, y.propuestas[0] ?? '');
-          const bien = await st.campo.cambia(x.ini, x.fin, nuevo);
-          if (y && y.ini < x.ini) await st.campo.cambia(y.ini, y.fin, y.propuestas[0] ?? '');
-          if (st.campo.texto() !== ahora) {
-            if (bien) suya(x, false);
-            void this.revisa(st, false);
-          }
+          const antes = st.campo.texto();
+          const bien = await this.corrige(st, st.avisos, x, nuevo);
+          if (st.campo.texto() !== antes && bien) suya(x, false);
           return bien;
         },
         aprende: async (x) => {
@@ -357,12 +380,7 @@ export class Vigila {
           this.otraVez();
         },
         ignora: async (x) => {
-          for (const y of [x, pareja(st.avisos, x)]) {
-            if (!y) continue;
-            const k = claveDe(st.campo.texto(), y);
-            await this.pide({ tipo: 'ignora', clave: k });
-            this.ignorados.add(k);
-          }
+          await this.ignora(st, st.avisos, x);
           suya(x, true);
         },
         apaga: async (x) => {
@@ -377,10 +395,166 @@ export class Vigila {
     this.pinta();
   }
 
+  private async corrige(st: Estado, avisos: Aviso[], x: Aviso, nuevo: string): Promise<boolean> {
+    // El texto puede haber cambiado desde que se abrió la tarjeta.
+    const ahora = st.campo.texto();
+    if (ahora.slice(x.ini, x.fin) !== x.escrito) return false;
+    // Unas comillas o unas rayas se cambian las dos, primero la de detrás, que no mueve a la otra.
+    const otro = nuevo === x.propuestas[0] ? pareja(avisos, x) : null;
+    const y = otro?.escrito === ahora.slice(otro?.ini, otro?.fin) ? otro : null;
+    if (y && y.ini > x.ini) await st.campo.cambia(y.ini, y.fin, y.propuestas[0] ?? '');
+    const bien = await st.campo.cambia(x.ini, x.fin, nuevo);
+    if (y && y.ini < x.ini) await st.campo.cambia(y.ini, y.fin, y.propuestas[0] ?? '');
+    if (st.campo.texto() !== ahora) void this.revisa(st, false);
+    return bien;
+  }
+
+  private async ignora(st: Estado, avisos: Aviso[], x: Aviso): Promise<void> {
+    for (const y of [x, pareja(avisos, x)]) {
+      if (!y) continue;
+      const k = claveDe(st.campo.texto(), y);
+      await this.pide({ tipo: 'ignora', clave: k });
+      this.ignorados.add(k);
+    }
+  }
+
+  // ─── la revisión a fondo ───
+
+  hay(): boolean {
+    return [...this.campos.keys()].some((el) => el.isConnected);
+  }
+
+  /** Abre el panel con el texto en que se estaba escribiendo o, si no lo hay, con el más largo de la página. Dice si había alguno. */
+  abrePanel(idioma: Idioma): boolean {
+    const largo = (e: Estado): number => e.campo.texto().trim().length;
+    const con = [...this.campos.values()].filter((e) => e.campo.el.isConnected && largo(e) > 1);
+    const e = this.activo && con.includes(this.activo) ? this.activo : con.sort((a, b) => largo(b) - largo(a))[0];
+    if (!e) return false;
+    this.cierra(false);
+    this.cierraPanel();
+    this.capa.coloca(e.campo.el);
+    const h: Hondo = { campo: e, texto: e.campo.texto(), avisos: [], elegido: null, reloj: undefined, vuelta: 0, desde: performance.now(), listo: false };
+    this.hondo = h;
+    this.panel.abre(idioma, {
+      corrige: (a, nuevo) => this.corrige(e, this.hondo?.avisos ?? [], a, nuevo),
+      ignora: async (a) => {
+        await this.ignora(e, this.hondo?.avisos ?? [], a);
+        this.pintaPanel();
+      },
+      muestra: (a) => {
+        if (!this.hondo) return;
+        this.hondo.elegido = a;
+        acerca(e.campo, a);
+        this.pinta();
+      },
+      cierra: () => {
+        this.cierraPanel();
+        e.campo.el.focus({ preventScroll: true });
+      },
+      aLaVista: (guarda) => this.capa.aLaVista(false) && (!guarda || performance.now() - h.desde > 350),
+    });
+    void this.revisaHondo();
+    return true;
+  }
+
+  private async revisaHondo(): Promise<void> {
+    const h = this.hondo;
+    if (!h) return;
+    clearTimeout(h.reloj);
+    const vuelta = ++h.vuelta;
+    const vale = (): boolean => this.hondo === h && h.vuelta === vuelta;
+    const texto = h.campo.campo.texto();
+    if (texto.length > TOPE) {
+      Object.assign(h, { texto, avisos: [], elegido: null });
+      this.panel.pinta(texto, []);
+      this.panel.lee(null);
+      h.listo = false;
+      this.panel.avisa('largo');
+      this.pinta();
+      return;
+    }
+    try {
+      const avisos = await this.pide<Aviso[]>({ tipo: 'revisa', texto, markdown: esMarkdown(h.campo.campo, texto), fondo: true });
+      if (!vale()) return;
+      // Lo que ya había dicho el modelo se queda hasta que vuelva a leer; el texto puede haber cambiado mientras tanto.
+      h.avisos = une(avisos, recoloca(h.avisos, h.texto, texto).filter((a) => a.modelo));
+      h.texto = texto;
+      h.listo = true;
+      this.pintaPanel();
+      this.sigueAlTexto();
+      await this.leeHondo(h, texto, avisos, vale);
+    } catch {
+      if (vale()) this.panel.avisa('noRevisa');
+      this.compruebaVida();
+    }
+  }
+
+  /** El modelo pequeño lee el texto a ratos, y lo que encuentra se va añadiendo. */
+  private async leeHondo(h: Hondo, texto: string, avisos: Aviso[], vale: () => boolean): Promise<void> {
+    try {
+      for (let leido = 0; leido < 1; ) {
+        const l = await this.pide<Lectura>({ tipo: 'lee', texto, markdown: esMarkdown(h.campo.campo, texto) });
+        // Si el texto ha cambiado, se volverá a revisar cuando la persona se pare.
+        if (!vale() || h.texto !== texto) return;
+        this.panel.lee(l);
+        leido = l.leido;
+        const ahora = une(avisos, l.avisos);
+        if (!iguales(ahora, h.avisos)) {
+          h.avisos = ahora;
+          this.pintaPanel();
+        }
+      }
+    } catch {
+      if (vale()) this.panel.lee('falla');
+    }
+  }
+
+  /** Si el texto ha cambiado, los avisos se mueven con él y, cuando la persona se para, se revisa otra vez. */
+  private sigueAlTexto(): void {
+    const h = this.hondo;
+    if (!h || this.aguarda(h.campo)) return;
+    const ahora = h.campo.campo.texto();
+    if (ahora === h.texto) return;
+    h.elegido = null;
+    h.avisos = recoloca(h.avisos, h.texto, ahora);
+    h.texto = ahora;
+    this.pintaPanel();
+    clearTimeout(h.reloj);
+    h.reloj = setTimeout(() => void this.revisaHondo(), CALMA);
+  }
+
+  private pintaPanel(): void {
+    const h = this.hondo;
+    if (h?.listo) this.panel.pinta(h.texto, h.avisos.filter((a) => !this.ignorados.has(claveDe(h.texto, a))));
+  }
+
+  private cierraPanel(): void {
+    clearTimeout(this.hondo?.reloj);
+    this.hondo = null;
+    this.panel.cierra();
+    this.pinta();
+  }
+
   private cierra(devuelve: boolean): void {
     if (devuelve && this.activo && this.capa.raiz.activeElement) this.activo.campo.el.focus({ preventScroll: true });
     this.capa.cierra();
     this.pinta();
+  }
+}
+
+const esMarkdown = (c: Campo, texto: string): boolean => c instanceof CampoForma && /```|\]\(|^#{1,6} |^\s*>|`[^`\n]+`/m.test(texto);
+
+/** Mueve las cajas con desplazamiento, de dentro afuera, hasta que ese tramo se vea por el medio. */
+function acerca(c: Campo, a: Aviso): void {
+  for (let n: Element | null = c.el; n; n = padre(n)) {
+    const raiz = n === c.el.ownerDocument.documentElement;
+    if (!raiz && n !== c.el && !/auto|scroll/.test(getComputedStyle(n).overflowY)) continue;
+    c.refresca();
+    const r = c.rects(a.ini, a.fin)[0];
+    if (!r) return;
+    const caja = raiz ? { top: 0, height: n.clientHeight } : n.getBoundingClientRect();
+    if (n.scrollHeight <= n.clientHeight) continue;
+    if (r.top < caja.top + 20 || r.bottom > caja.top + caja.height - 20) n.scrollTop += r.top - caja.top - caja.height / 3;
   }
 }
 

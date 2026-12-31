@@ -14,11 +14,22 @@ export interface Acciones {
 export interface Marca {
   aviso: Aviso;
   rects: DOMRect[];
+  /** La que se ha elegido en el panel: se ve de fondo, y no abre tarjeta. */
+  elegida?: boolean;
 }
 
-const TRAZO: Record<Clase, 'grafia' | 'frase' | 'signo'> = { ortografia: 'grafia', tildes: 'grafia', confusiones: 'frase', gramatica: 'frase', puntuacion: 'signo' };
+export const TRAZO: Record<Clase, 'grafia' | 'frase' | 'signo'> = { ortografia: 'grafia', tildes: 'grafia', confusiones: 'frase', gramatica: 'frase', puntuacion: 'signo' };
 
 const ESTILO = 'all:initial!important;position:fixed!important;top:0!important;left:0!important;width:0!important;height:0!important;z-index:2147483647!important;pointer-events:none!important;';
+
+/** Avisa cuando algo de la página cubre ese elemento, y cuando deja de cubrirlo. Firefox no lo sabe decir. */
+export function siLaTapan(el: Element, f: (tapado: boolean) => void): void {
+  const o: IntersectionObserverInit & { trackVisibility: boolean; delay: number } = { threshold: [0, 1], trackVisibility: true, delay: 100 };
+  new IntersectionObserver((es) => {
+    const e: { isIntersecting: boolean; isVisible?: boolean } | undefined = es[es.length - 1];
+    if (e) f(e.isIntersecting && e.isVisible === false);
+  }, o).observe(el);
+}
 
 /** Lo que Palma pinta encima de la página: los subrayados y la tarjeta. Vive en un árbol aparte, fuera del texto que se edita. */
 export class Capa {
@@ -26,7 +37,7 @@ export class Capa {
   readonly raiz: ShadowRoot;
   private readonly marcas: HTMLDivElement;
   private readonly tarjeta: HTMLDivElement;
-  private pintadas: { aviso: Aviso; x: number; y: number; w: number; h: number }[] = [];
+  private pintadas: { aviso: Aviso; x: number; y: number; w: number; h: number; elegida: boolean }[] = [];
   private abierto: Aviso | null = null;
   private firma = '';
   private desde = 0;
@@ -61,11 +72,7 @@ export class Capa {
       e.preventDefault();
     });
     this.raiz.append(this.marcas, this.tarjeta);
-    const o: IntersectionObserverInit & { trackVisibility: boolean; delay: number } = { threshold: [0, 1], trackVisibility: true, delay: 100 };
-    new IntersectionObserver((es) => {
-      const e: { isIntersecting: boolean; isVisible?: boolean } | undefined = es[es.length - 1];
-      if (e) this.tapada = e.isIntersecting && e.isVisible === false;
-    }, o).observe(this.tarjeta);
+    siLaTapan(this.tarjeta, (si) => { this.tapada = si; });
   }
 
   /** Cuelga la capa donde se vea: dentro del diálogo, si el campo está en uno. */
@@ -82,18 +89,18 @@ export class Capa {
 
   pinta(ms: Marca[]): void {
     const o = this.huesped.getBoundingClientRect();
-    this.pintadas = ms.flatMap((m) => m.rects.map((r) => ({ aviso: m.aviso, x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height })));
-    const firma = this.pintadas.map((p) => `${p.aviso.regla},${p.x.toFixed(1)},${p.y.toFixed(1)},${p.w.toFixed(1)},${p.h.toFixed(1)},${p.aviso === this.abierto ? 1 : 0}`).join(';');
+    this.pintadas = ms.flatMap((m) => m.rects.map((r) => ({ aviso: m.aviso, x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height, elegida: m.elegida ?? false })));
+    const firma = this.pintadas.map((p) => `${p.aviso.regla},${p.x.toFixed(1)},${p.y.toFixed(1)},${p.w.toFixed(1)},${p.h.toFixed(1)},${p.aviso === this.abierto ? 1 : 0}${p.elegida ? 'e' : ''}`).join(';');
     if (firma === this.firma) return;
     this.firma = firma;
     const f = this.d.createDocumentFragment();
     for (const p of this.pintadas) {
       const e = this.d.createElement('div');
       const t = TRAZO[p.aviso.clase];
-      e.className = `marca ${t}${p.aviso === this.abierto ? ' viva' : ''}`;
+      const viva = p.aviso === this.abierto || p.elegida;
+      e.className = `marca ${t}${viva ? ' viva' : ''}`;
       e.style.left = `${p.x}px`;
       const alto = t === 'grafia' ? 3 : 1.5;
-      const viva = p.aviso === this.abierto;
       e.style.top = `${p.y + (viva ? 0 : p.h - alto)}px`;
       if (viva) e.style.height = `${p.h - alto + (t === 'frase' ? 2 : 3)}px`;
       e.style.width = `${p.w}px`;
@@ -107,7 +114,7 @@ export class Capa {
     const o = this.huesped.getBoundingClientRect();
     const [a, b] = [x - o.left, y - o.top];
     // Un signo mide tres o cuatro píxeles: se le da más sitio, si no hay otra marca justo ahí.
-    const cae = (aire: number): Aviso | undefined => this.pintadas.find((p) => a >= p.x - Math.max(1, aire - p.w / 2) && a <= p.x + p.w + Math.max(1, aire - p.w / 2) && b >= p.y - 1 && b <= p.y + p.h + 3)?.aviso;
+    const cae = (aire: number): Aviso | undefined => this.pintadas.find((p) => !p.elegida && a >= p.x - Math.max(1, aire - p.w / 2) && a <= p.x + p.w + Math.max(1, aire - p.w / 2) && b >= p.y - 1 && b <= p.y + p.h + 3)?.aviso;
     return cae(1) ?? cae(7) ?? null;
   }
 
@@ -120,7 +127,7 @@ export class Capa {
   }
 
   /** Si la tarjeta se ve de verdad. Una página podría volverla transparente para que alguien pulsara en ella sin saberlo. */
-  private aLaVista(guarda: boolean): boolean {
+  aLaVista(guarda: boolean): boolean {
     if (this.huesped.style.cssText !== this.estilo) return false;
     let opaco = 1;
     for (let n: Node | null = this.huesped; n; n = n instanceof ShadowRoot ? n.host : n.parentNode) {
@@ -220,7 +227,7 @@ export class Capa {
 
   /** Debajo de la palabra; encima, si no cabe. */
   situa(): void {
-    const p = this.pintadas.find((q) => q.aviso === this.abierto);
+    const p = this.pintadas.find((q) => q.aviso === this.abierto && !q.elegida);
     if (!p || this.tarjeta.hidden) return;
     const o = this.huesped.getBoundingClientRect();
     const [W, H] = [this.d.documentElement.clientWidth, this.d.defaultView?.innerHeight ?? 0];
@@ -245,7 +252,7 @@ export class Capa {
 }
 
 /** Una propuesta como se lee en el botón: un signo solo casi no se vería. */
-function visible(p: string, i: Idioma): string {
+export function visible(p: string, i: Idioma): string {
   if (!/^[.,;:?!¿¡(—«»“”‘’-]{1,2} ?$|^[»”’)]\.$/.test(p) || (i === 'es' && /[«»]/.test(p))) return p;
   const s = p.replace(' ', '␣');
   return i === 'en' ? `“${s}”` : `«${s}»`;

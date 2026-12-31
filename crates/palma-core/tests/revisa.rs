@@ -68,7 +68,7 @@ fn corrige() {
     let Some(l) = palma() else { return };
     for (t, bien) in [
         ("Mañana ire a la estacion.", "ire>iré estacion>estación"),
-        ("No se cuando vendra mi hermano.", "se>sé vendra>vendrá"),
+        ("No se cuando vendra mi hermano.", "se>sé cuando>cuándo vendra>vendrá"),
         ("Haber si nos vemos pronto.", "Haber si>A ver si"),
         ("El problema es que la gente no esta de acuerdo.", "esta>está"),
         ("Los niños a comido muy bien en casa.", ""),
@@ -307,7 +307,7 @@ fn markdown_no_toca_el_codigo() {
 #[test]
 fn ajustes() {
     let Some(mut l) = palma() else { return };
-    let t = "Vivo en españa y uso el flurbo.";
+    let t = "Vivo en españa desde el verano.";
     assert_eq!(pares(&l, t).len(), 1);
     l.ajusta(Ajustes { apagadas: ["nombre".to_string()].into(), ..Ajustes::default() });
     assert!(pares(&l, t).is_empty());
@@ -391,6 +391,19 @@ fn las_dos_lenguas_en_un_parrafo() {
     let u: Vec<u16> = t.encode_utf16().collect();
     let s = i[0].texto.chars().position(|c| c == 'c').unwrap();
     assert_eq!(u[i[0].sitios[s] as usize], u16::from(b'c'));
+}
+
+#[test]
+fn un_parrafo_en_cada_lengua() {
+    let Some(l) = palma() else { return };
+    let es = "Mi arte se centra en la divulgacion. Las operadoras no dan la informacion a nadie.";
+    let en = "He walked to the station with his brother. The manager gave them some advice on how to write the letter.";
+    for t in [format!("{es}\n\n{en}"), format!("{en}\n\n{es}"), format!("{es}\n{en}")] {
+        let a: Vec<_> = l.revisa(&t, false).into_iter().map(|a| a.escrito).collect();
+        assert_eq!(a, ["divulgacion", "informacion"], "{t}");
+        assert_eq!(l.revisa_a_fondo(&t, false).1.len(), 1);
+        assert_eq!(l.frases_hondas().len(), 2, "{t}");
+    }
 }
 
 #[test]
@@ -665,4 +678,196 @@ fn norma() {
     l.ajusta(Ajustes { apagadas: Default::default(), ..Ajustes::default() });
     assert_eq!(arregla(&l, "El 50% de la gente vota a las 15h."), "El 50 % de la gente vota a las 15 h.");
     assert_eq!(arregla(&l, "Sólo vino éste."), "Solo vino este.");
+}
+
+/// Varias faltas en la misma palabra: se marca y la buena sale entre las primeras.
+#[test]
+fn palabras_con_muchas_faltas() {
+    let Some(l) = palma() else { return };
+    for (t, bien) in [
+        ("Era una noche extraña, oscura y extraoridinarmiante fría.", "extraordinariamente"),
+        ("Es una persona extrahordinariamete amable.", "extraordinariamente"),
+        ("El avance tecnoljico de los últimos años ha cambiado la medicina.", "tecnológico"),
+        ("La enbestigazion de la policía duró varios meses.", "investigación"),
+        ("Estaba completamnete ekivocado.", "equivocado"),
+        ("Yo nesecito que vengas mañana a la oficina.", "necesito"),
+        ("Quiero que me agas un favor cuando vuelvas a casa.", "hagas"),
+        ("El govierno anunció nuevas medidas para la ciudad.", "gobierno"),
+        ("Es un travajo muy duro.", "trabajo"),
+        ("Nos vemos a la buelta del viage.", "viaje"),
+        ("Es inolbidavle lo que hicisteis por mí.", "inolvidable"),
+        ("La responzavilidad es de todos.", "responsabilidad"),
+        ("Tengo muxo tranajo peniente.", "pendiente"),
+        ("Se fue inmediatametne despues de cenar.", "inmediatamente"),
+        ("Hay que reestablecer la conexión.", "restablecer"),
+    ] {
+        let a = l.revisa(t, false);
+        assert!(a.iter().any(|a| a.propuestas.iter().take(4).any(|p| p == bien)), "{t}: {a:?}");
+    }
+    // Lo que no conoce nadie y no se parece a nada puede ser una voz inventada: solo sale al revisar a fondo.
+    assert!(l.revisa("Ayer compré un flurbo verde.", false).is_empty());
+    let a = l.revisa_a_fondo("Ayer compré un flurbo verde.", false).0;
+    assert!(a.len() == 1 && a[0].1, "{a:?}");
+}
+
+/// Palabras raras que sí existen, voces nuevas bien formadas y conversación: callado.
+#[test]
+fn lo_raro_no_es_falta() {
+    let Some(l) = palma() else { return };
+    for t in [
+        "Es un caso claro de adultismo.",
+        "Los primeros protocristianos vivían aquí.",
+        "La objetificación del cuerpo es su tema.",
+        "Le diagnosticaron una leucoencefalopatía.",
+        "Está en crossfit con su bestie.",
+        "Vaya temazo, me flipa.",
+        "Me mola mucho tu outfit de hoy.",
+        "Mandadme un whatsapp cuando lleguéis, porfa.",
+        "Se fue de brunch en taxi.",
+        "La notte es una película de Antonioni.",
+        "Sufre fotofobia desde niño.",
+        "El neozelandés ganó la carrera.",
+    ] {
+        assert!(l.revisa(t, false).is_empty(), "{t}: {:?}", l.revisa(t, false));
+    }
+}
+
+#[test]
+fn mayusculas_que_sobran() {
+    let Some(l) = palma() else { return };
+    for (t, bien) in [
+        ("Hoy hay Comida casera en el bar.", "comida"),
+        ("Hablo Inglés desde pequeña y un poco de francés.", "inglés"),
+        ("Nos vemos el Sábado por la tarde.", "sábado"),
+        ("Los Colombianos somos muy alegres cuando hay fiesta.", "colombianos"),
+        ("Mi cumpleaños es en Marzo y nunca hago nada.", "marzo"),
+    ] {
+        let a = l.revisa(t, false);
+        assert!(a.iter().any(|a| a.propuestas.first().is_some_and(|p| p == bien)), "{t}: {a:?}");
+    }
+    for t in ["El extremo le pasó el balón al Chino.", "Leí Cien años de soledad en un fin de semana.", "Trabaja en el Ministerio de Hacienda desde hace años.", "Vive en la calle Mayor con sus padres.", "Lo dijo el Papa en la plaza de San Pedro.", "El Barroco llegó tarde a la ciudad."] {
+        assert!(!l.revisa(t, false).iter().any(|a| a.regla == "mayuscula-sobra"), "{t}: {:?}", l.revisa(t, false));
+    }
+    // Con artículo puede ser queriendo: solo se dice al revisar a fondo.
+    let t = "Buscaban la última letra del Nombre en los libros.";
+    assert!(l.revisa(t, false).is_empty());
+    assert!(l.revisa_a_fondo(t, false).0.iter().any(|a| a.1 && a.0.propuestas == ["nombre"]));
+}
+
+#[test]
+fn nombres_en_minuscula() {
+    let Some(l) = palma() else { return };
+    for (t, bien) in [("El verano pasado estuve en buenos aires con mi hermana.", "Buenos Aires"), ("Escucho a shakira en el coche.", "Shakira"), ("Vive en nueva york desde hace un año.", "Nueva York")] {
+        let a = l.revisa(t, false);
+        assert!(a.iter().any(|a| a.propuestas.first().is_some_and(|p| p == bien)), "{t}: {a:?}");
+    }
+    for t in ["El granada de fruta está madura.", "Se tomó una nueva copa de vino."] {
+        assert!(!l.revisa(t, false).iter().any(|a| a.regla == "nombre"), "{t}: {:?}", l.revisa(t, false));
+    }
+}
+
+/// Lo dudoso solo sale al revisar a fondo, marcado, y sin quitar ni repetir lo seguro.
+#[test]
+fn a_fondo() {
+    let Some(l) = palma() else { return };
+    let (mut mas, t) = (0, ["Ayer apoyó mi decisión y luego se marchó sin decir nada.", "Me dijo que falto al trabajo por la gripe.", "Llevo el autoplay puesto y no sé si quitarlo.", "Eso es para mi y para nadie mas.", "Era una noche extraoridinarmiante fría.", "Tu hermana y yo fuimos al cine a ver una película."]);
+    for t in t {
+        let antes = l.revisa(t, false);
+        let (a, _) = l.revisa_a_fondo(t, false);
+        let seguros: Vec<_> = a.iter().filter(|a| !a.1).map(|a| a.0.clone()).collect();
+        assert_eq!(seguros, antes, "{t}");
+        assert!(a.windows(2).all(|v| v[0].0.fin <= v[1].0.ini), "{t}: {a:?}");
+        assert_eq!(l.revisa(t, false), antes, "la pasada a fondo no deja rastro: {t}");
+        mas += a.iter().filter(|a| a.1).count();
+    }
+    assert!(mas > 0);
+}
+
+/// Lo que contesta el modelo se convierte en avisos: aquí se le ponen las respuestas a mano.
+#[test]
+fn respuestas_del_modelo() {
+    use palma_core::cambios::{CAMBIOS, Cambio, FALTAN, FIJAS};
+    use palma_core::hondo::POR_PALABRA;
+    let Some(l) = palma() else { return };
+    let c = |c: Cambio| c as usize as f32;
+    let fija = |w: &str| (CAMBIOS.len() + FIJAS.iter().position(|f| *f == w).unwrap()) as f32;
+    let falta = |w: &str| FALTAN.iter().position(|f| *f == w).unwrap() as f32;
+    // Frase, palabra que señala, su cambio, lo que falta delante, y lo que ha de salir.
+    for (t, w, cambio, faltan, sale) in [
+        ("Las operadoras telefónicos no dan la información.", "telefónicos", c(Cambio::Femenino), 0.0, "telefónicos>telefónicas"),
+        ("Mi arte se centra el la divulgación.", "el", fija("en"), 0.0, "el>en"),
+        ("Espero que puedas venir la fiesta de mañana.", "la", 0.0, falta("a"), "la>a la"),
+        // Palma ya dice «vamos a».
+        ("Mañana vamos tener protestas por el resultado.", "tener", 0.0, falta("a"), ""),
+        ("Esa es la mi casa de siempre.", "la", c(Cambio::Quita), 0.0, "la mi>mi"),
+        ("Ustedes les parece bien lo que ha pasado.", "Ustedes", 0.0, falta("a"), "Ustedes>A ustedes"),
+        ("María les gusta el pan de aquí.", "María", 0.0, falta("a"), "María>A María"),
+        // Si con la de detrás no va seguida, se señala con la de delante.
+        ("Vive en una  casa muy grande.", "una", c(Cambio::Quita), 0.0, "en una>en"),
+        ("Ayer vimos Juego de tronos en casa.", "Juego", c(Cambio::Baja), 0.0, ""),
+        ("Pon el vaso sobre la mesa.", "la", 0.0, falta("+"), ""),
+        ("El niño come una manzana roja.", "come", 0.0, 0.0, ""),
+        // De lo que ya dice Palma, el modelo no dice nada.
+        ("Se fue extraoridinarmiante contento a casa.", "extraoridinarmiante", c(Cambio::Quita), 0.0, ""),
+    ] {
+        let (_, _) = l.revisa_a_fondo(t, false);
+        let fs = l.frases_hondas();
+        assert_eq!(fs.len(), 1, "{t}: {fs:?}");
+        let n = fs[0].split(' ').count();
+        let k = t.trim_end_matches('.').split(' ').position(|x| x == w).unwrap();
+        let mut r = vec![0f32; n * POR_PALABRA];
+        for x in r.chunks_mut(POR_PALABRA) {
+            x[1] = 0.99;
+            x[5] = 0.99;
+        }
+        r[k * POR_PALABRA] = cambio;
+        r[k * POR_PALABRA + 4] = faltan;
+        let a: Vec<String> = l.avisos_hondos(0, &r).iter().map(|a| format!("{}>{}", a.0.escrito, a.0.propuestas[0])).collect();
+        assert_eq!(a.join(" "), sale, "{t}");
+        assert!(l.avisos_hondos(0, &r[1..]).is_empty() && l.avisos_hondos(9, &r).is_empty());
+    }
+}
+
+/// Lo que encontró la revisión independiente de la versión 1.1.0.
+#[test]
+fn lo_que_se_escapaba() {
+    let Some(l) = palma() else { return };
+    let ingles = "She walked slowly to the station and waited for the train with her brother.";
+    for (t, sale) in [
+        // Un párrafo corto en español, con inglés detrás, se revisa igual que solo.
+        ("Mañana voi alli.".to_string(), "alli>allí"),
+        (format!("Mañana voi alli.\n\n{ingles}\n\n{ingles}"), "alli>allí"),
+        // La mayúscula con que empieza la frase no esconde una palabra con varias faltas.
+        ("Extraoridinarmiante, la noche fue tranquila.".to_string(), "Extraoridinarmiante>Extraordinariamente"),
+        ("Nesecito que me ayudes mañana.".to_string(), "Nesecito>Necesito"),
+    ] {
+        let a = l.revisa_todo(&t, false).0;
+        assert!(a.iter().any(|a| format!("{}>{}", a.escrito, a.propuestas.first().map_or("", |p| p)) == sale), "{t}: {a:?}");
+    }
+    // Un apellido no.
+    for t in ["Etxeberria llegó tarde a la reunión.", "Schweinsteiger marcó dos goles.", "Quintanilla dijo que no."] {
+        assert!(l.revisa_todo(t, false).0.is_empty(), "{t}");
+    }
+}
+
+#[test]
+fn el_modelo_no_toca_las_marcas() {
+    use palma_core::cambios::Cambio;
+    use palma_core::hondo::POR_PALABRA;
+    let Some(l) = palma() else { return };
+    for (t, sale) in [("Vive en una casa muy grande.", 1), ("Vive en una **casa** muy grande.", 0), ("Vive en [una](http://x.es) casa muy grande.", 0)] {
+        l.revisa_a_fondo(t, true);
+        let f = l.frases_hondas();
+        let w: Vec<&str> = f[0].split(' ').collect();
+        let mut r = vec![0f32; w.len() * POR_PALABRA];
+        let k = w.iter().position(|x| *x == "una").unwrap() * POR_PALABRA;
+        r[k] = Cambio::Quita as usize as f32;
+        r[k + 1] = 0.99;
+        let a = l.avisos_hondos(0, &r);
+        let u: Vec<u16> = t.encode_utf16().collect();
+        for x in &a {
+            assert_eq!(String::from_utf16(&u[x.0.ini as usize..x.0.fin as usize]).unwrap(), x.0.escrito, "{t}");
+        }
+        assert!(sale == 0 || a.len() == 1, "{t}: {a:?}");
+    }
 }
