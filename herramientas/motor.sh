@@ -18,7 +18,7 @@ for m in palma_wasm palma_modelo palma_ingles; do
 done
 # «wait» a secas no dice si alguno ha fallado.
 for h in $hilos; do wait $h; done
-cp "$B/datos/palma.dat" "$B/datos/languagetool.dat" "$B/datos/languagetool-en.dat" "$B/motor/"
+cp "$B/datos/palma.dat" "$B/datos/languagetool.dat" "$B/datos/languagetool-en.dat" "$B/datos/sinonimos.txt" "$B/datos/sinonimos-en.txt" "$B/motor/"
 ls -la "$B/motor"
 for m in palma_wasm palma_modelo palma_ingles; do
   # El vocabulario de Harper lleva alguna dirección con «/home/»; lo que no puede salir es la carpeta de quien construye.

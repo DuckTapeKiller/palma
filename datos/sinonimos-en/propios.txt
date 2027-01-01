@@ -1,0 +1,81 @@
+# Grupos escritos para Palma: palabras corrientes que WordNet trae pobres. Van los primeros. `palabra<TAB>clase<TAB>grupo…`, como en el archivo final.
+hate	v	detest|loathe|despise|abhor|dislike
+woman	n	lady|female	girl
+man	n	guy|bloke|fellow|chap|gentleman
+smile	v	grin|beam|smirk
+smile	n	grin|beam|smirk
+sea	n	ocean|deep|waves
+enormous	a	huge|immense|vast|gigantic|massive|colossal|tremendous|giant
+expensive	a	costly|dear|pricey|overpriced|high-priced
+cheap	a	inexpensive|low-cost|affordable|economical	shoddy|tacky|inferior
+unfortunately	r	sadly|regrettably|unhappily|unluckily
+fortunately	r	luckily|happily|thankfully
+typically	r	usually|normally|generally|commonly|ordinarily
+successfully	r	effectively|fruitfully|favourably
+sometimes	r	occasionally|at times|now and then|from time to time|once in a while
+somehow	r	one way or another|by some means
+somewhere	r	someplace
+literally	r	word for word|verbatim|exactly	actually|really|truly
+locally	r	nearby
+hopefully	r	with luck|all being well	optimistically|expectantly
+openly	r	publicly|overtly|frankly|candidly
+indefinitely	r	endlessly|forever
+reportedly	r	allegedly|supposedly|apparently
+allegedly	r	supposedly|reportedly|purportedly
+never	r	at no time|not once|not ever
+everything	n	all|the lot|the whole lot
+eventually	r	finally|in the end|ultimately|at last|in time
+currently	r	now|at present|presently|at the moment|nowadays
+initially	r	at first|originally|to begin with|at the outset
+easily	r	effortlessly|without difficulty|readily|comfortably	by far|clearly|undoubtedly
+carefully	r	cautiously|attentively|warily|meticulously|gingerly
+highly	r	very|extremely|greatly|exceedingly
+incredibly	r	unbelievably|amazingly|extraordinarily|extremely
+entire	a	whole|complete|full|total
+enough	a	sufficient|adequate|ample
+additional	a	extra|further|more|added|supplementary
+ambitious	a	aspiring|determined|driven|enterprising	challenging|demanding|bold
+affordable	a	reasonable|inexpensive|cheap|low-cost
+grateful	a	thankful|appreciative|obliged|indebted
+fun	n	enjoyment|amusement|pleasure|entertainment
+fun	a	enjoyable|entertaining|amusing|pleasant
+customer	n	client|patron|shopper|buyer|consumer
+guest	n	visitor|caller|company
+holiday	n	vacation|break|getaway	festival|feast day|bank holiday
+hotel	n	inn|hostel|guest house|boarding house
+equipment	n	gear|kit|apparatus|tools
+daughter	n	girl|child
+chef	n	cook
+deserve	v	merit|warrant|earn|justify|be worthy of
+doubt	v	question|distrust|mistrust|suspect|disbelieve
+cancel	v	call off|scrap|drop|abandon	annul|revoke|rescind
+excuse	n	pretext|justification|explanation|alibi
+excuse	v	forgive|pardon|overlook	exempt|release|free
+temperature	n	heat|warmth
+famous	a	well-known|renowned|celebrated|noted|eminent|illustrious|legendary
+convenient	a	handy|suitable|practical|useful	accessible|nearby
+convincing	a	persuasive|compelling|credible|plausible|cogent
+creative	a	inventive|imaginative|original|innovative
+dramatic	a	spectacular|striking|sensational	theatrical
+discouraged	a	disheartened|demoralized|dispirited|downhearted
+unpopular	a	disliked|unwelcome|friendless
+container	n	vessel|receptacle|holder|box
+feedback	n	response|comments|reaction|criticism
+reporter	n	journalist|correspondent
+teacher	n	instructor|tutor|educator|schoolteacher
+murderer	n	killer|assassin|slayer
+overview	n	summary|outline|survey|synopsis
+propaganda	n	disinformation|indoctrination
+breakfast	n	morning meal
+update	v	modernize|renew|refresh|revise
+steal	v	pinch|nick|swipe|lift|rob
+desire	v	want|crave|covet|long for|yearn for
+threatened	a	endangered|at risk|vulnerable
+sought-after	a	wanted|in demand
+describe	v	depict|portray|recount|relate|narrate|outline
+encourage	v	hearten|cheer on|reassure|urge
+loudly	r	noisily|aloud
+further	a	additional|extra|more
+hard	r	intensely|strenuously|diligently|energetically|vigorously
+realise	v	understand|grasp|appreciate|recognise|become aware
+realize	v	understand|grasp|appreciate|recognize|become aware

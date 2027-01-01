@@ -85,7 +85,7 @@ const TRAS_ADJETIVO: &str = "y e o u de del que para por en con desde a al ni pe
 const RAROS: &[(&str, &str)] = &[("ser", "s es er é fu"), ("ir", "v fu i"), ("haber", "h"), ("caber", "cab cup quep"), ("saber", "sab sep sup sé"), ("oler", "ol huel"), ("estar", "est"), ("dar", "d"), ("ver", "v"), ("tener", "ten tien tuv tén"), ("venir", "ven vien vin vén"), ("poner", "pon pus pues pón"), ("poder", "pod pued pud"), ("querer", "quer quier quis"), ("hacer", "hac hag hic hiz har hec haz hará"), ("decir", "dec dic dij dig dir dí"), ("traer", "tra"), ("satisfacer", "satisf"), ("andar", "and"), ("caer", "cae caí cay caig"), ("jugar", "jug jueg"), ("oír", "o"), ("errar", "err yerr")];
 
 /// Los trozos por los que pueden empezar las formas de un lema: «cerrar» → «cer», «cier», «cir».
-fn trozos(lema: &str) -> Vec<String> {
+pub(crate) fn trozos(lema: &str) -> Vec<String> {
     let raro = RAROS.iter().find(|r| r.0 == lema).or_else(|| RAROS.iter().find(|r| r.0.len() > 4 && r.0 != "errar" && lema.ends_with(r.0)));
     if let Some((r, t)) = raro {
         let pre = &lema[..lema.len() - r.len()];
@@ -193,7 +193,7 @@ pub fn frase(x: &Frase, p: &Patrones, m: &Memoria, fondo: bool, fijas: &mut Vec<
     q
 }
 
-fn genero_numero(e: &str) -> Option<(char, char)> {
+pub(crate) fn genero_numero(e: &str) -> Option<(char, char)> {
     let b = e.as_bytes();
     let (g, n) = match (b.first()?, b.get(1)?) {
         (b'N', b'C') => (*b.get(2)?, *b.get(3)?),

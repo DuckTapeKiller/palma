@@ -88,6 +88,13 @@ test('cada comilla encuentra su pareja, también en objetos nuevos', () => {
   assert.deepEqual([E.pareja(rs, rs[0]).ini, E.pareja(rs, rs[1]).ini], [9, 3]);
 });
 
+test('cambiar todas las comillas se lleva también el cierre que mueve el punto, y nada más', () => {
+  const a = (ini, regla, p) => ({ ini, fin: ini + 1, regla, clase: 'puntuacion', mensaje: '', escrito: '"', propuestas: p ? [p] : [] });
+  const xs = [a(5, 'comillas', '«'), a(12, 'tildes', 'x'), a(20, 'punto-dentro', '».'), a(30, 'comillas', '«'), a(36, 'comillas', '»'), a(40, 'punto-dentro', ').'), a(50, 'comillas', null)];
+  assert.deepEqual(E.todasLasComillas(xs).map((x) => x.ini), [5, 20, 30, 36]);
+  assert.deepEqual(E.todasLasComillas([]), []);
+});
+
 // ─── la revisión a fondo ───
 
 test('un aviso del panel lleva el trozo de texto que lo rodea', () => {

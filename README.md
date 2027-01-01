@@ -17,6 +17,12 @@ For Chrome, Firefox and Obsidian.
 <br>
 
 <p align="center">
+<a href="imagenes/palma.mp4"><img src="imagenes/video.png" width="820" alt="Watch the video about Palma: 45 seconds, with sound"></a>
+<br>
+<a href="imagenes/palma.mp4">Watch the video</a> (45 seconds, with sound)
+</p>
+
+<p align="center">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="imagenes/card-es-dark.png">
 <img width="410" src="imagenes/card-es-light.png" alt="Palma suggests hablé for hable in a Spanish sentence, and explains why in Spanish">
@@ -33,13 +39,14 @@ Palma underlines mistakes as you type. Click one and a small card explains it an
 
 It works out the language of each sentence by itself, so you can mix Spanish and English in the same paragraph. Each card is written in the language of the sentence it corrects.
 
-**Check thoroughly**, in Palma's menu, lists every correction in the text and adds the ones Palma is less sure of, marked as possible. That is where the two [small language models](#the-two-small-models) work.
+In the browser, **Check thoroughly**, in Palma's menu, lists every correction in the text and adds the ones Palma is less sure of, marked as possible. That is where the two [small language models](#the-two-small-models) work. In Obsidian there is nothing to press: when you stop typing, Palma reads the note and marks the doubtful ones with a dashed underline.
 
 | You write | Palma suggests |
 | --- | --- |
 | Ayer hable con tu hermano. | Ayer **hablé** con tu hermano. |
 | Haber si vienes mañana. | **A ver** si vienes mañana. |
 | Hubieron muchas personas en la fiesta. | **Hubo** muchas personas en la fiesta. |
+| Depende en el tiempo que haga. | Depende **del** tiempo que haga. |
 | Vienes mañana a la playa? | **¿Vienes** mañana a la playa? |
 | Me dijo "vuelvo pronto" y se fue. | Me dijo **«vuelvo pronto»** y se fue. |
 | yo what do you mean= ? | **Yo,** what do you **mean?** |
@@ -67,17 +74,23 @@ All the checking happens on your computer. Palma has no server and no accounts, 
 
 The card takes its colours and fonts from your theme.
 
-<img src="imagenes/obsidian.png" alt="The same card in four Obsidian themes: the default one, Ardoise, Notebook and Halftone">
+<img src="imagenes/obsidian.png" alt="The same card in four Obsidian themes: the default one, Brutalist, Aubade and Blade Runner">
+
+The plugin also gives synonyms, in Spanish and in English. Right-click a word and choose **Synonyms**, and Palma lists them by meaning, already in the form the sentence needs. The browser extension does not have them yet.
+
+<img src="imagenes/synonyms.png" alt="The synonyms of the Spanish word canción and of the English word walked, grouped by meaning">
+
+The plugin has [its own repository](https://github.com/DuckTapeKiller/palma-obsidian), filled from this one. Synonyms arrive there with version 1.0.2.
 
 ## Install
 
-Palma is not in the Chrome, Firefox or Obsidian stores yet. For now you [build it](#build-it-yourself) and load the result by hand.
+For Obsidian, install Palma from its community plugins. It is not in the Chrome or Firefox stores yet, so for a browser you [build it](#build-it-yourself) and load the result by hand.
 
 | Where | How |
 | --- | --- |
 | **Chrome** 120 or later | Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `extension/dist/chrome`. |
 | **Firefox** 140 or later | Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `extension/dist/firefox/manifest.json`. Firefox removes it when you close the browser. |
-| **Obsidian** 1.14 or later | Copy `main.js`, `manifest.json` and `styles.css` from `obsidian` into `<your vault>/.obsidian/plugins/palma`, then turn Palma on in **Settings → Community plugins**. |
+| **Obsidian** 1.14 or later | Open **Settings → Community plugins → Browse**, search for [**Palma**](https://community.obsidian.md/plugins/palma), install it and turn it on. If you build it yourself, copy `main.js`, `manifest.json` and `styles.css` from `obsidian` into `<your vault>/.obsidian/plugins/palma`. |
 
 Reload any web page that was already open. In the browser, <kbd>Ctrl</kbd> <kbd>.</kbd> (<kbd>⌘</kbd> <kbd>.</kbd> on a Mac) moves to the next correction without the mouse. In Obsidian the same thing is a command, and you can give it any shortcut.
 
@@ -143,7 +156,7 @@ The engine is written in Rust and compiled to WebAssembly. English lives in a mo
 
 - **Spanish** has Palma's own engine. It uses the RLA-ES dictionaries for Spain and Latin America, a small statistical model that decides accents from the sentence (*hable* or *hablé*), and its own grammar and punctuation rules, plus 645 rules from LanguageTool.
 - **English** joins three sources. Palma's rules for quick messages go first, then 4,738 pattern rules (4,682 from LanguageTool and 56 of ours), then [Harper](https://github.com/Automattic/harper) 3.5.0, unchanged.
-- **"Check thoroughly" also reads whole sentences** with a small language model for each language.
+- **For the doubtful ones, it also reads whole sentences** with a small language model for each language: in the browser with "Check thoroughly", in Obsidian when you stop typing.
 - **When in doubt, it says nothing.** A wrong correction does more harm than a missed one. If Palma cannot tell whether a sentence is Spanish or English, it treats it as Spanish, but stays quiet about words that look foreign.
 
 <details>
@@ -173,7 +186,7 @@ The code and its comments are in Spanish.
 
 Rules see a few words at a time. Some mistakes only show when you read the whole sentence, so Palma has a small language model for Spanish and another for English, of about 66 MB each. They do not write or rewrite anything. For each word they choose from a fixed list of changes, such as *in* to *on* or a missing *the*, and Palma turns the choice into a possible correction.
 
-- They run on your computer, and only when you ask Palma to check thoroughly.
+- They run on your computer. In the browser, they run only when you ask Palma to check thoroughly; in Obsidian, when you stop typing.
 - Each one is loaded when a text in its language appears, so if you write only in Spanish the English one is never opened.
 - In Chrome and Firefox they come with the extension. In Obsidian you download them with a button, because the plugin has to stay small.
 
@@ -208,14 +221,14 @@ If Palma is useful to you, you can support it on [Ko-fi](https://ko-fi.com/duckt
 
 ## Licence and credits
 
-Palma's code is published under the [Apache 2.0](LICENSE) licence. The Spanish word data (`palma.dat`) are under CC BY-SA 4.0, and the LanguageTool files (`languagetool.dat` and `languagetool-en.dat`) under LGPL 2.1 or later.
+Palma's code is published under the [Apache 2.0](LICENSE) licence. The Spanish word data (`palma.dat`) are under CC BY-SA 4.0, and the LanguageTool files (`languagetool.dat` and `languagetool-en.dat`) under LGPL 2.1 or later. The synonyms (`sinonimos.txt`), from the RLA-ES thesaurus, are under LGPL 2.1. The English ones (`sinonimos-en.txt`) come from Open English WordNet, under CC BY 4.0 and the [WordNet licence](datos/sinonimos-en/LICENSE-WordNet.md), and from the Moby Thesaurus, in the public domain.
 
 The two small models are derived from other people's work and carry their own terms:
 
 - **Spanish**: a cut-down [BETO](https://github.com/dccuchile/beto), by the University of Chile (CC BY 4.0), trained again on sentences from Tatoeba. It is published under CC BY 4.0. BETO's authors warn that they "are not sure that all the datasets used to train BETO have licenses compatible with CC BY 4.0 (specially for commercial use)". If you plan to use it commercially, check the original texts first.
 - **English**: [DistilBERT](https://huggingface.co/distilbert/distilbert-base-cased), by Hugging Face (Apache 2.0), trained again on UK Hansard, openly licensed news, Wikipedia and Tatoeba. It is published under CC BY-SA 4.0.
 
-Palma grew out of [Harper](https://github.com/Automattic/harper), by Automattic, which still does part of the English checking. It also relies on [LanguageTool](https://github.com/languagetool-org/languagetool), the RLA-ES dictionaries, UniMorph, AnCora, Universal Dependencies, Wikipedia and Tatoeba. [NOTICE](NOTICE) has the full credits.
+Palma grew out of [Harper](https://github.com/Automattic/harper), by Automattic, which still does part of the English checking. It also relies on [LanguageTool](https://github.com/languagetool-org/languagetool), the RLA-ES dictionaries and thesaurus, UniMorph, AnCora, Universal Dependencies, Wikipedia and Tatoeba. [NOTICE](NOTICE) has the full credits.
 
 ## Add a language
 

@@ -20,6 +20,7 @@ pub mod raras;
 pub mod reglas;
 pub(crate) mod remate;
 pub mod revisa;
+pub mod sinonimos;
 pub mod sugerencias;
 pub mod texto;
 pub mod texto_ingles;

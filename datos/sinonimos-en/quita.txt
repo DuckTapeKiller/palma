@@ -1,0 +1,43 @@
+# No se proponen nunca: insultos y groserías que WordNet no marca.
+gook
+coon
+fag
+fags
+faggot
+homo
+homophile
+slut
+wench
+bitch
+shit
+piss
+crap
+bugger
+prick
+dick
+boob
+bonk
+negro
+colored
+coloured
+cripple
+half-breed
+retard
+retarded
+imbecile
+spastic
+butch
+chink
+dyke
+half-caste
+hug drug
+rape
+# No se proponen para esa otra palabra.
+queer	gay
+queer	homosexual
+pickup	friend
+hap
+other
+rifle	go
+rifle	belong
+lesser	small

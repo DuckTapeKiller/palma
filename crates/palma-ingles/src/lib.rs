@@ -14,6 +14,7 @@ pub mod cambios;
 pub mod hondo;
 mod informal;
 mod reglas;
+pub mod sinonimos;
 
 /// Los grupos de los ajustes (sus títulos están en `palma-core/src/avisos.rs`) y cómo se pinta cada uno.
 const GRUPOS: [(&str, &str); 6] = [("en-ortografia", "ortografia"), ("en-confusiones", "confusiones"), ("en-gramatica", "gramatica"), ("en-signos", "puntuacion"), ("en-mayuscula", "puntuacion"), ("en-estilo", "gramatica")];
@@ -108,6 +109,8 @@ pub struct Ingles {
     /// Las frases que esperan al modelo, cada una con el trozo del que sale.
     hondas: Vec<(usize, hondo::Frase)>,
     trozos: Vec<Trozo>,
+    /// Solo cuando alguien pide un sinónimo.
+    sinonimos: Option<sinonimos::Sinonimos>,
 }
 
 /// Un trozo de texto que se está revisando a fondo.
@@ -170,7 +173,7 @@ impl Ingles {
     pub fn nuevo(d: &str) -> Ingles {
         let dic = FstDictionary::curated();
         let dialecto = dialecto(d);
-        Ingles { grupo: motor(&dic, dialecto), reglas: None, dic, corrientes: include_str!("corrientes.txt").lines().collect(), dialecto, apagadas: HashSet::new(), ya: HashMap::new(), guardado: 0, vuelta: 0, hondas: vec![], trozos: vec![] }
+        Ingles { grupo: motor(&dic, dialecto), reglas: None, dic, corrientes: include_str!("corrientes.txt").lines().collect(), dialecto, apagadas: HashSet::new(), ya: HashMap::new(), guardado: 0, vuelta: 0, hondas: vec![], trozos: vec![], sinonimos: None }
     }
 
     /// `datos`: el contenido de `languagetool-en.dat`. Si no se puede leer, el inglés sigue sin él y lo dice.
@@ -219,6 +222,16 @@ impl Ingles {
         let l: Vec<char> = texto.chars().collect();
         let v = self.mira(texto, &l, buenas);
         json(v.iter(), &l, sitios)
+    }
+
+    /// `grupos`: el contenido de `sinonimos-en.txt`. Solo hace falta para `sinonimos`.
+    pub fn tesauro(&mut self, grupos: String) {
+        self.sinonimos = Some(sinonimos::Sinonimos::lee(grupos));
+    }
+
+    /// Los sinónimos de la palabra que hay en `sitio`, en la forma que pide la frase, con el mismo JSON que los españoles.
+    pub fn sinonimos(&self, texto: &str, sitios: &[u32], sitio: u32) -> Option<String> {
+        self.sinonimos_json(texto, sitios, sitio)
     }
 
     /// Empieza una revisión a fondo.

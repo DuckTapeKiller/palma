@@ -1,0 +1,114 @@
+# Grupos hechos para Palma: palabras corrientes que el tesauro no trae, o trae mal.
+madre|mamá|progenitora|mami
+padre|papá|progenitor|papi
+rey|monarca|soberano
+reina|monarca|soberana
+príncipe|infante|heredero
+emperador|césar|soberano
+caliente|cálido|ardiente|abrasador|caldeado|candente
+agua|líquido
+convención|acuerdo|pacto|convenio|tratado
+convención|congreso|asamblea|reunión
+convención|costumbre|norma|regla
+música|melodía|armonía|son
+cuestión|asunto|tema|materia|problema
+cuestión|pregunta|interrogante
+pregunta|interrogación|interrogante|consulta|duda
+respuesta|contestación|réplica
+resultado|efecto|consecuencia|fruto
+consecuencia|efecto|resultado|secuela|repercusión
+producto|artículo|mercancía
+producto|fruto|resultado
+significado|sentido|acepción
+intervención|participación|actuación
+intervención|operación
+campaña|ofensiva|expedición
+denominación|nombre|designación|apelativo
+hipótesis|suposición|conjetura|supuesto|teoría
+historiador|cronista|historiógrafo
+criterio|juicio|opinión|parecer
+criterio|norma|pauta|regla
+contexto|entorno|situación|marco|circunstancias
+consenso|acuerdo|unanimidad|consentimiento
+iniciativa|idea|propuesta|proyecto
+regreso|vuelta|retorno
+recuperación|mejoría|restablecimiento
+recuperación|rescate|recobro
+revisión|repaso|examen|comprobación
+transición|cambio|paso|transformación
+conservación|mantenimiento|preservación
+integración|incorporación|inclusión|unión
+intercambio|trueque|canje|permuta
+compositor|músico|autor
+pintor|artista|retratista
+cantante|cantor|vocalista|intérprete
+actriz|intérprete|artista|comedianta
+abogado|letrado|jurista
+periodista|reportero|informador
+campeonato|torneo|competición
+capítulo|apartado|sección
+guion|libreto|argumento
+política|gobierno|diplomacia
+reino|monarquía|corona
+imperio|dominio|potencia
+ministro|consejero|secretario
+trono|solio|corona
+república|nación|estado
+semana|septenario
+época|tiempo|período|era|etapa
+tarde|atardecer|crepúsculo
+color|tono|matiz|tinte|colorido
+cosa|objeto|ente|asunto
+página|hoja|plana|folio
+controlar|dominar|vigilar|supervisar|manejar
+participar|intervenir|colaborar|tomar parte|contribuir
+participar|comunicar|notificar
+relevante|importante|destacado|notable|significativo
+responsable|culpable|causante
+responsable|sensato|serio|juicioso|formal
+creciente|ascendente|progresivo
+pleno|lleno|completo|entero|total
+fundador|creador|iniciador|promotor
+protagonista|héroe|personaje principal
+filósofo|pensador|sabio
+enciclopédico|erudito|universal
+perteneciente|relativo|referente|concerniente
+adicional|complementario|suplementario|añadido|extra
+cultural|intelectual|educativo
+internacional|mundial|universal
+medieval|feudal
+provincial|regional
+anual|añal
+mismo|idéntico|igual
+peor|inferior
+mejor|superior|preferible
+casi|prácticamente|aproximadamente|por poco
+entonces|después|luego|en aquel tiempo
+especialmente|sobre todo|principalmente|particularmente|en especial
+principalmente|sobre todo|especialmente|fundamentalmente|mayormente
+siempre|constantemente|continuamente|perpetuamente|en todo momento
+generalmente|habitualmente|normalmente|por lo general|usualmente|en general
+normalmente|habitualmente|generalmente|de ordinario|por lo común
+comúnmente|habitualmente|generalmente|frecuentemente|por lo común
+frecuentemente|a menudo|con frecuencia|muchas veces
+anteriormente|antes|previamente|con anterioridad
+completamente|totalmente|por completo|enteramente|plenamente|del todo
+totalmente|completamente|por completo|enteramente|del todo
+demasiado|en exceso|excesivamente
+inicialmente|al principio|en un principio|primeramente
+nuevamente|de nuevo|otra vez
+probablemente|seguramente|quizá|posiblemente|tal vez
+quizás|quizá|tal vez|acaso|posiblemente
+prácticamente|casi|virtualmente
+relativamente|en cierto modo|hasta cierto punto
+simplemente|solo|únicamente|meramente|sencillamente
+definitivamente|para siempre|de una vez
+específicamente|concretamente|en concreto|expresamente
+fundamentalmente|básicamente|esencialmente|sobre todo
+necesariamente|forzosamente|por fuerza|inevitablemente
+originalmente|en origen|al principio
+parcialmente|en parte
+particularmente|especialmente|en particular
+suficientemente|bastante
+tradicionalmente|por tradición
+recién|recientemente

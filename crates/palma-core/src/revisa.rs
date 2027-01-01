@@ -12,6 +12,7 @@ use crate::norma;
 use crate::patrones::Patrones;
 use crate::reglas::{self, Frase, Hallazgo};
 use crate::posibles::imposibles;
+use crate::sinonimos::Sinonimos;
 use crate::sugerencias::{Propuesta, lejanas, propone};
 use crate::hondo;
 use crate::texto::{es_abreviatura, Ficha, Parrafo, Tipo, fichas, frases, parrafos_llanos, parrafos_markdown, sin_cifra};
@@ -63,6 +64,14 @@ pub struct Ingles {
 }
 pub const SALTO: u32 = 1 << 31;
 
+/// Un trozo del texto, en unidades UTF-16, y lo que se pone en su lugar.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Cambio {
+    pub ini: u32,
+    pub fin: u32,
+    pub texto: String,
+}
+
 pub struct Palma {
     datos: Datos,
     /// Las reglas y el diccionario de LanguageTool, si su archivo está.
@@ -84,6 +93,8 @@ pub struct Palma {
     fondo: Cell<bool>,
     /// Las frases que esperan al modelo pequeño, y los avisos que ya hay.
     hondas: RefCell<(Vec<hondo::Frase>, Vec<Aviso>)>,
+    /// El tesauro, si su archivo está.
+    sinonimos: Option<Sinonimos>,
 }
 
 /// Cuánto le faltan las tildes a quien escribe, a la vista de las palabras que solo existen con ella.
@@ -125,13 +136,46 @@ fn honda(p: &Parrafo, f: &[Ficha], muda: &[bool], nombres: Option<&crate::nombre
 
 impl Palma {
     pub fn nuevo(datos: Datos) -> Self {
-        Palma { datos, patrones: None, ajustes: Ajustes::default(), grupos: RefCell::default(), propuestas: RefCell::default(), lejanas: RefCell::default(), parrafos: RefCell::default(), vuelta: Cell::new(0), guardado: Cell::new(0), vosea: Cell::new(false), memoria: RefCell::default(), fondo: Cell::new(false), hondas: RefCell::default() }
+        Palma { datos, patrones: None, ajustes: Ajustes::default(), grupos: RefCell::default(), propuestas: RefCell::default(), lejanas: RefCell::default(), parrafos: RefCell::default(), vuelta: Cell::new(0), guardado: Cell::new(0), vosea: Cell::new(false), memoria: RefCell::default(), fondo: Cell::new(false), hondas: RefCell::default(), sinonimos: None }
     }
     /// Le da las reglas y el diccionario de LanguageTool.
     pub fn completa(&mut self, p: Patrones) {
         self.patrones = Some(p);
         self.parrafos.borrow_mut().clear();
         self.guardado.set(0);
+    }
+    /// Le da el tesauro.
+    pub fn con_sinonimos(&mut self, s: Sinonimos) {
+        self.sinonimos = Some(s);
+    }
+    /// Los sinónimos de la palabra que hay en `sitio` (en unidades UTF-16), ya en la forma que pide la frase, y esa palabra con su lugar.
+    /// Cada opción dice qué trozo del texto sustituye: con «la casa» puede ser también el artículo.
+    pub fn sinonimos(&self, texto: &str, markdown: bool, sitio: u32) -> Option<(Cambio, Vec<(String, Vec<Cambio>)>)> {
+        let ps = if markdown { parrafos_markdown(texto) } else { parrafos_llanos(texto) };
+        let (p, f, i) = ps.iter().find_map(|p| {
+            let f = fichas(&p.letras);
+            let toca = |x: &Ficha| x.palabra() && { let (a, b) = p.tramo(x.ini, x.fin); a <= sitio && sitio <= b };
+            let i = f.iter().position(toca)?;
+            Some((p, f, i))
+        })?;
+        let (ini, fin) = p.tramo(f[i].ini, f[i].fin);
+        let palabra = Cambio { ini, fin, texto: f[i].txt.clone() };
+        let (Some(s), Some(l)) = (&self.sinonimos, &self.patrones) else { return Some((palabra, vec![])) };
+        let r = frases(&f).into_iter().find(|r| r.contains(&i))?;
+        // En una frase inglesa, «come» no es de «comer».
+        if self.datos.idiomas.as_ref().is_some_and(|d| decide(d.frase(&f[r.clone()]), 0.0) == Some(true)) || !p.seguido(f[i].ini, f[i].fin) {
+            return Some((palabra, vec![]));
+        }
+        let gs = s.busca(&self.datos.lexico, l, &self.memoria, &f[r.clone()], i - r.start);
+        let gs = gs.into_iter().filter_map(|g| {
+            let o: Vec<Cambio> = g.opciones.into_iter().filter_map(|o| {
+                let (a, b) = (f[r.start + o.ini].ini, f[r.start + o.fin - 1].fin);
+                let (ini, fin) = p.tramo(a, b);
+                p.seguido(a, b).then_some(Cambio { ini, fin, texto: o.texto })
+            }).collect();
+            (!o.is_empty()).then_some((g.lema, o))
+        }).collect();
+        Some((palabra, gs))
     }
     pub fn lexico(&self) -> &Lexico {
         &self.datos.lexico

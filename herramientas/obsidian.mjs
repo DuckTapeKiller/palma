@@ -15,12 +15,12 @@ const obrero = await build({ ...comun, entryPoints: [join(aqui, 'src/obrero.ts')
 initSync({ module: motor('palma_wasm_bg.wasm') });
 const dentro = {
   obrero: `export default ${JSON.stringify(obrero.outputFiles[0].text)};`,
-  motor: ['wasm:palma_wasm_bg.wasm', 'datos:palma.dat', 'languagetool:languagetool.dat', 'modelo:palma_modelo_bg.wasm', 'ingles:palma_ingles_bg.wasm', 'reglasIngles:languagetool-en.dat'].map((x) => x.split(':')).map(([n, f]) => `export const ${n} = "${gzipSync(motor(f), { level: 9 }).toString('base64')}";`).join('\n'),
+  motor: ['wasm:palma_wasm_bg.wasm', 'datos:palma.dat', 'languagetool:languagetool.dat', 'modelo:palma_modelo_bg.wasm', 'ingles:palma_ingles_bg.wasm', 'reglasIngles:languagetool-en.dat', 'sinonimos:sinonimos.txt', 'sinonimosIngles:sinonimos-en.txt'].map((x) => x.split(':')).map(([n, f]) => `export const ${n} = "${gzipSync(motor(f), { level: 9 }).toString('base64')}";`).join('\n'),
   reglas: `export default ${reglas()};`,
 };
 
 const banner = `/*! Palma, by DuckTapeKiller. Apache-2.0. Source, licences and credits: https://github.com/DuckTapeKiller/palma-obsidian
-It contains Harper (Apache-2.0), rules and dictionaries from LanguageTool (LGPL-2.1-or-later) and data under CC BY-SA 4.0. */`;
+It contains Harper (Apache-2.0), rules and dictionaries from LanguageTool (LGPL-2.1-or-later), synonyms from RLA-ES (LGPL-2.1) and data under CC BY-SA 4.0. */`;
 await build({
   ...comun,
   entryPoints: [join(aqui, 'src/main.ts')],

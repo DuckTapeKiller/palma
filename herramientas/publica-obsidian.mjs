@@ -70,7 +70,7 @@ for (const n of ['palma_wasm', 'palma_modelo', 'palma_ingles']) {
   d = quita(d, '/**\n * If `module_or_path`', null);
   pon(`motor/${n}.d.ts`, d);
 }
-const PIEZAS = { wasm: 'palma_wasm_bg.wasm', datos: 'palma.dat', languagetool: 'languagetool.dat', modelo: 'palma_modelo_bg.wasm', ingles: 'palma_ingles_bg.wasm', reglasIngles: 'languagetool-en.dat' };
+const PIEZAS = { wasm: 'palma_wasm_bg.wasm', datos: 'palma.dat', languagetool: 'languagetool.dat', modelo: 'palma_modelo_bg.wasm', ingles: 'palma_ingles_bg.wasm', reglasIngles: 'languagetool-en.dat', sinonimos: 'sinonimos.txt', sinonimosIngles: 'sinonimos-en.txt' };
 for (const f of Object.values(PIEZAS)) pon(`motor/${f}.gz`, gzipSync(readFileSync(de(`motor/${f}`)), { level: 9 }));
 // Los modelos no caben dentro de main.js: el plugin los descarga de este repositorio.
 for (const l of ['es', 'en']) copia(`datos/palma-modelo-${l}-1.bin`, `modelos/palma-modelo-${l}-1.bin`);
@@ -80,9 +80,10 @@ pon('motor/reglas.json', `${JSON.stringify(JSON.parse(reglas()), null, 2)}\n`);
 
 for (const f of ['manifest.json', 'styles.css', 'tsconfig.json', 'eslint.config.mjs', 'stylelint.config.mjs', 'package-lock.json']) copia(`obsidian/${f}`, f);
 pon('package.json', cambia(lee('obsidian/package.json'), 'node ../herramientas/obsidian.mjs', 'node construye.mjs'));
-for (const f of ['LICENSE', 'NOTICE', 'imagenes/palma.svg', 'imagenes/obsidian.png']) copia(f, f);
+for (const f of ['LICENSE', 'NOTICE', ...['palma.svg', 'video.png', 'obsidian.png', 'synonyms.png', 'obsidian-settings-light.png', 'obsidian-settings-dark.png'].map((x) => `imagenes/${x}`)]) copia(f, f);
 copia('terceros/harper/LICENSE', 'licencias/LICENSE-Harper.txt');
 copia('datos/languagetool/COPYING.txt', 'licencias/LICENSE-LanguageTool.txt');
+copia('datos/sinonimos-en/LICENSE-WordNet.md', 'licencias/LICENSE-WordNet.md');
 for (const x of readdirSync(de('obsidian/publica'), { recursive: true, withFileTypes: true })) {
   const f = relative(de('obsidian/publica'), join(x.parentPath, x.name));
   if (x.isFile() && x.name !== '.DS_Store') copia(join('obsidian/publica', f), f);
@@ -103,6 +104,8 @@ They are built from the main Palma repository, https://github.com/DuckTapeKiller
 | \`palma.dat.gz\` | Spanish words and models | \`datos/LEEME.md\` |
 | \`languagetool.dat.gz\` | Spanish rules from LanguageTool | \`datos/languagetool\` |
 | \`languagetool-en.dat.gz\` | English rules from LanguageTool | \`datos/languagetool-en\` |
+| \`sinonimos.txt.gz\` | Spanish synonyms from RLA-ES | \`datos/sinonimos\` |
+| \`sinonimos-en.txt.gz\` | English synonyms from Open English WordNet and Moby | \`datos/sinonimos-en\` |
 | \`reglas.json\` | The list of rules shown in the settings | \`crates/palma-core\` |
 
 The two \`.js\` files are written by wasm-bindgen. The part that could download the engine has been removed, because the engine is already inside the plugin.

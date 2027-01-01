@@ -60,6 +60,30 @@ impl Palma {
         Ok(())
     }
 
+    /// `grupos`: el contenido de `sinonimos.txt`. Solo hace falta para `sinonimos`.
+    pub fn tesauro(&mut self, grupos: &str) {
+        self.0.con_sinonimos(palma_core::sinonimos::Sinonimos::lee(grupos));
+    }
+
+    /// Los sinónimos de la palabra que hay en `sitio`, en la forma que pide la frase: `{ini, fin, escrito, grupos: [[{ini, fin, texto}]]}`, o nada si ahí no hay una palabra.
+    pub fn sinonimos(&self, texto: &str, markdown: bool, sitio: u32) -> Option<String> {
+        let (w, gs) = self.0.sinonimos(texto, markdown, sitio)?;
+        let mut o = format!("{{\"ini\":{},\"fin\":{},\"escrito\":", w.ini, w.fin);
+        cadena(&mut o, &w.texto);
+        o.push_str(",\"grupos\":[");
+        for (i, (_, g)) in gs.iter().enumerate() {
+            o.push_str(if i > 0 { ",[" } else { "[" });
+            for (j, x) in g.iter().enumerate() {
+                let _ = write!(o, "{}{{\"ini\":{},\"fin\":{},\"texto\":", if j > 0 { "," } else { "" }, x.ini, x.fin);
+                cadena(&mut o, &x.texto);
+                o.push('}');
+            }
+            o.push(']');
+        }
+        o.push_str("]}");
+        Some(o)
+    }
+
     /// `apagadas` y `propias`: una por línea.
     /// `solo_ingles`: la persona no quiere corregir español.
     /// `variedad`: `ES`, `MX`, `RP` (Argentina, Paraguay y Uruguay) o `AM` (el resto de América).

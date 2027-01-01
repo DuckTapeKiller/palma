@@ -13,4 +13,5 @@ mkdir "$D/Plugin de Obsidian/palma"
 cp "$B/obsidian/"{main.js,manifest.json,styles.css} "$B/"{LICENSE,NOTICE} "$D/Plugin de Obsidian/palma/"
 cp "$B/terceros/harper/LICENSE" "$D/Plugin de Obsidian/palma/LICENSE-Harper.txt"
 cp "$B/datos/languagetool/COPYING.txt" "$D/Plugin de Obsidian/palma/LICENSE-LanguageTool.txt"
+cp "$B/datos/sinonimos-en/LICENSE-WordNet.md" "$D/Plugin de Obsidian/palma/LICENSE-WordNet.md"
 du -sh "$D"/*

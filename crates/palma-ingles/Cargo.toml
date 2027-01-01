@@ -12,6 +12,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 palma-core = { path = "../palma-core" }
 harper-core = { path = "../../terceros/harper/harper-core", default-features = false }
+harper-pos-utils = { path = "../../terceros/harper/harper-pos-utils", default-features = false }
 wasm-bindgen = "=0.2.131"
 
 [dev-dependencies]
