@@ -42,7 +42,7 @@ const TABLA: &[(Cabeza, &str, &str, &str, &str, bool)] = &[
     (Adjetivo, "seguro", "de", "a en con", "en", false),
     (Adjetivo, "lleno", "de", "", "con", false),
     (Adjetivo, "parecido similar semejante idéntico", "a", "", "de con", false),
-    (Adjetivo, "inferior superior fiel ajeno", "a", "", "con", false),
+    (Adjetivo, "inferior superior ajeno", "a", "", "con", false),
     (Adjetivo, "adicto alérgico inmune", "a", "de en con", "de con", false),
     (Adjetivo, "obligado dispuesto decidido condenado destinado acostumbrado", "a", "de en con", "", true),
     (Adjetivo, "contento satisfecho casado enfadado", "con", "", "a", true),
@@ -120,9 +120,9 @@ const AMPLIA: &[(Cabeza, &str, &str, &str, &str, bool)] = &[
     (Adjetivo, "fácil difícil sencillo complicado imposible agradable", "de", "en con", "", false),
     (Adjetivo, "responsable", "de", "en", "", false),
     (Adjetivo, "interesado experto", "en", "de con", "", false),
-    (Adjetivo, "parecido similar semejante idéntico ajeno adicto alérgico inmune propenso fiel cercano favorable proporcional próximo", "a", "", "de con", false),
+    (Adjetivo, "parecido similar semejante idéntico ajeno adicto alérgico inmune propenso cercano favorable proporcional próximo", "a", "", "de con", false),
     (Adjetivo, "equivalente contrario superior inferior anterior posterior paralelo resistente", "a", "", "con", false),
-    (Adjetivo, "leal", "a", "", "de", false),
+    (Adjetivo, "leal fiel", "a", "", "de", false),
     (Adjetivo, "compatible incompatible amable cariñoso enfadado casado relacionado generoso cruel disgustado comprometido obsesionado", "con", "", "a de", false),
     (Adjetivo, "contento", "con", "", "a", false),
     (Adjetivo, "satisfecho encantado estricto paciente respetuoso severo", "con", "", "a", false),
@@ -136,7 +136,7 @@ const AMPLIA: &[(Cabeza, &str, &str, &str, &str, bool)] = &[
     (Adjetivo, "preocupado", "por", "", "a", false),
     (Nombre, "posibilidad oportunidad intención obligación capacidad costumbre riesgo ocasión gana decisión privilegio deber lujo placer honor", "de", "a en con", "", false),
     (Nombre, "necesidad", "de", "a con", "", false),
-    (Nombre, "impresión suerte", "de", "en con", "", false),
+    (Nombre, "impresión", "de", "en con", "", false),
     (Nombre, "tendencia", "a", "de en", "", false),
     (Nombre, "permiso", "para", "a en", "", false),
     (Nombre, "adicción alergia odio", "a", "", "con en", false),
@@ -147,6 +147,69 @@ const AMPLIA: &[(Cabeza, &str, &str, &str, &str, bool)] = &[
     (Nombre, "interés", "en", "", "a", false),
     (Nombre, "predilección", "por", "", "a", false),
     (Nombre, "culpa", "de", "", "en", false),
+];
+
+/// Y más, también en dudoso: verbos, adjetivos y nombres menos corrientes, contados y cotejados igual.
+const COTEJO: &[(Cabeza, &str, &str, &str, &str, bool)] = &[
+    (Verbo, "instar exhortar retar incitar conminar abocar", "a", "de en con", "", false),
+    (Verbo, "eximir exonerar", "de", "a en con", "", false),
+    (Verbo, "cesar", "de", "a en", "", false),
+    (Verbo, "disuadir convencer", "de", "en con", "", false),
+    (Verbo, "perseverar titubear", "en", "a de con", "", false),
+    (Verbo, "vacilar", "en", "a", "", false),
+    (Verbo, "estribar radicar", "en", "a de", "", false),
+    (Verbo, "pugnar", "por", "a en de", "", false),
+    (Verbo, "abocar", "a", "", "de en", false),
+    (Verbo, "sucumbir aludir", "a", "", "de", false),
+    (Verbo, "supeditar", "a", "", "de en con", false),
+    (Verbo, "adolecer abominar", "de", "", "a en con", false),
+    (Verbo, "ahondar profundizar estribar", "en", "", "a de", false),
+    (Verbo, "radicar", "en", "", "a con", false),
+    (Verbo, "consistir", "en", "", "de", false),
+    (Verbo, "desembocar irrumpir prorrumpir", "en", "", "a", false),
+    (Verbo, "rivalizar congeniar empatizar comulgar colindar", "con", "", "a de", false),
+    (Verbo, "abogar", "por", "", "a", false),
+    (Pronominal, "ceñir circunscribir amoldar", "a", "de en con", "de en", false),
+    (Pronominal, "aficionar", "a", "de en con", "de en", false),
+    (Pronominal, "aclimatar supeditar", "a", "", "de en con", false),
+    (Pronominal, "resignar sobreponer", "a", "", "de en", false),
+    (Pronominal, "plegar rendir remontar", "a", "", "de", false),
+    (Pronominal, "cerciorar jactar vanagloriar ufanar preciar mofar desentender", "de", "a en con", "a en con", false),
+    (Pronominal, "desvincular retractar", "de", "", "a en con", false),
+    (Pronominal, "encaprichar cachondear pitorrear", "de", "", "a", false),
+    (Pronominal, "codear cartear", "con", "", "a de", false),
+    (Pronominal, "ensañar entrevistar", "con", "", "de", false),
+    (Pronominal, "adentrar embarcar zambullir ratificar reafirmar", "en", "", "a de", false),
+    (Pronominal, "enfrascar inmiscuir", "en", "", "a de con", false),
+    (Pronominal, "transformar fundamentar sumergir", "en", "", "a", false),
+    (Pronominal, "demorar", "en", "a de", "a de", false),
+    (Pronominal, "obstinar empecinar empeñar esmerar", "en", "", "a de", false),
+    (Pronominal, "afanar", "en", "a de", "", false),
+    (Pronominal, "desvivir", "por", "a de", "a de en", false),
+    (Pronominal, "regir", "por", "", "a de con", false),
+    (Adjetivo, "proclive reacio reticente", "a", "de en con", "", false),
+    (Adjetivo, "atribuible proclive reacio imputable achacable extrapolable perteneciente concerniente", "a", "", "de en con", false),
+    (Adjetivo, "inherente insensible vulnerable", "a", "", "con", false),
+    (Adjetivo, "oriundo carente", "de", "", "a en con", false),
+    (Adjetivo, "exento ávido susceptible sospechoso temeroso indigno", "de", "a en con", "", false),
+    (Adjetivo, "ávido conocedor", "de", "", "a en con", false),
+    (Adjetivo, "sediento originario", "de", "", "a con", false),
+    (Adjetivo, "temeroso", "de", "", "a en", false),
+    (Adjetivo, "partícipe indigno representativo", "de", "", "a con", false),
+    (Adjetivo, "procedente proveniente", "de", "", "a con", false),
+    (Adjetivo, "sinónimo", "de", "", "a", false),
+    (Adjetivo, "coherente consecuente condescendiente", "con", "", "a de", false),
+    (Adjetivo, "pionero", "en", "a de con", "", false),
+    (Adjetivo, "lento", "en", "a", "", false),
+    (Adjetivo, "apto", "para", "a de en con", "a", false),
+    (Adjetivo, "idóneo", "para", "a en", "a", false),
+    (Nombre, "intento deseo sensación tentación imposibilidad probabilidad manía vicio afán pretensión propósito hábito", "de", "a en", "", false),
+    (Nombre, "esperanza", "de", "a", "", false),
+    (Nombre, "negativa predisposición propensión", "a", "de en", "", false),
+    (Nombre, "reparo", "en", "de", "", false),
+    (Nombre, "inconveniente empacho", "en", "a", "", false),
+    (Nombre, "tardanza insistencia", "en", "a de", "", false),
+    (Nombre, "retraso", "en", "a", "", false),
 ];
 
 impl Lector<'_> {
@@ -167,7 +230,7 @@ impl Lector<'_> {
 
     /// «Ayudó a su madre en preparar la cena», «invitamos a los vecinos de cenar».
     fn a_alguien(&self, i: usize, j: usize) {
-        if !self.es(j, "a al") || !self.lema(i, "ayudar obligar invitar enseñar animar forzar") || !self.conjugado(i) {
+        if !self.es(j, "a al") || !self.lema(i, "ayudar obligar invitar enseñar animar forzar instar exhortar retar incitar conminar") || !self.conjugado(i) {
             return;
         }
         let k = if self.persona_propia(j + 1) { j + 2 } else if self.es(j, "al") { j + 2 } else { j + 3 };
@@ -189,26 +252,34 @@ impl Lector<'_> {
     /// Lo que no es la cosa de la que se habla, sino cuándo o cómo: «a los dos años», «de esa manera».
     fn cuando_o_como(&self, j: usize) -> bool {
         if self.mala(j, "en") {
-            return self.plazo(j + 1) || (j + 1..j + 4).find(|k| self.nombre(*k).is_some()).is_some_and(|k| self.es(k, "vida futuro actualidad mitad acto momento todo"));
+            return self.plazo(j + 1) || (j + 1..j + 4).find(|k| self.nombre(*k).is_some()).is_some_and(|k| self.es(k, "vida futuro actualidad mitad acto momento todo presencia aspecto"));
         }
         let n = (j + 1..j + 4).take_while(|k| self.x.palabra(*k)).find_map(|k| self.nombre(k).map(|n| (k, n.0)));
-        self.es(j + 1, "todo") && !self.es(j + 2, "el lo") || n.is_some_and(|(k, n)| en(&n, TIEMPO) && !en(&n, "curso viaje trimestre") || en(&n, "momento caso parte medida favor cambio través altura futuro actualidad mayoría práctica realidad extremo ocasiones absoluto acto todo vida ocasión costa calle función relación respecto menudo razón hora mano pie máximo mínimo par estilo ritmo igual resto paso fuerza gusto cargo nombre mediodía principios") || self.x.f.get(k.wrapping_sub(1)).is_some_and(|f| f.tipo == Tipo::Cifra))
+        self.es(j + 1, "todo") && !self.es(j + 2, "el lo") || n.is_some_and(|(k, n)| en(&n, TIEMPO) && !en(&n, "curso viaje trimestre") || en(&n, "momento caso parte medida favor cambio través altura futuro actualidad mayoría práctica realidad extremo ocasiones absoluto acto todo vida ocasión costa calle función relación respecto menudo razón hora mano pie máximo mínimo par estilo perfección espalda grito volante maravilla contacto nivel mínima distancia alrededor ritmo igual resto paso fuerza gusto cargo nombre mediodía principios") || self.x.f.get(k.wrapping_sub(1)).is_some_and(|f| f.tipo == Tipo::Cifra))
     }
 
     fn de_tabla(&self, i: usize, j: usize) {
         let inf = self.es_infinitivo(j + 1) && !self.es(j + 1, "poder deber placer alquiler amanecer anochecer atardecer parecer pesar cantar") || self.es(j + 1, "no") && self.es_infinitivo(j + 2);
         let junta = self.es(j, "al del");
+        // «Se embarcaron a las seis».
+        if self.es(j, "a") && self.es(j + 1, "la las") && self.es(j + 2, "una dos tres cuatro cinco seis siete ocho nueve diez once doce") && self.nombre(j + 3).is_none() {
+            return;
+        }
+        // «Desemboca al final», «se ciñe a lo largo».
+        if self.es(j, "al") && self.es(j + 1, "cabo final mismo menos fin lado") || self.es(j, "a") && self.es(j + 1, "lo") && self.es(j + 2, "largo mejor sumo más") {
+            return;
+        }
         // «Al llegar» dice cuándo; «a ver», «a veces», también.
         if inf && junta || self.es(j + 1, "ver veces saber juzgar partir correr") && self.es(j, "a") || self.es(j, "a") && self.es(j + 1, "no") && self.es(j + 2, "ser") || self.es(i, "ocasión ocasiones") && (1..4).any(|d| d <= i && self.es(i - d, "en")) {
             return;
         }
         let suelto = self.solo_nombre_detras(j + 1) && (self.lema(i, "especializar conformar matricular inscribir burlar basar centrar") || self.es(i, "experto experta expertos expertas adicto adicta adictos adictas alérgico alérgica alérgicos alérgicas")) || self.es(j + 1, "lo") && self.es(j + 2, "que") || self.es(j + 1, "muy bastante") && self.es(j + 2, "poco");
-        let suelto = suelto || self.es(i, "carecemos carecen carece disponemos disponen dispone dispongo prescindimos prescinden abusan abusa") && self.solo_nombre_detras(j + 1) || self.determinante(j + 1).is_some() && (self.es(j + 2, "mío mía tuyo tuya suyo suya míos mías tuyos tuyas suyos suyas") || self.x.llana(j + 2) && self.lee(j + 2).iter().any(|(_, e)| e.starts_with("NC")) && !self.es_verbo(j + 2));
-        let nom = !inf && (suelto || self.cosa(j + 1) || junta && self.nombre(j + 1).is_some()) && !self.cuando_o_como(j);
+        let suelto = suelto || self.solo_nombre_detras(j + 1) && (self.lema(i, "adolecer") && self.conjugado(i) || self.adjetivos(i).iter().any(|a| en(&a.0, "exento carente ávido sediento oriundo"))) || self.es(j + 1, "ello aquello") || self.es(j + 1, "el la los las") && self.es(j + 2, "otro otra otros otras demás") && self.x.acaba(j + 3) || self.es(j + 1, "dos tres cuatro cinco seis siete ocho varios varias muchos muchas") && self.nombre(j + 2).is_some() && self.lema(i, "consistir adolecer") || self.adjetivos(i).iter().any(|a| a.0 == "oriundo") && self.x.f.get(j + 1).is_some_and(|f| f.palabra() && empieza_mayuscula(&f.txt)) || self.es(i, "carecemos carecen carece disponemos disponen dispone dispongo prescindimos prescinden abusan abusa") && self.solo_nombre_detras(j + 1) || self.determinante(j + 1).is_some() && (self.es(j + 2, "mío mía tuyo tuya suyo suya míos mías tuyos tuyas suyos suyas") || self.x.llana(j + 2) && self.lee(j + 2).iter().any(|(_, e)| e.starts_with("NC")) && !self.es_verbo(j + 2));
+        let nom = !inf && (suelto || self.cosa(j + 1) || junta && self.nombre(j + 1).is_some()) && (!self.cuando_o_como(j) || self.lema(i, "remontar cerciorar"));
         if !inf && !nom {
             return;
         }
-        let verbo = !self.es(i, "enfrente uno una unos unas") && self.lee(i).iter().any(|(_, e)| e.starts_with('V')) && (self.conjugado(i) || self.lleva_pegado(i));
+        let verbo = !self.es(i, "enfrente adentro uno una unos unas") && self.lee(i).iter().any(|(_, e)| e.starts_with('V')) && (self.conjugado(i) || self.lleva_pegado(i));
         let grado = usize::from(i > 0 && (self.es(i - 1, GRADO) || self.es(i - 1, "nada")));
         let copula = i > grado && self.lema(i - 1 - grado, "ser estar parecer sentir quedar") && self.nombre(i - 1 - grado).is_none();
         let tras_nombre = grado == 0 && i > 1 && self.nombre(i - 1).is_some() && (self.determinante(i - 2).is_some() || self.cuantia(i - 2).is_some()) && !self.x.f[i - 1].es(",");
@@ -216,14 +287,14 @@ impl Lector<'_> {
         if !verbo && !(con_tener && self.nombre(i).is_some()) && !((copula || tras_nombre) && !self.adjetivos(i).is_empty()) {
             return;
         }
-        for (c, l, bien, mal_inf, mal_nom, firme) in TABLA.iter().chain(AMPLIA) {
+        for (c, l, bien, mal_inf, mal_nom, firme) in TABLA.iter().chain(AMPLIA).chain(COTEJO) {
             if !self.mala(j, if inf { mal_inf } else { mal_nom }) {
                 continue;
             }
             let es = match c {
                 Verbo => verbo && self.lema(i, l),
                 Pronominal => verbo && self.lema(i, l) && (!self.lleva_pegado(i) || self.reflexivo_pegado(i)) && (self.pronominal(i) && !self.es(i, "acerca") || i > 0 && self.es(i - 1, "me te se nos os") && self.pronominal(i) || self.reflexivo_pegado(i)),
-                Adjetivo => (copula || tras_nombre && inf || tras_nombre && en(l.split(' ').next().unwrap_or(l), "capaz adicto obligado")) && self.adjetivos(i).iter().any(|a| en(&a.0, l) || a.1 == "VM" && en(&self.masculino(i), l)),
+                Adjetivo => (copula || tras_nombre && inf || tras_nombre && en(l.split(' ').next().unwrap_or(l), "capaz adicto obligado atribuible oriundo procedente")) && self.adjetivos(i).iter().any(|a| en(&a.0, l) || a.1 == "VM" && en(&self.masculino(i), l)),
                 Nombre => con_tener && self.nombre(i).is_some_and(|n| en(&n.0, l)),
             };
             if !es {
@@ -235,7 +306,7 @@ impl Lector<'_> {
             return self.prep(*firme && (*c != Adjetivo || copula), j, bien, format!("Aquí va «{bien}»: «{} {bien}».", self.t(i)));
         }
         // «Está prohibido de fumar».
-        if inf && copula && self.es(i, "prohibido permitido obligatorio necesario imprescindible recomendable aconsejable") && self.es(j, "de") && self.verbos(i - 1 - grado).iter().any(|v| v.persona == '3' && v.numero == 'S') && !(0..i - 1 - grado).any(|k| self.nombre(k).is_some()) {
+        if inf && copula && self.es(i, "prohibido permitido obligatorio necesario imprescindible recomendable aconsejable inútil") && self.es(j, "de") && self.verbos(i - 1 - grado).iter().any(|v| v.persona == '3' && v.numero == 'S') && !(0..i - 1 - grado).any(|k| self.nombre(k).is_some()) {
             self.pon(true, i, j + 1, PATRON_GRAMATICA, "Aquí sobra «de».", &[self.t(i)]);
         }
         // «Necesito de hablar contigo».
@@ -254,7 +325,19 @@ impl Lector<'_> {
     /// Lo que se usa bien aunque lo parezca: «se dirigió con paso firme», «el acceso de la finca».
     fn raro(&self, i: usize, j: usize, c: Cabeza, inf: bool) -> bool {
         let sig = self.nombre(j + 1).or_else(|| self.nombre(j + 2));
-        if !inf && sig.as_ref().is_some_and(|n| en(&n.0, LUGAR) && !self.es(j, "con") || en(&n.0, "paso fuerza cuidado ojo cabeza cara sonrisa voz palabra gesto razón motivo idea intención ayuda coche tren moto avión llegada igual resto")) && self.es(j, "en con por a al") && c != Adjetivo {
+        if !inf && sig.as_ref().is_some_and(|n| en(&n.0, LUGAR) && !self.es(j, "con") || en(&n.0, "paso fuerza cuidado ojo cabeza cara sonrisa voz palabra gesto razón motivo idea intención ayuda coche tren moto avión llegada igual resto")) && self.es(j, "en con por a al") && c != Adjetivo && !self.lema(i, "comulgar") {
+            return true;
+        }
+        // «Hombre que se precie», «esmerarte de una vez», «se codean de tú a tú», «puso todo su afán en ayudar», «la dieta idónea a seguir».
+        if self.es(i, "precie precien") || self.es(j, "de") && (self.es(j + 1, "tu tú") || self.es(j + 1, "una") && (j + 2..j + 4).any(|k| self.es(k, "vez"))) || self.es(i, "afán") && (1..6).any(|d| d <= i && self.lema(i - d, "poner")) || c == Adjetivo && self.es(j, "a") && self.es(j + 1, "seguir tener") || self.es(j, "a") && self.es(j + 1, "no") && self.es(j + 2, "poder") || self.es(i, "inconveniente inconvenientes") && !(1..6).any(|d| d <= i && self.es(i - d, "no ningún sin")) {
+            return true;
+        }
+        // «Se embarcaron a América».
+        if self.lema(i, "embarcar") && self.x.f.get(j + 1).is_some_and(|f| empieza_mayuscula(&f.txt)) {
+            return true;
+        }
+        // «Se alían para transformar al mundo»: ese «se» es del otro verbo.
+        if c == Pronominal && self.es_infinitivo(i) && !self.lleva_pegado(i) && self.es(i - 1, "para por sin de") {
             return true;
         }
         // «Estoy seguro en mi casa», «el cuerpo se conforma de células».

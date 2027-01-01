@@ -249,7 +249,7 @@ impl Lector<'_> {
         }
         // «La enredaderas», «una hamburguesas».
         if n == 'P' && dn == 'S' {
-            if g == dg && lema != w && w.ends_with(['s']) && !w.ends_with("ces") && self.p.lee_palabra(&lema).iter().any(|(_, e)| e.starts_with("NC")) && w.starts_with(&lema[..lema.len().min(4)]) && lema.ends_with(['a', 'n']) {
+            if g == dg && lema != w && w.ends_with(['s']) && !w.ends_with("ces") && self.p.lee_palabra(&lema).iter().any(|(_, e)| e.starts_with("NC")) && w.chars().zip(lema.chars()).take(4).all(|(a, b)| a == b) && lema.ends_with(['a', 'n']) {
                 self.pon(true, i, j + 1, ARTICULO, "El artículo y el nombre no concuerdan en número.", &[&format!("{} {w}", pos('P'))]);
             }
             return;

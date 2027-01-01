@@ -10,7 +10,8 @@ const INFINITIVO: &[(&str, bool, &str, &str)] = &[
     ("encargar olvidar acordar arrepentir cansar ocupar abstener avergonzar jactar privar", true, "de", "en"),
     ("pensar consistir tardar insistir", false, "en", "de"),
     ("empeñar esforzar obstinar interesar centrar", true, "en", "con"),
-    ("soñar amenazar", false, "con", ""),
+    ("soñar", false, "con", "en"),
+    ("amenazar", false, "con", ""),
     ("conformar contentar", true, "con", ""),
 ];
 /// Con un nombre o un pronombre: las que no van, la que va, si es seguro.
@@ -147,7 +148,7 @@ impl Lector<'_> {
         const MES: &str = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre";
         if self.es(i, "en") && self.es(j, "el") && i > 0 {
             let fecha = self.lema(i - 1, "ser") && self.es(j + 2, "de") && self.es(j + 3, MES);
-            let dia = self.es(j + 1, "lunes martes miércoles jueves viernes sábado domingo") && self.x.acaba(j + 2) && self.lema(i - 1, "ver quedar llegar venir ir salir volver empezar");
+            let dia = self.es(j + 1, "lunes martes miércoles jueves viernes sábado domingo") && (self.x.acaba(j + 2) || self.es(j + 2, "por")) && self.lema(i - 1, "ver quedar llegar venir ir salir volver empezar");
             if fecha || dia {
                 self.pon(true, i, j + 1, PATRON_GRAMATICA, "El día va sin «en».", &["el"]);
             }

@@ -13,6 +13,7 @@ use std::rc::Rc;
 mod casos;
 mod epoca;
 mod lejos;
+mod libro;
 mod lleva;
 mod mas;
 mod rige;
@@ -173,6 +174,7 @@ pub fn frase(x: &Frase, p: &Patrones, m: &Memoria, fondo: bool, fijas: &mut Vec<
         l.usos(i);
         l.de_verbos(i);
         l.lleva(i);
+        l.libro(i);
         l.epoca(i);
         l.lejos(i);
     }
@@ -1227,7 +1229,7 @@ impl Lector<'_> {
         // «Vi Juan en la plaza»: solo cuando el verbo ya dice que quien ve soy yo.
         if self.es_verbo(i) && self.persona_propia(j) && !(i > 0 && self.es(i - 1, "me te se nos os lo la le")) {
             let v = self.verbos(i);
-            if v.iter().any(|v| en(&v.lema, "ver conocer llamar visitar ayudar invitar saludar encontrar buscar esperar querer acompañar")) && v.iter().all(|v| v.modo == 'I' && (v.persona != '3')) {
+            if v.iter().any(|v| en(&v.lema, "ver conocer llamar visitar ayudar invitar saludar encontrar buscar esperar querer acompañar")) && v.iter().all(|v| v.modo == 'I' && (v.persona != '3')) && !(self.lema(i, "visitar conocer ver") && self.p.lee_palabra(&self.x.f[j].txt).iter().any(|(_, e)| e.starts_with("NP") && e.contains('G'))) {
                 self.pon(false, i, j + 1, PATRON_GRAMATICA, "Delante de una persona, este verbo lleva «a».", &[&format!("{} a {}", self.t(i), self.x.f[j].txt)]);
             }
         }
@@ -1239,7 +1241,7 @@ impl Lector<'_> {
     fn verbo_de(&self, i: usize) -> Option<usize> {
         let mut j = i;
         let salta = |mut j: usize| {
-            while self.es(j, CLITICOS) && !(self.es(j, "la los las") && self.nombre(j + 1).is_some() && !self.es_verbo(j + 1)) || self.es(j, "ya nunca siempre también hoy mañana aquí todos todo") {
+            while self.es(j, CLITICOS) && !(self.es(j, "la los las") && self.nombre(j + 1).is_some() && !self.es_verbo(j + 1)) || self.es(j, "ya nunca siempre también hoy mañana aquí todos todo encima") {
                 j += 1;
             }
             j

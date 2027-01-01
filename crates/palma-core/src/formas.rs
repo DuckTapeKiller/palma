@@ -158,6 +158,9 @@ volt, volts, ampere, amperes > voltio, voltios, amperio, amperios
 
 /// Expresiones enteras.
 const EXPRESIONES: &str = "
+durante que > mientras
+desde hace que > desde que
+independientemente que > independientemente de que
 parqué > parqué
 a cappella > a capela
 a capella > a capela

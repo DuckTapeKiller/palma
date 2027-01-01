@@ -953,3 +953,53 @@ fn verbos_del_manual() {
         assert_eq!(pares_a_fondo(&l, t, false), bien, "{t}");
     }
 }
+
+/// La tabla larga de preposiciones y los usos que no caben en una tabla.
+#[test]
+fn preposiciones_de_la_tabla_larga() {
+    let Some(l) = palma() else { return };
+    for (t, bien) in [
+        ("El plan adolece a un defecto grave.", "a>de?"),
+        ("Se adentraron al bosque sin linterna.", "al>en el?"),
+        ("El río desemboca al mar.", "al>en el?"),
+        ("No vacilaron a saltar.", "a>en?"),
+        ("Mi abuelo es oriundo en Galicia.", "en>de?"),
+        ("El director es reacio de hablar con la prensa.", "de>a?"),
+        ("Su actitud es coherente a sus ideas.", "a>con?"),
+        ("Fracasó el intento en rescatarlos.", "en>de?"),
+        ("Busco un alimento rico de proteínas.", "de>en?"),
+        ("Somos conscientes que queda poco tiempo.", "que>de que"),
+        ("Cené a las nueve en la noche.", "en>de"),
+        ("Trajo bombones para mi madre y mí.", "mí>para mí"),
+        ("Entre mí y mi primo pintamos la casa.", "mí y mi primo>mi primo y yo"),
+        ("Éramos cerca cincuenta invitados.", "cerca>cerca de"),
+        ("Dejé el coche al lado la iglesia.", "lado>lado de?"),
+        ("No vimos nadie en la calle.", "vimos>vimos a"),
+        // Lo que se parece y está bien.
+        ("Se embarcaron a las seis de la tarde.", ""),
+        ("Ahí desemboca al cabo de muchos años la historia.", ""),
+        ("Es el hombre más rico de España.", ""),
+        ("Es más consciente que nunca de sus límites.", ""),
+        ("Es una marca que no conoce nadie.", ""),
+        ("Está cerca el verano.", ""),
+        ("Su familia se embarcó a América en otoño.", ""),
+        ("Es un ser consciente que lo comprende todo.", ""),
+        ("Llevo encima una carta.", ""),
+        ("Puso todo su afán en ayudarnos.", ""),
+        ("Visitamos Toledo en primavera.", ""),
+        ("No logro empatizar con ese personaje.", ""),
+        ("No quiero que encima la gente se ría.", ""),
+        ("No comió más que la mitad.", ""),
+    ] {
+        assert_eq!(pares_a_fondo(&l, t, false), bien, "{t}");
+    }
+}
+
+/// Un plural con tilde en la cuarta letra detrás de un singular cortaba la palabra por medio de la «á» y paraba el motor.
+#[test]
+fn las_tildes_no_paran_el_motor() {
+    let Some(l) = palma() else { return };
+    for t in ["Recitaban uno a otro parágrafos.", "Un parágrafos muy largo.", "El murciélagos del granero.", "Otro teléfonos en la mesa."] {
+        l.revisa_a_fondo(t, false);
+    }
+}

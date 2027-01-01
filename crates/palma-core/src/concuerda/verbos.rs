@@ -115,7 +115,7 @@ impl Lector<'_> {
             return self.pon(true, j, j + 1, PEGADAS, "Son dos palabras.", &["entre líneas"]);
         }
         // «Lo nombraron como director»: el cargo va sin «como».
-        if self.lema(i, "nombrar elegir designar proclamar") && self.es(j, "como") && self.nombre(j + 1).is_some_and(|n| en(&n.0, CARGOS)) && !self.es(j + 2, "más menos") {
+        if self.lema(i, "nombrar elegir designar proclamar") && self.es(j, "como") && self.nombre(j + 1).is_some_and(|n| en(&n.0, CARGOS)) && !self.es(j + 2, "más menos") && !self.es(i, "electo electa electos electas") {
             return self.pon(false, i, j + 1, PATRON_GRAMATICA, "El cargo va sin «como».", &[w]);
         }
         // «La ley atenta a los derechos de todos»: «atenta» también es «que atiende».
@@ -182,4 +182,4 @@ impl Lector<'_> {
         }
     }
 }
-const CARGOS: &str = "director directora presidente presidenta ministro ministra consejero consejera secretario secretaria alcalde alcaldesa rector rectora jefe jefa portavoz embajador embajadora capitán capitana delegado delegada coordinador coordinadora entrenador entrenadora candidato candidata gerente decano decana tesorero tesorera vicepresidente vicepresidenta gobernador gobernadora obispo juez jueza rey reina";
+const CARGOS: &str = "miembro director directora presidente presidenta ministro ministra consejero consejera secretario secretaria alcalde alcaldesa rector rectora jefe jefa portavoz embajador embajadora capitán capitana delegado delegada coordinador coordinadora entrenador entrenadora candidato candidata gerente decano decana tesorero tesorera vicepresidente vicepresidenta gobernador gobernadora obispo juez jueza rey reina";

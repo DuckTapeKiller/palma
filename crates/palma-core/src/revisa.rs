@@ -782,6 +782,8 @@ impl Palma {
             (e, b) if e.ends_with('o') && b.ends_with('ó') && u.en > 1 && (1..4).any(|d| u.en >= d && matches!(x.t(u.en - d), "espera" | "espérate" | "esperad" | "espere")) => return,
             // «Practico yoga», «Trabajo en Lima»: al empezar, tanto puede hablar uno de sí mismo como de otro.
             (e, b) if ant.is_empty() && e.ends_with('o') && b.ends_with('ó') => 1.5,
+            // «No logro dormir»: igual que al empezar.
+            (e, b) if ant == "no" && u.en == 1 && e.ends_with('o') && b.ends_with('ó') && ["ar", "er", "ir"].iter().any(|f| sig.ends_with(f)) => return,
             // «Se calló» y «se cayó», «ay de mí»: valen las dos.
             ("calló", _) if ant == "se" && !matches!(sig, "de" | "al" | "del" | "por" | "en") => return,
             ("ay", _) if sig == "de" => return,

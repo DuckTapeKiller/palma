@@ -1,0 +1,53 @@
+# Verbos
+El testigo se retractó con su declaración. | El testigo se retractó de su declaración.
+Nos ceñimos en el guion. | Nos ceñimos al guion.
+El castillo se remonta en el siglo XII. | El castillo se remonta al siglo XII.
+Se aficionó en los caballos. | Se aficionó a los caballos.
+La empresa no se amolda de los tiempos. | La empresa no se amolda a los tiempos.
+Nadie la convenció en quedarse. | Nadie la convenció de quedarse.
+El informe adolece en rigor. | El informe adolece de rigor.
+Se vanagloria en sus medallas. | Se vanagloria de sus medallas.
+Se mofaban en los nuevos. | Se mofaban de los nuevos.
+Nos desentendimos a los gastos. | Nos desentendimos de los gastos.
+El curso consta con dos partes. | El curso consta de dos partes.
+Se adentró a la selva. | Se adentró en la selva.
+No te inmiscuyas a mi vida. | No te inmiscuyas en mi vida.
+El acierto estriba a la sencillez del plan. | El acierto estriba en la sencillez del plan.
+El agua se transformó a hielo. | El agua se transformó en hielo.
+No vacilaron de ayudarnos. | No vacilaron en ayudarnos.
+El calor se ensañó a la ciudad. | El calor se ensañó con la ciudad.
+No comulga de las ideas del partido. | No comulga con las ideas del partido.
+El juez abogó a una solución pactada. | El juez abogó por una solución pactada.
+El club se rige de normas antiguas. | El club se rige por normas antiguas.
+# Adjetivos y nombres
+Las becas están exentas en impuestos. | Las becas están exentas de impuestos.
+Sus padres son oriundos en Cuenca. | Sus padres son oriundos de Cuenca.
+El error es achacable con el sistema. | El error es achacable al sistema.
+Mi tía es reacia de viajar. | Mi tía es reacia a viajar.
+El niño es propenso en resfriarse. | El niño es propenso a resfriarse.
+Es un plato rico de hierro. | Es un plato rico en hierro.
+La explicación es coherente a los hechos. | La explicación es coherente con los hechos.
+Son gente ávida en noticias. | Son gente ávida de noticias.
+Fue lenta a decidirse. | Fue lenta en decidirse.
+El intento a cruzar el río fracasó. | El intento de cruzar el río fracasó.
+Sentía el deseo en llorar. | Sentía el deseo de llorar.
+No tuvieron reparo a decírselo. | No tuvieron reparo en decírselo.
+Tiene la manía a morderse las uñas. | Tiene la manía de morderse las uñas.
+Le sorprendió la negativa de firmar. | Le sorprendió la negativa a firmar.
+# Lo demás
+Procuró de no hacer ruido. | Procuró no hacer ruido.
+Lograron de escapar. | Lograron escapar.
+Es difícil de creer que lo hiciera solo. | Es difícil creer que lo hiciera solo.
+Tenía la impresión que nos mentían. | Tenía la impresión de que nos mentían.
+Vive con el temor que lo descubran. | Vive con el temor de que lo descubran.
+Nos vemos en el sábado. | Nos vemos el sábado.
+Se levanta a las cinco en la mañana. | Se levanta a las cinco de la mañana.
+Hizo café para Luis y mí. | Hizo café para Luis y para mí.
+Se olvidaron de Ana y ti. | Se olvidaron de Ana y de ti.
+La llave está encima la nevera. | La llave está encima de la nevera.
+Vivo cerca el mercado. | Vivo cerca del mercado.
+Vinieron cerca doscientas personas. | Vinieron cerca de doscientas personas.
+Gastó más que la mitad del sueldo. | Gastó más de la mitad del sueldo.
+Viajamos por avión a Lisboa. | Viajamos en avión a Lisboa.
+No quiero ver nadie hoy. | No quiero ver a nadie hoy.
+Visitamos Pedro en el hospital. | Visitamos a Pedro en el hospital.
