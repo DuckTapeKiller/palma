@@ -1127,3 +1127,18 @@ fn punto_final() {
         assert_eq!(pares_a_fondo(&l, t, true), bien, "{t}");
     }
 }
+
+/// Preguntas indirectas en una lista, con el verbo lejos o en la frase de antes: sus tildes están bien.
+#[test]
+fn preguntas_en_lista() {
+    let (Some(mut l), Some(p)) = (palma(), patrones()) else { return };
+    l.completa(p);
+    for (t, bien) in [
+        ("Su origen africano concreto, su edad exacta, quién lo castró ni cuándo, si fue decisión de un amo, de un tratante o de la iglesia. Tampoco cómo sonaba su música.", ""),
+        ("No sabemos su edad exacta, quién lo castró ni cuándo.", ""),
+        ("Tampoco dónde vivía ni por qué se marchó.", ""),
+        ("Cuándo vayas a Madrid, avísame.", "Cuándo>Cuando"),
+    ] {
+        assert_eq!(pares_a_fondo(&l, t, false), bien, "{t}");
+    }
+}

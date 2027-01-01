@@ -761,7 +761,10 @@ impl Palma {
         let ventaja = p[mejor] - p[esc];
         let igual = sin_tilde(bien) == sin_tilde(&u.escrita);
         let (ant, sig) = (u.en.checked_sub(1).map_or("", |i| x.t(i)), x.t(u.en + u.ancho));
+        const INTERROGA: [&str; 13] = ["qué", "quién", "quiénes", "cómo", "cuándo", "dónde", "cuál", "cuáles", "cuánto", "cuánta", "cuántos", "cuántas", "por qué"];
         let dos = match (u.escrita.as_str(), bien.as_str()) {
+            // «…quién lo castró ni cuándo, si fue decisión de un amo»: otra pregunta de la misma lista.
+            ("si", "sí") if self.fondo.get() && matches!(ant, "," | ";" | "ni" | "y" | "o" | "tampoco") && (0..u.en).any(|k| INTERROGA.contains(&x.t(k))) && x.palabra(u.en + 1) => return,
             // «Rió» se escribía así hasta 2010 y nada tiene que ver con los ríos.
             _ if matches!(x.t(u.en), "rió" | "lió" | "fió" | "crió" | "guió" | "pió" | "huí" | "guié" | "lié" | "crié") => return,
             // «Él» con tilde solo se discute delante de una palabra que pudiera ser su nombre.
@@ -820,7 +823,6 @@ impl Palma {
         };
         // «Tan bien», «por que»: quien escribe dos palabras rara vez quería una.
         let suelta = dos + if u.escrita.contains(' ') && !bien.contains(' ') { 2.0 } else { 0.0 };
-        const INTERROGA: [&str; 13] = ["qué", "quién", "quiénes", "cómo", "cuándo", "dónde", "cuál", "cuáles", "cuánto", "cuánta", "cuántos", "cuántas", "por qué"];
         let interroga = if INTERROGA.contains(&u.escrita.as_str()) { 2.0 } else { 0.0 };
         let (umbral, regla, mensaje) = if !igual {
             (m.umbrales[2] + suelta + interroga, PARECIDA, format!("Suenan igual, pero por la frase aquí parece que va «{bien}»."))
@@ -831,8 +833,8 @@ impl Palma {
             // Nadie pone por descuido la tilde de «entré» o «tardó».
             (m.umbrales[1] + interroga + if u.escrita.ends_with(['é', 'ó']) && u.ancho == 1 && u.escrita.chars().count() > 3 { 1.5 } else { 0.0 }, TILDE_CONTEXTO, r)
         };
-        // A fondo basta con que gane por algo, y se dice que es dudoso.
-        let umbral = if self.fondo.get() && !(u.escrita.ends_with(['é', 'ó']) && u.ancho == 1 && u.escrita.chars().count() > 3) { umbral.min(if igual && !lleva_tilde(&u.escrita) { 0.4 } else { 1.5 }) } else { umbral };
+        // A fondo basta con que gane por algo, y se dice que es dudoso. La tilde de «quién» o «cuándo» casi nadie la pone por descuido: ahí se exige lo mismo que al escribir.
+        let umbral = if self.fondo.get() && interroga == 0.0 && !(u.escrita.ends_with(['é', 'ó']) && u.ancho == 1 && u.escrita.chars().count() > 3) { umbral.min(if igual && !lleva_tilde(&u.escrita) { 0.4 } else { 1.5 }) } else { umbral };
         if ventaja > umbral {
             o.push(Hallazgo { ini, fin, regla, mensaje, propuestas: vec![caja(bien)] });
         }
