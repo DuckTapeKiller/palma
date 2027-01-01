@@ -17,12 +17,6 @@ For Chrome, Firefox and Obsidian.
 <br>
 
 <p align="center">
-<a href="imagenes/palma.mp4"><img src="imagenes/video.png" width="820" alt="Watch the video about Palma: 45 seconds, with sound"></a>
-<br>
-<a href="imagenes/palma.mp4">Watch the video</a> (45 seconds, with sound)
-</p>
-
-<p align="center">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="imagenes/card-es-dark.png">
 <img width="410" src="imagenes/card-es-light.png" alt="Palma suggests hablé for hable in a Spanish sentence, and explains why in Spanish">
@@ -80,7 +74,7 @@ The plugin also gives synonyms, in Spanish and in English. Right-click a word an
 
 <img src="imagenes/synonyms.png" alt="The synonyms of the Spanish word canción and of the English word walked, grouped by meaning">
 
-The plugin has [its own repository](https://github.com/DuckTapeKiller/palma-obsidian), filled from this one. Synonyms arrive there with version 1.0.2.
+The plugin has [its own repository](https://github.com/DuckTapeKiller/palma-obsidian), filled from this one.
 
 ## Install
 

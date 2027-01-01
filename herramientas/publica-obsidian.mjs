@@ -80,7 +80,7 @@ pon('motor/reglas.json', `${JSON.stringify(JSON.parse(reglas()), null, 2)}\n`);
 
 for (const f of ['manifest.json', 'styles.css', 'tsconfig.json', 'eslint.config.mjs', 'stylelint.config.mjs', 'package-lock.json']) copia(`obsidian/${f}`, f);
 pon('package.json', cambia(lee('obsidian/package.json'), 'node ../herramientas/obsidian.mjs', 'node construye.mjs'));
-for (const f of ['LICENSE', 'NOTICE', ...['palma.svg', 'video.png', 'obsidian.png', 'synonyms.png', 'obsidian-settings-light.png', 'obsidian-settings-dark.png'].map((x) => `imagenes/${x}`)]) copia(f, f);
+for (const f of ['LICENSE', 'NOTICE', ...['palma.svg', 'obsidian.png', 'synonyms.png', 'obsidian-settings-light.png', 'obsidian-settings-dark.png'].map((x) => `imagenes/${x}`)]) copia(f, f);
 copia('terceros/harper/LICENSE', 'licencias/LICENSE-Harper.txt');
 copia('datos/languagetool/COPYING.txt', 'licencias/LICENSE-LanguageTool.txt');
 copia('datos/sinonimos-en/LICENSE-WordNet.md', 'licencias/LICENSE-WordNet.md');
