@@ -17,6 +17,7 @@ mod lleva;
 mod mas;
 mod rige;
 mod usos;
+mod verbos;
 
 /// Las formas de cada lema que ya se han buscado.
 pub type Memoria = RefCell<HashMap<String, Rc<Vec<(String, String)>>>>;
@@ -170,6 +171,7 @@ pub fn frase(x: &Frase, p: &Patrones, m: &Memoria, fondo: bool, fijas: &mut Vec<
         l.futuro(i);
         l.sueltas(i);
         l.usos(i);
+        l.de_verbos(i);
         l.lleva(i);
         l.epoca(i);
         l.lejos(i);

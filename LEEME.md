@@ -6,7 +6,7 @@ Corrector de español y de inglés, que reconoce por su cuenta en qué lengua es
 
 | Carpeta | Qué hay |
 | --- | --- |
-| `crates/palma-core` | El motor de español, en Rust, que también decide la lengua de cada frase (`idioma.rs`). Las comillas están en `comillas.rs`; la concordancia, los tiempos del verbo, *le/les* y las preposiciones que miran la frase entera, en `concuerda.rs`, y otras normas, en `norma.rs` |
+| `crates/palma-core` | El motor de español, en Rust, que también decide la lengua de cada frase (`idioma.rs`). Las comillas están en `comillas.rs`; la concordancia, los tiempos del verbo, *le/les* y las preposiciones que miran la frase entera, en `concuerda.rs` y su carpeta; las formas recomendadas y los lugares, en `formas.rs`; palabras correctas que faltaban en el diccionario, en `vocabulario.rs`, y otras normas, en `norma.rs` |
 | `pruebas` | Frases con faltas y su corrección, para medir las reglas de español, y los informes. Las de control no se usan para ajustar |
 | `crates/palma-ingles` | El inglés: junta lo que encuentran Harper, LanguageTool (`reglas.rs`) y las reglas para mensajes (`informal.rs`), y decide qué se enseña. Va en un módulo aparte, que solo se carga si aparece inglés |
 | `terceros/harper` | Harper 3.5.0, sin cambios |

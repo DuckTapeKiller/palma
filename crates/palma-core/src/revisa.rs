@@ -209,7 +209,7 @@ impl Palma {
         let mut o = vec![];
         let mut ing = vec![];
         for (p, f) in ps.iter().zip(&fs) {
-            let clave = (p.letras.iter().collect::<String>(), u16::from(cos.cubo) | if lengua { 128 } else { 0 } | if vosea { 32 } else { 0 } | if mezcla { 256 } else { 0 }, tira, self.fondo.get());
+            let clave = (p.huella(), u16::from(cos.cubo) | if lengua { 128 } else { 0 } | if vosea { 32 } else { 0 } | if mezcla { 256 } else { 0 }, tira, self.fondo.get());
             let ya = self.parrafos.borrow_mut().get_mut(&clave).map(|x| {
                 x.1 = vuelta;
                 x.0.clone()
@@ -517,7 +517,7 @@ impl Palma {
             if muda[r.clone()].iter().all(|m| *m) {
                 continue;
             }
-            self.frase(&f[r.clone()], &muda[r.clone()], cos, &mut o);
+            self.frase(p, &f[r.clone()], &muda[r.clone()], cos, &mut o);
         }
         o.extend(reglas::puntuacion(&p.letras, f, &muda));
         norma::signos(&p.letras, f, &muda, &fr, &mut o);
@@ -664,10 +664,14 @@ impl Palma {
         })
     }
 
-    fn frase(&self, f: &[Ficha], muda: &[bool], cos: Costumbre, o: &mut Vec<Hallazgo>) {
+    fn frase(&self, p: &Parrafo, f: &[Ficha], muda: &[bool], cos: Costumbre, o: &mut Vec<Hallazgo>) {
         let lx = &self.datos.lexico;
         let b: Vec<String> = f.iter().map(|x| x.txt.to_lowercase()).collect();
         let x = Frase { lx, f, b, muda: muda.to_vec() };
+        // Las formas recomendadas mandan sobre lo demás; las dudosas, solo donde nadie dice nada.
+        let mut formas = crate::formas::mira(&x, |w| self.ajustes.propias.contains(w));
+        formas.retain(|h| (h.firme || self.fondo.get()) && !self.ajustes.apagadas.contains(h.aviso.regla) && !(h.cruda && p.en_cursiva(h.aviso.ini)));
+        let (firmes, dudosas): (Vec<_>, Vec<_>) = formas.into_iter().partition(|h| h.firme);
         let mut fijas = reglas::frase(&x);
         // Las que necesitan saber de qué palabra viene cada forma. Donde dicen algo, mandan.
         let mut mias = vec![];
@@ -701,14 +705,24 @@ impl Palma {
         }
         o.extend(fijas);
         if !grita && let Some(n) = &self.datos.nombres {
-            n.frase(self.fondo.get(), lx, f, muda, |w| self.ajustes.propias.contains(w), o);
+            n.frase(self.fondo.get(), lx, f, muda, |w| self.ajustes.propias.contains(w) || crate::vocabulario::sabida(w), o);
         }
         if !grita && let Some(p) = &self.patrones {
             o.extend(p.frase(f, muda, |h| {
+                for w in &mut h.propuestas {
+                    dobla_erre(lx, w);
+                }
                 h.propuestas.retain(|w| self.existe(p, w));
                 !h.propuestas.is_empty() && !self.ajustes.apagadas.contains(h.regla) && !pisa(h)
             }));
         }
+        let libre = |h: &Hallazgo, l: &[Hallazgo]| !l.iter().any(|m| m.ini < h.fin && h.ini < m.fin);
+        let firmes: Vec<Hallazgo> = firmes.into_iter().map(|h| h.aviso).collect();
+        o.retain(|h| libre(h, &firmes));
+        o.extend(firmes.into_iter().filter(|h| !h.propuestas.is_empty()));
+        o.retain(|h| !h.propuestas.is_empty() || !dudosas.iter().any(|d| d.aviso.ini == h.ini && d.aviso.fin == h.fin));
+        let dudosas: Vec<Hallazgo> = dudosas.into_iter().map(|h| h.aviso).filter(|h| libre(h, o)).collect();
+        o.extend(dudosas);
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -829,7 +843,7 @@ impl Palma {
         if matches!(b, "della" | "dello" | "delle" | "degli" | "dei" | "der" | "den" | "queen" | "mater") {
             return;
         }
-        if self.ajustes.variedad.admite(b) {
+        if self.ajustes.variedad.admite(b) || crate::vocabulario::sabida(b) {
             return;
         }
         let hay = lx.busca(b);
@@ -1062,6 +1076,15 @@ fn entre_comillas(x: &Frase, i: usize) -> bool {
     i > 0 && matches!(x.f[i - 1].txt.as_str(), "«" | "“" | "‘" | "\"" | "'" | "(" | "/" | "⟨" | "[")
 }
 
+/// «Pro ruso» junto es «prorruso»: entre vocales la erre se dobla.
+fn dobla_erre(lx: &Lexico, w: &mut String) {
+    let b = w.to_lowercase();
+    let corte = ["pro", "anti", "auto", "contra", "semi", "ultra", "neo", "multi", "mini", "micro", "extra", "infra", "pre"].iter().find(|p| b.strip_prefix(**p).is_some_and(|r| r.len() > 4 && r.starts_with('r') && !r.starts_with("rr") && lx.busca(r).is_some()));
+    if let Some(p) = corte && lx.busca(&b).is_none_or(|e| e.frec == 0) {
+        w.insert(p.len(), 'r');
+    }
+}
+
 /// Risas y letras alargadas: jajaja, holaaa, siii.
 fn estirada(b: &str) -> bool {
     let c: Vec<char> = b.chars().collect();
@@ -1070,6 +1093,9 @@ fn estirada(b: &str) -> bool {
 
 /// Palabras bien formadas que ningún diccionario enumera: casitas, buenísimo, superbién, antigripal.
 fn derivada(lx: &Lexico, b: &str) -> bool {
+    if crate::vocabulario::sabida(b) {
+        return true;
+    }
     let buena = |w: &str| lx.busca(w).is_some_and(|e| matches!(e.origen, Origen::Diccionario | Origen::Unimorph));
     let con = |r: &str, f: &[&str]| f.iter().any(|x| buena(&format!("{r}{x}")));
     if let Some(r) = b.strip_suffix("mente") && buena(r) {

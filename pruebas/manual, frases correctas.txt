@@ -1,0 +1,84 @@
+# Las dos formas valen
+El alvéolo y el alveolo son lo mismo. | El alvéolo y el alveolo son lo mismo.
+Tiene el carnet nuevo y el carné viejo. | Tiene el carnet nuevo y el carné viejo.
+Un biznieto suyo vive aquí. | Un biznieto suyo vive aquí.
+Comimos ceviche en Lima. | Comimos ceviche en Lima.
+Le gusta el folklore de su tierra. | Le gusta el folklore de su tierra.
+Lleva un kimono azul. | Lleva un kimono azul.
+Hay un kiosco en la plaza. | Hay un kiosco en la plaza.
+Tiene eczema en las manos. | Tiene eczema en las manos.
+Ganó una olimpíada de matemáticas. | Ganó una olimpíada de matemáticas.
+Es un neoyorkino muy simpático. | Es un neoyorkino muy simpático.
+Jugaron al póquer toda la noche. | Jugaron al póquer toda la noche.
+Viajó a Rumanía y a Mali. | Viajó a Rumanía y a Mali.
+Mi sobrina ya sabe hacer pudin. | Mi sobrina ya sabe hacer pudin.
+Tal vez venga mañana. | Tal vez venga mañana.
+Vio un zíngaro con una guitarra. | Vio un zíngaro con una guitarra.
+Es una tubería de zinc. | Es una tubería de zinc.
+Llegó antes de que amaneciera. | Llegó antes de que amaneciera.
+Llegó antes que amaneciera. | Llegó antes que amaneciera.
+La mayoría de los vecinos se quejaron. | La mayoría de los vecinos se quejaron.
+El debut fue un éxito. | El debut fue un éxito.
+Se entrenó todo el día. | Se entrenó todo el día.
+Entrenó todo el día. | Entrenó todo el día.
+Tiene hemiplejia desde joven. | Tiene hemiplejia desde joven.
+Es un producto muy sostenible. | Es un producto muy sostenible.
+# Parecen el error y no lo son
+Las entrelíneas del manuscrito están borradas. | Las entrelíneas del manuscrito están borradas.
+El uso horario del gimnasio ha cambiado. | El uso horario del gimnasio ha cambiado.
+Sus paisanos lo recibieron con aplausos. | Sus paisanos lo recibieron con aplausos.
+Iba con una paisana de su pueblo. | Iba con una paisana de su pueblo.
+Los ladrones irrumpieron en la casa. | Los ladrones irrumpieron en la casa.
+La policía irrumpió en el local. | La policía irrumpió en el local.
+Cayó en la vía de servicio. | Cayó en la vía de servicio.
+Estamos en la vía de la izquierda. | Estamos en la vía de la izquierda.
+El ejército infligió una derrota al enemigo. | El ejército infligió una derrota al enemigo.
+Infringió las normas de tráfico. | Infringió las normas de tráfico.
+Enjugó sus lágrimas con un pañuelo. | Enjugó sus lágrimas con un pañuelo.
+Se enjuagó la boca con agua. | Se enjuagó la boca con agua.
+Señalizaron la carretera con conos. | Señalizaron la carretera con conos.
+Obtuvo buenos resultados. | Obtuvo buenos resultados.
+El partido comunista venció en las elecciones. | El partido comunista venció en las elecciones.
+Venció al partido rival por dos votos. | Venció al partido rival por dos votos.
+La crisis desencadenó una guerra. | La crisis desencadenó una guerra.
+La muerte del rey desencadenó en 1830 la primera guerra. | La muerte del rey desencadenó en 1830 la primera guerra.
+Cabían más de cien personas en la sala. | Cabían más de cien personas en la sala.
+Los libros no caben en la estantería. | Los libros no caben en la estantería.
+Trabajó como director del museo. | Trabajó como director del museo.
+Lo eligieron como ejemplo. | Lo eligieron como ejemplo.
+Lo nombraron como si fuera un amigo. | Lo nombraron como si fuera un amigo.
+Urge una reforma del sistema. | Urge una reforma del sistema.
+La urgencia urge de veras. | La urgencia urge de veras.
+Estuvo presente en la reunión. | Estuvo presente en la reunión.
+Tiene muy presente lo que pasó. | Tiene muy presente lo que pasó.
+El presente de las niñas es incierto. | El presente de las niñas es incierto.
+Es normal las veces que llueve. | Es normal las veces que llueve.
+Hoy considera normal que los niños jueguen. | Hoy considera normal que los niños jueguen.
+Tiene el pelo de un color rojo muy vivo. | Tiene el pelo de un color rojo muy vivo.
+Hay un tipo de plantas muy raras. | Hay un tipo de plantas muy raras.
+Son personas de carácter fuerte. | Son personas de carácter fuerte.
+Veintiún mil libras es mucho dinero. | Veintiún mil libras es mucho dinero.
+Vinieron tres millones de personas. | Vinieron tres millones de personas.
+Un millón doscientas mil personas lo vieron. | Un millón doscientas mil personas lo vieron.
+Se cansa en las cuestas. | Se cansa en las cuestas.
+Fue escultor y calígrafo. | Fue escultor y calígrafo.
+Puso en relieve las letras de la portada. | Puso en relieve las letras de la portada.
+Es un mapa en relieve. | Es un mapa en relieve.
+El viento en popa nos ayudó. | El viento en popa nos ayudó.
+Los prorrusos y los contra se enfrentaron. | Los prorrusos y los contra se enfrentaron.
+Hizo un viaje de un kilómetro, hora y media en total. | Hizo un viaje de un kilómetro, hora y media en total.
+Tardó ocho kilómetros, una hora entera. | Tardó ocho kilómetros, una hora entera.
+Se incautó de la droga. | Se incautó de la droga.
+Incautaron dos kilos de droga. | Incautaron dos kilos de droga.
+Centrarse sobre el terreno en lo que importa es difícil. | Centrarse sobre el terreno en lo que importa es difícil.
+# Nombres que se dejan como están
+Lee el New York Times todas las mañanas. | Lee el New York Times todas las mañanas.
+El Bayern ganó la liga. | El Bayern ganó la liga.
+El Torino empató en casa. | El Torino empató en casa.
+Firmó por el Frankfurt. | Firmó por el Frankfurt.
+Voló con Qatar Airways. | Voló con Qatar Airways.
+La Scuola Normale di Pisa es famosa. | La Scuola Normale di Pisa es famosa.
+Leonardo estudió en la Università di Torino. | Leonardo estudió en la Università di Torino.
+Vio Philadelphia en el cine. | Vio Philadelphia en el cine.
+El Porto juega el martes. | El Porto juega el martes.
+Vivió en la calle Bordeaux. | Vivió en la calle Bordeaux.

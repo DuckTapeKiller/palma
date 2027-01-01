@@ -98,7 +98,6 @@ const AMPLIA: &[(Cabeza, &str, &str, &str, &str, bool)] = &[
     (Pronominal, "acordar olvidar apoderar adueñar burlar deshacer desprender apropiar percatar arrepentir apiadar avergonzar divorciar responsabilizar distanciar", "de", "", "a en con", false),
     (Pronominal, "alejar encargar aprovechar", "de", "", "a en", false),
     (Pronominal, "despedir", "de", "", "en", false),
-    (Pronominal, "cansar", "de", "", "en", false),
     (Pronominal, "hartar", "de", "", "en con", false),
     (Pronominal, "enterar librar vengar reír separar", "de", "", "a", false),
     (Pronominal, "ocupar", "de", "", "a con", false),

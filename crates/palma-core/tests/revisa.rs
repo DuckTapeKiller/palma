@@ -873,3 +873,83 @@ fn el_modelo_no_toca_las_marcas() {
         assert!(sale == 0 || a.len() == 1, "{t}: {a:?}");
     }
 }
+
+/// Lo escrito y la primera corrección de cada aviso, también los dudosos, con «?» detrás.
+fn pares_a_fondo(l: &Palma, t: &str, markdown: bool) -> String {
+    l.revisa_a_fondo(t, markdown).0.into_iter().map(|(a, d)| format!("{}>{}{}", a.escrito, a.propuestas.first().cloned().unwrap_or_default(), if d { "?" } else { "" })).collect::<Vec<_>>().join(" ")
+}
+
+/// Las formas recomendadas: faltas, voces con forma española, expresiones y lugares.
+#[test]
+fn formas() {
+    let Some(mut l) = palma() else { return };
+    for (t, bien) in [
+        ("El slogan de la campaña no gustó.", "slogan>eslogan"),
+        ("Perdón por la disgresión.", "disgresión>digresión"),
+        ("Le inflingieron una derrota dura.", "inflingieron>infligieron"),
+        ("Todos inflingieron la ley.", "inflingieron>infringieron"),
+        ("Espera un transplante de riñón.", "transplante>trasplante"),
+        ("Compró un spray para las plantas.", "spray>espray?"),
+        ("Las ONGs pidieron ayuda.", "ONGs>ONG?"),
+        ("Está a espera de un juicio.", "a espera de>a la espera de"),
+        ("Añadieron un addendum al contrato.", "un addendum>una adenda"),
+        ("Viajó a New York en otoño.", "New York>Nueva York"),
+        ("Trabaja en Zurich desde mayo.", "Zurich>Zúrich"),
+        ("Visitamos Dresden y Berlín.", "Dresden>Dresde"),
+        // Donde no hay que tocar nada.
+        ("Los dos llaman «slogan» a la frase.", ""),
+        ("Fue un clamor, vox populi.", ""),
+        ("Pusieron parqué en el salón.", ""),
+        ("Lee el New York Times todas las mañanas.", ""),
+        ("El Torino empató en casa.", ""),
+        ("Vivió en la calle Bordeaux.", ""),
+        ("Compró la bici en el Decathlon del centro.", ""),
+        ("Usa un password muy corto.", ""),
+        ("Tiene el carnet nuevo y el carné viejo.", ""),
+        ("Ese motor puede gripar y desescamar el pescado da trabajo.", ""),
+        ("Un tipo chepudo y tronchante.", ""),
+    ] {
+        assert_eq!(pares_a_fondo(&l, t, false), bien, "{t}");
+    }
+    // En cursiva, una voz extranjera vale; una falta, no.
+    assert_eq!(pares_a_fondo(&l, "El *slogan* de la campaña no gustó.", true), "");
+    assert_eq!(pares_a_fondo(&l, "Perdón por la *disgresión* de antes.", true), "disgresión>digresión");
+    // Los extranjerismos vienen apagados y se pueden encender.
+    l.ajusta(Ajustes { apagadas: Default::default(), ..Ajustes::default() });
+    assert_eq!(pares_a_fondo(&l, "Cambió el password de la cuenta.", false), "el password>la contraseña");
+    // Lo que ha añadido la persona no se toca.
+    l.ajusta(Ajustes { propias: ["slogan".to_string()].into(), ..Ajustes::default() });
+    assert_eq!(pares_a_fondo(&l, "El slogan de la campaña no gustó.", false), "");
+}
+
+/// Verbos que se confunden, preposiciones de más y concordancias con lo que viene detrás.
+#[test]
+fn verbos_del_manual() {
+    let Some(l) = palma() else { return };
+    for (t, bien) in [
+        ("El Congreso irrumpió en aplausos.", "irrumpió>prorrumpió"),
+        ("El equipo infringió un duro castigo al rival.", "infringió>infligió"),
+        ("El Gobierno quiere enjuagar el déficit.", "enjuagar>enjugar"),
+        ("El árbitro señalizó penalti.", "señalizó>señaló"),
+        ("La empresa obtuvo pérdidas el año pasado.", "obtuvo>sufrió"),
+        ("La policía se incautó dos kilos de droga.", "incautó>incautó de"),
+        ("No cabían esperar milagros.", "cabían>cabía"),
+        ("No son capaz de entenderlo.", "capaz>capaces"),
+        ("La ministra considera normal los elogios.", "normal>normales"),
+        ("Son productos de carácter políticos.", "políticos>político"),
+        ("Vinieron un millón personas.", "millón>millón de"),
+        ("El informe pone en relieve los fallos.", "en relieve>de relieve"),
+        ("La policía irrumpió en el local.", ""),
+        ("Infringió las normas de tráfico.", ""),
+        ("Señalizaron la carretera con conos.", ""),
+        ("Se incautó de la droga.", ""),
+        ("Los libros no caben en la estantería.", ""),
+        ("Considera normal que los niños jueguen.", ""),
+        ("Son personas de carácter fuerte.", ""),
+        ("Un millón doscientas mil personas lo vieron.", ""),
+        ("Puso en relieve las letras de la portada.", ""),
+        ("Lo eligieron como ejemplo.", ""),
+    ] {
+        assert_eq!(pares_a_fondo(&l, t, false), bien, "{t}");
+    }
+}

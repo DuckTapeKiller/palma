@@ -1,0 +1,38 @@
+# Lugares
+Viajó a New York en otoño. | Viajó a Nueva York en otoño.
+Estudia en Firenze. | Estudia en Florencia.
+Nació en Bordeaux. | Nació en Burdeos.
+Trabaja en Frankfurt. | Trabaja en Fráncfort.
+Vive en Tokyo con su novia. | Vive en Tokio con su novia.
+Pasamos por Genève en coche. | Pasamos por Ginebra en coche.
+Volaron a Beijing en marzo. | Volaron a Pekín en marzo.
+La capital es Copenhagen. | La capital es Copenhague.
+Visitamos Dresden y Berlín. | Visitamos Dresde y Berlín.
+Fuimos a Hawaii de viaje de novios. | Fuimos a Hawái de viaje de novios.
+La guerra llegó a Myanmar. | La guerra llegó a Birmania.
+El mundial se jugó en Qatar. | El mundial se jugó en Catar.
+Viene de Botswana. | Viene de Botsuana.
+La sede está en Lausanne. | La sede está en Lausana.
+Nació en Philadelphia. | Nació en Filadelfia.
+Vive en Strasbourg. | Vive en Estrasburgo.
+Trabaja en New Jersey. | Trabaja en Nueva Jersey.
+Viajamos a Torino y a Venezia. | Viajamos a Turín y a Venecia.
+El avión salió de Zimbabwe. | El avión salió de Zimbabue.
+El rey de Bahrain aceptó. | El rey de Baréin aceptó.
+Los cascos azules llegaron a Djibouti. | Los cascos azules llegaron a Yibuti.
+Compró un piso en Marseille. | Compró un piso en Marsella.
+Se reunieron en Reykjavik. | Se reunieron en Reikiavik.
+Es profesor en Tübingen. | Es profesor en Tubinga.
+Vive en Cape Town. | Vive en Ciudad del Cabo.
+Voló a New Orleans. | Voló a Nueva Orleans.
+# Extranjerismos
+Está en stand-by desde mayo. | Está en espera desde mayo.
+Sufrió bullying en el colegio. | Sufrió acoso escolar en el colegio.
+Hicieron un crowdfunding para el disco. | Hicieron un micromecenazgo para el disco.
+Cambió el password de la cuenta. | Cambió la contraseña de la cuenta.
+Vimos el trailer de la película. | Vimos el tráiler de la película.
+Practica el running por el parque. | Practica el correr por el parque.
+Todo el staff estaba de vacaciones. | Todo el personal estaba de vacaciones.
+Me hizo un spoiler del final. | Me hizo un destripe del final.
+Se apuntó a un workshop de cerámica. | Se apuntó a un taller de cerámica.
+El lobby de la banca presiona. | El grupo de presión de la banca presiona.

@@ -15,6 +15,8 @@ pub struct Parrafo {
     pub sitios: Vec<u32>,
     /// Qué letras, siendo aquí un espacio, eran un salto de línea en el original.
     saltos: Vec<usize>,
+    /// Los trozos en cursiva, en letras.
+    cursivas: Vec<std::ops::Range<usize>>,
 }
 
 impl Parrafo {
@@ -38,6 +40,17 @@ impl Parrafo {
     /// Si entre esas letras no hay en el original nada más que ellas: solo entonces se puede sustituir el tramo.
     pub fn seguido(&self, ini: usize, fin: usize) -> bool {
         !self.saltos.iter().any(|s| (ini..fin).contains(s)) && (ini + 1..fin).all(|i| self.sitios[i] == self.sitios[i - 1] + self.letras[i - 1].len_utf16() as u32)
+    }
+    /// El texto y dónde tiene cursivas: dos párrafos con la misma huella se revisan igual.
+    pub fn huella(&self) -> String {
+        let mut o: String = self.letras.iter().collect();
+        for r in &self.cursivas {
+            o += &format!("\u{1}{},{}", r.start, r.end);
+        }
+        o
+    }
+    pub fn en_cursiva(&self, i: usize) -> bool {
+        self.cursivas.iter().any(|r| r.contains(&i))
     }
     fn vacio(&self) -> bool {
         self.letras.iter().all(|c| c.is_whitespace())
@@ -84,6 +97,7 @@ pub fn parrafos_markdown(t: &str) -> Vec<Parrafo> {
     let mut o: Vec<Parrafo> = vec![];
     let mut p = Parrafo::default();
     let mut pila: Vec<bool> = vec![];
+    let mut cursiva = 0usize;
     let mut codigo_html = 0usize;
     let corta = |p: &mut Parrafo, o: &mut Vec<Parrafo>| {
         if !p.vacio() {
@@ -106,10 +120,16 @@ pub fn parrafos_markdown(t: &str) -> Vec<Parrafo> {
                     corta(&mut p, &mut o);
                     codigo_html = 0;
                 }
+                if matches!(tag, Tag::Emphasis) {
+                    cursiva = p.letras.len();
+                }
                 pila.push(calla);
             }
             Event::End(fin) => {
                 pila.pop();
+                if matches!(fin, TagEnd::Emphasis) {
+                    p.cursivas.push(cursiva..p.letras.len());
+                }
                 if !matches!(fin, TagEnd::Emphasis | TagEnd::Strong | TagEnd::Strikethrough | TagEnd::Link | TagEnd::Image | TagEnd::Superscript | TagEnd::Subscript) {
                     corta(&mut p, &mut o);
                 }

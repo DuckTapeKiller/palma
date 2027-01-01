@@ -47,6 +47,8 @@ reglas! {
     NOMBRE "nombre" Ortografia true "Nombres propios en minúscula" "españa → España";
     PEGADAS "pegadas" Ortografia true "Palabras pegadas o partidas por error" "aveces → a veces";
     VARIEDAD "variedad" Ortografia true "Formas de otros países" "un video → un vídeo";
+    LUGAR "lugar" Ortografia true "Lugares con nombre español" "New York → Nueva York";
+    EXTRANJERISMO "extranjerismo" Ortografia false "Palabras extranjeras con equivalente español" "el password → la contraseña";
     TILDE "tilde" Tildes true "Tildes que faltan o sobran" "cancion → canción";
     TILDE_CONTEXTO "tilde-contexto" Tildes true "Tildes que dependen de la frase" "ayer hablo → ayer habló";
     SOLO "solo" Tildes false "«Sólo» y «éste» con tilde" "sólo vino éste → solo vino este";
