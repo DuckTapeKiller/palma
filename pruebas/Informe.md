@@ -1,6 +1,6 @@
 # Palma: frases mal escritas, antes y después de las reglas nuevas
 
-Prueba del 31 de diciembre de 2026. «Bien» es que, al aceptar siempre la primera propuesta, la frase queda exactamente como debe. «Antes» es el motor de la versión 1.1.0 publicada en el repositorio; «ahora», el mismo con las reglas nuevas, todavía sin subir. El modelo es el mismo.
+Prueba del 31 de diciembre de 2026. «Bien» es que, al aceptar siempre la primera propuesta, la frase queda exactamente como debe. «Antes» es el motor que había en el repositorio el 31 de diciembre de 2026; «ahora», el mismo con las reglas nuevas, todavía sin subir. El modelo es el mismo.
 
 ## Resultado
 

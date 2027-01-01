@@ -830,7 +830,7 @@ fn respuestas_del_modelo() {
     }
 }
 
-/// Lo que encontró la revisión independiente de la versión 1.1.0.
+/// Lo que encontró la segunda revisión independiente.
 #[test]
 fn lo_que_se_escapaba() {
     let Some(l) = palma() else { return };

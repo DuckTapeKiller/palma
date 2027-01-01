@@ -1,6 +1,6 @@
 # Palma: las 1000 frases
 
-Prueba del 1 de enero de 2027. «Bien» es que, al aceptar siempre la primera propuesta, la frase queda exactamente como debe. «Antes» es el motor de la versión 1.1.0 publicada; «ahora», el mismo con las reglas nuevas, sin subir. El modelo es el mismo.
+Prueba del 1 de enero de 2027. «Bien» es que, al aceptar siempre la primera propuesta, la frase queda exactamente como debe. «Antes» es el motor que había en el repositorio el 31 de diciembre de 2026; «ahora», el mismo con las reglas nuevas, sin subir. El modelo es el mismo.
 
 ## Resultado
 

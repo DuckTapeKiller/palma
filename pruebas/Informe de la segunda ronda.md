@@ -1,6 +1,6 @@
 # Palma: segunda ronda de reglas
 
-Prueba del 1 de enero de 2027, con 500 frases de control nuevas, `control 2.txt`, escritas antes de tocar las reglas. «Bien» es que, al aceptar siempre la primera propuesta, la frase queda exactamente como debe. «Publicada» es la versión 1.1.0 de `palma-obsidian`; «antes», el motor con el que empezó esta ronda; «ahora», el de esta ronda. El modelo es el mismo en las tres.
+Prueba del 1 de enero de 2027, con 500 frases de control nuevas, `control 2.txt`, escritas antes de tocar las reglas. «Bien» es que, al aceptar siempre la primera propuesta, la frase queda exactamente como debe. «Publicada» es la que había en `palma-obsidian` el 31 de diciembre de 2026; «antes», el motor con el que empezó esta ronda; «ahora», el de esta ronda. El modelo es el mismo en las tres.
 
 ## Resultado, con el modelo
 
