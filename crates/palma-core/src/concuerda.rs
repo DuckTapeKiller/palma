@@ -10,6 +10,7 @@ use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
+mod articulos;
 mod casos;
 mod epoca;
 mod lejos;
@@ -160,6 +161,7 @@ pub fn frase(x: &Frase, p: &Patrones, m: &Memoria, fondo: bool, fijas: &mut Vec<
         if x.t(i) == "gente" && i > 0 && x.t(i + 1) == "que" && l.determinante(i - 1).is_none() && !l.es(i - 1, "de del con por para en sin y") {
             l.oracion(&Sujeto { fin: i + 1, genero: Some('F'), numero: 'S', persona: '3', nucleo: "gente".into(), plural_dentro: false, compl: false, con: false, choca: false, claro: true });
         }
+        l.le_articulo(i);
         l.cuantos(i);
         l.todos(i);
         l.pegado(i);

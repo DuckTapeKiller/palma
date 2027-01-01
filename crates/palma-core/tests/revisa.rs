@@ -1003,3 +1003,41 @@ fn las_tildes_no_paran_el_motor() {
         l.revisa_a_fondo(t, false);
     }
 }
+
+/// «Le», «les» y «lo» donde va el artículo, y cuando son pronombres o van bien.
+#[test]
+fn le_les_lo_por_el_articulo() {
+    let (Some(mut l), Some(p)) = (palma(), patrones()) else { return };
+    l.completa(p);
+    for (t, bien) in [
+        ("Les perros lloran por la noche.", "Les>Los"),
+        ("Le perro ladra mucho.", "Le>El"),
+        ("Lo perros ladran mucho.", "Lo>Los?"),
+        ("Lo coches pasan muy rápido.", "Lo>Los"),
+        ("Les niñas juegan en el parque.", "Les>Las"),
+        ("Le casa es muy grande.", "Le>La?"),
+        ("Dimos la comida a les vecinos.", "les>los"),
+        ("Se lo dije a le profesor.", "a le>al"),
+        ("El dueño de le perro llegó tarde.", "de le>del"),
+        ("Trabajo en le cocina de mi tía.", "le>la"),
+        ("Le primera vez que vine llovía.", "Le>La"),
+        ("Vimos les otras personas en la calle.", "les>las"),
+        ("Les demás no vinieron.", "Les>Los"),
+        // Lo que se parece y está bien.
+        ("Les cuento una historia.", ""),
+        ("Le casa el traje con los zapatos.", ""),
+        ("Le mando un abrazo.", ""),
+        ("Les falta tiempo y les sobran ganas.", ""),
+        ("Les compra flores cada lunes.", ""),
+        ("Hasta le gana al ajedrez.", ""),
+        ("No sabes lo amigos que son.", ""),
+        ("Depende de lo buenos y listos que sean.", ""),
+        ("A lo bestia no se hace nada.", ""),
+        ("En lo alto del monte hay nieve.", ""),
+        ("Por lo general vienen tarde.", ""),
+        ("Ayer leímos Le Monde en el tren.", ""),
+        ("Fuimos a ver a Les Luthiers.", ""),
+    ] {
+        assert_eq!(pares_a_fondo(&l, t, false), bien, "{t}");
+    }
+}
