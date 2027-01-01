@@ -1,0 +1,108 @@
+# Gente y otros colectivos
+La gente que fueron al concierto volvieron encantados. | La gente que fue al concierto volvió encantada.
+Toda la gente del pueblo estaban en la plaza. | Toda la gente del pueblo estaba en la plaza.
+La gente rica no pagan impuestos. | La gente rica no paga impuestos.
+La gente piensan que somos tontos. | La gente piensa que somos tontos.
+Mi familia viven en Málaga. | Mi familia vive en Málaga.
+El equipo jugaron muy mal. | El equipo jugó muy mal.
+Todo el mundo saben que miente. | Todo el mundo sabe que miente.
+La policía detuvieron al ladrón. | La policía detuvo al ladrón.
+Mucha gente creen en los fantasmas. | Mucha gente cree en los fantasmas.
+La pareja se casaron en mayo. | La pareja se casó en mayo.
+# Sujeto y verbo
+Las ventanas del salón está abiertas. | Las ventanas del salón están abiertas.
+Mis primos juega al fútbol los domingos. | Mis primos juegan al fútbol los domingos.
+El ruido de los coches no me dejan dormir. | El ruido de los coches no me deja dormir.
+Los alumnos no entiende la lección. | Los alumnos no entienden la lección.
+Mi madre y yo cocina juntas. | Mi madre y yo cocinamos juntas.
+Ana y Luis llegó tarde. | Ana y Luis llegaron tarde.
+Los trenes sale cada hora. | Los trenes salen cada hora.
+Mis padres quería comprar una casa. | Mis padres querían comprar una casa.
+El perro de mis vecinos ladran toda la noche. | El perro de mis vecinos ladra toda la noche.
+Tus amigos parece simpáticos. | Tus amigos parecen simpáticos.
+Las flores que compré ayer se ha marchitado. | Las flores que compré ayer se han marchitado.
+Los resultados del análisis llegará mañana. | Los resultados del análisis llegarán mañana.
+# Adjetivo y participio
+Mi hermana está cansado. | Mi hermana está cansada.
+Las paredes de la casa son blancos. | Las paredes de la casa son blancas.
+La sopa está frío. | La sopa está fría.
+Nosotras estamos listos. | Nosotras estamos listas.
+Las puertas estaban cerrados. | Las puertas estaban cerradas.
+La película me pareció aburrido. | La película me pareció aburrida.
+Mis hijas son muy altos. | Mis hijas son muy altas.
+El coche y la moto están rotas. | El coche y la moto están rotos.
+Me gusta la camisa blanco. | Me gusta la camisa blanca.
+La carta fue escrito por mi abuelo. | La carta fue escrita por mi abuelo.
+# Artículos y determinantes
+Me duele el mano. | Me duele la mano.
+Compré unos manzanas en el mercado. | Compré unas manzanas en el mercado.
+Hay demasiado ruidos en esta calle. | Hay demasiados ruidos en esta calle.
+Todas los libros están en la mesa. | Todos los libros están en la mesa.
+Este noche salimos a cenar. | Esta noche salimos a cenar.
+Tengo muchos hambre. | Tengo mucha hambre.
+Esa problema no tiene solución. | Ese problema no tiene solución.
+Los sillas del comedor son nuevas. | Las sillas del comedor son nuevas.
+# Haber y hacer
+Habían muchos coches aparcados. | Había muchos coches aparcados.
+Hubieron varios heridos. | Hubo varios heridos.
+Habrán problemas si no vienes. | Habrá problemas si no vienes.
+Hacen dos años que no la veo. | Hace dos años que no la veo.
+Pueden haber retrasos. | Puede haber retrasos.
+# Gustar, le y les
+Me gusta las películas antiguas. | Me gustan las películas antiguas.
+A mis hijos le encanta el chocolate. | A mis hijos les encanta el chocolate.
+Le di las llaves a mis vecinos. | Les di las llaves a mis vecinos.
+Nos hace falta dos personas. | Nos hacen falta dos personas.
+Te queda dos días de vacaciones. | Te quedan dos días de vacaciones.
+A los niños no le gusta la verdura. | A los niños no les gusta la verdura.
+Me molesta los ruidos de la calle. | Me molestan los ruidos de la calle.
+Me se olvidó la cartera. | Se me olvidó la cartera.
+# Confusiones y tildes
+Haber si vienes un día. | A ver si vienes un día.
+No se que hacer. | No sé qué hacer.
+Ahí que salir temprano. | Hay que salir temprano.
+Hecho de menos a mi padre. | Echo de menos a mi padre.
+Te e llamado tres veces. | Te he llamado tres veces.
+Me voy a el médico. | Me voy al médico.
+El vino a casa ayer. | Él vino a casa ayer.
+Si quieres un te, dímelo. | Si quieres un té, dímelo.
+Vamos haber quién gana. | Vamos a ver quién gana.
+Tu eres mi mejor amigo. | Tú eres mi mejor amigo.
+# Preposiciones y «de que»
+Todo depende en el tiempo. | Todo depende del tiempo.
+Me alegro que estés bien. | Me alegro de que estés bien.
+Pienso de que es tarde. | Pienso que es tarde.
+Estoy de acuerdo de tu propuesta. | Estoy de acuerdo con tu propuesta.
+Insisto que vengas. | Insisto en que vengas.
+Tenemos salir ya. | Tenemos que salir ya.
+Llegamos en Barcelona de noche. | Llegamos a Barcelona de noche.
+Ayer visité María en el hospital. | Ayer visité a María en el hospital.
+Se casó a una inglesa. | Se casó con una inglesa.
+Me di cuenta que era tarde. | Me di cuenta de que era tarde.
+# Tiempos y modos
+Si tendrías tiempo, te lo contaría. | Si tuvieras tiempo, te lo contaría.
+Si sabría la respuesta, te la diría. | Si supiera la respuesta, te la diría.
+Quiero que me ayudas con esto. | Quiero que me ayudes con esto.
+Espero que estás bien. | Espero que estés bien.
+No creo que llueve mañana. | No creo que llueva mañana.
+Es necesario que vienes pronto. | Es necesario que vengas pronto.
+Cuando llegarás a casa, llámame. | Cuando llegues a casa, llámame.
+Mi madre quería que yo estudiaba derecho. | Mi madre quería que yo estudiara derecho.
+Lo hago para que tú estás contenta. | Lo hago para que tú estés contenta.
+Ojalá tengo suerte. | Ojalá tenga suerte.
+Me pidió que le ayudaba. | Me pidió que le ayudara.
+Antes de que te vas, cierra la puerta. | Antes de que te vayas, cierra la puerta.
+Traducí el texto ayer. | Traduje el texto ayer.
+Dudo que lo sabe. | Dudo que lo sepa.
+En cuanto llegaré, te aviso. | En cuanto llegue, te aviso.
+# Varias faltas
+Las tiendas del centro está cerrado los domingos. | Las tiendas del centro están cerradas los domingos.
+Mis vecinos tiene un perro muy grandes. | Mis vecinos tienen un perro muy grande.
+La gente que vienen a la playa dejan todo sucio. | La gente que viene a la playa deja todo sucio.
+Los niños estaba jugando y no quería comer. | Los niños estaban jugando y no querían comer.
+La comida que preparó mis tías estaba muy buenos. | La comida que prepararon mis tías estaba muy buena.
+Las fotos que hicistes es muy bonitas. | Las fotos que hiciste son muy bonitas.
+El camarero nos trajeron los platos fríos. | El camarero nos trajo los platos fríos.
+Mi hermana y su novio a comprado un piso. | Mi hermana y su novio han comprado un piso.
+Los zapatos nuevo me hace daño. | Los zapatos nuevos me hacen daño.
+Mis abuelos vive en una casa muy antiguo. | Mis abuelos viven en una casa muy antigua.

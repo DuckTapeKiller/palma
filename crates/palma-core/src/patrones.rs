@@ -128,6 +128,40 @@ impl Automata {
             i = a.sigue;
         }
     }
+    /// Las palabras que cuelgan de un nodo y vienen de `lema`. Las que llevan pronombres pegados, tan largas, no se miran.
+    fn parientes(&self, nodo: usize, w: &mut Vec<u8>, lema: &[u8], o: &mut Vec<(String, String)>, quedan: &mut u32) {
+        let mut i = nodo;
+        while w.len() < lema.len() + 7 && *quedan > 0 {
+            *quedan -= 1;
+            let Some(a) = self.arco(i) else { return };
+            if let Some(d) = self.destino(&a).filter(|d| *d != 0) {
+                if a.letra == self.corte {
+                    let mut l = vec![];
+                    self.finales(d, &mut vec![], &mut l, &mut 4000);
+                    for x in l {
+                        let Some((q, resto)) = x.split_first() else { continue };
+                        let Some(c) = resto.iter().position(|b| *b == self.corte) else { continue };
+                        let Some(queda) = q.checked_sub(b'A').and_then(|q| w.len().checked_sub(usize::from(q))) else { continue };
+                        if w[..queda].iter().chain(&resto[..c]).ne(lema) {
+                            continue;
+                        }
+                        let e = resto.get(c + 1..resto.len() - usize::from(self.frecuencia)).unwrap_or(&[]);
+                        if let (Ok(f), Ok(e)) = (String::from_utf8(w.clone()), String::from_utf8(e.to_vec())) && !e.contains(':') {
+                            o.push((f, e));
+                        }
+                    }
+                } else {
+                    w.push(a.letra);
+                    self.parientes(d, w, lema, o, quedan);
+                    w.pop();
+                }
+            }
+            if a.marcas & ULTIMO != 0 {
+                return;
+            }
+            i = a.sigue;
+        }
+    }
     /// Las lecturas de una palabra: lema y etiqueta.
     fn lecturas(&self, w: &str) -> Vec<(String, String)> {
         let mut k = w.as_bytes().to_vec();
@@ -529,6 +563,18 @@ impl Patrones {
     /// Una forma de una palabra: «go», `VBZ` → «goes». Solo el inglés las trae.
     pub fn forma(&self, lema: &str, etiqueta: &str) -> Vec<String> {
         self.formas.as_ref().map_or(vec![], |d| d.lecturas(&format!("{lema}|{etiqueta}")).into_iter().map(|x| x.0).filter(|w| !w.starts_with('\'')).collect())
+    }
+    /// Todas las formas de un lema que empiezan por alguno de esos trozos, con su etiqueta: «cansado» → «cansada», `AQ0FS0`…
+    pub fn familia(&self, lema: &str, trozos: &[String]) -> Vec<(String, String)> {
+        let mut o = vec![];
+        for t in trozos {
+            if let Some(n) = self.dic.baja(self.dic.raiz, t.as_bytes()) {
+                self.dic.parientes(n, &mut t.as_bytes().to_vec(), lema.as_bytes(), &mut o, &mut 3_000_000);
+            }
+        }
+        o.sort();
+        o.dedup();
+        o
     }
     pub fn cuantas(&self) -> usize {
         self.reglas.len()

@@ -97,7 +97,9 @@ pub fn avisos(lx: &Lexico, f: &Frase, r: &[f32], cerca: impl Fn(&str) -> Vec<Str
                     let clase = lx.clase(&b).map(|c| &c.nombre);
                     l.retain(|q| clase.is_none() || lx.clase(q).map(|c| &c.nombre) != clase);
                     let l = uno(l.iter().map(|q| viste(c, w, q)).collect());
-                    if let Some(q) = l.first() {
+                    // «Una cara tan seria».
+                    let grado = i > 0 && matches!(f.palabras[i - 1].as_str(), "tan" | "muy" | "más") && lx.clase(&b).is_some_and(|c| c.tiene("A"));
+                    if let Some(q) = l.first().filter(|_| !grado) {
                         pon(i, i, TILDE_CONTEXTO, parece(q), l.clone(), p);
                     }
                 }
@@ -124,7 +126,9 @@ pub fn avisos(lx: &Lexico, f: &Frase, r: &[f32], cerca: impl Fn(&str) -> Vec<Str
                 }
                 Some(_) => {}
                 None => {
-                    if let Some(q) = FIJAS.get(c - CAMBIOS.len()) {
+                    // «No supo qué decir».
+                    let decir = b == "qué" && f.palabras.get(i + 1).is_some_and(|x| lx.clase(&x.to_lowercase()).is_some_and(|c| c.tiene("VINF")) || x.ends_with("rnos") || x.ends_with("rme") || x.ends_with("rle"));
+                    if let Some(q) = FIJAS.get(c - CAMBIOS.len()).filter(|_| !decir) {
                         let q = viste(0, w, q);
                         // «que» y «qué» se tratan como las demás tildes.
                         let regla = if sin_tilde(&q.to_lowercase()) == sin_tilde(&b) { TILDE_CONTEXTO } else { PARECIDA };

@@ -794,7 +794,9 @@ fn respuestas_del_modelo() {
     let falta = |w: &str| FALTAN.iter().position(|f| *f == w).unwrap() as f32;
     // Frase, palabra que señala, su cambio, lo que falta delante, y lo que ha de salir.
     for (t, w, cambio, faltan, sale) in [
-        ("Las operadoras telefónicos no dan la información.", "telefónicos", c(Cambio::Femenino), 0.0, "telefónicos>telefónicas"),
+        // Esto ya lo ve una regla: el modelo calla.
+        ("Las operadoras telefónicos no dan la información.", "telefónicos", c(Cambio::Femenino), 0.0, ""),
+        ("Hoy comemos verdura fresco del huerto.", "fresco", c(Cambio::Femenino), 0.0, "fresco>fresca"),
         ("Mi arte se centra el la divulgación.", "el", fija("en"), 0.0, "el>en"),
         ("Espero que puedas venir la fiesta de mañana.", "la", 0.0, falta("a"), "la>a la"),
         // Palma ya dice «vamos a».

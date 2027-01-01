@@ -1,6 +1,7 @@
 //! Revisa un texto entero: junta la ortografía, el contexto y las reglas, y decide qué se dice y qué se calla.
 use crate::avisos::*;
 use crate::comillas;
+use crate::concuerda;
 use crate::contexto::{Candidata, Duda, Vista, candidatas, dudas, piezas, rasgos};
 use crate::datos::Datos;
 use crate::idioma::{Puntos, decide};
@@ -77,6 +78,8 @@ pub struct Palma {
     guardado: Cell<usize>,
     /// El texto habla de «vos», aunque la variedad elegida no lo use: es un diálogo o una cita, y se deja en paz.
     vosea: Cell<bool>,
+    /// Las formas de los verbos y adjetivos que se han consultado.
+    memoria: concuerda::Memoria,
     /// Se está haciendo la pasada a fondo, que también dice lo dudoso.
     fondo: Cell<bool>,
     /// Las frases que esperan al modelo pequeño, y los avisos que ya hay.
@@ -122,7 +125,7 @@ fn honda(p: &Parrafo, f: &[Ficha], muda: &[bool], nombres: Option<&crate::nombre
 
 impl Palma {
     pub fn nuevo(datos: Datos) -> Self {
-        Palma { datos, patrones: None, ajustes: Ajustes::default(), grupos: RefCell::default(), propuestas: RefCell::default(), lejanas: RefCell::default(), parrafos: RefCell::default(), vuelta: Cell::new(0), guardado: Cell::new(0), vosea: Cell::new(false), fondo: Cell::new(false), hondas: RefCell::default() }
+        Palma { datos, patrones: None, ajustes: Ajustes::default(), grupos: RefCell::default(), propuestas: RefCell::default(), lejanas: RefCell::default(), parrafos: RefCell::default(), vuelta: Cell::new(0), guardado: Cell::new(0), vosea: Cell::new(false), memoria: RefCell::default(), fondo: Cell::new(false), hondas: RefCell::default() }
     }
     /// Le da las reglas y el diccionario de LanguageTool.
     pub fn completa(&mut self, p: Patrones) {
@@ -454,6 +457,8 @@ impl Palma {
             let es = if e == 0 && a == 0 { parrafo_es && (n == 1 || raras * 2 < n || n < 4 && raras * 2 == n) } else { a <= e + usize::from(parrafo_es && e > 2) && (parrafo_es || e >= 3 && a == 0) && !(raras * 3 > n * 2 && e < 2) };
             // Tantas faltas que casi nada se reconoce: si las letras son las del español y no hay ninguna palabra ajena, es español.
             let es = es
+                // «Nos falta dos sillas»: «nos» y «dos» también son portuguesas, pero todas las palabras son españolas.
+                || (1..3).contains(&a) && e <= 2 && texto_es && n > 3 && raras == 0 && empieza_mayuscula(&s[0].txt) && matches!(s[s.len() - 1].txt.as_str(), "." | "!" | "?") && lenguas.get(k) != Some(&Some(true)) && !s.iter().skip(1).any(|x| empieza_mayuscula(&x.txt))
                 || a == 0 && parrafo_es && n > 2 && (lenguas.get(k) == Some(&Some(false))
                     // O si casi todo lo que no se conoce tiene un arreglo claro y ninguna lengua gana de largo.
                     || puntos.get(k).is_some_and(|p| p.es + 1.0 > p.en.max(p.otra - 1.5)) && s.iter().filter(|x| x.palabra() && self.rara(&x.txt) && !self.arreglo_claro(&x.txt)).count() * 4 <= n);
@@ -598,7 +603,7 @@ impl Palma {
     fn ordena(&self, mut o: Vec<Hallazgo>) -> Vec<Hallazgo> {
         o.retain(|h| !self.ajustes.apagadas.contains(h.regla));
         let pri = |h: &Hallazgo| match h.regla {
-            LOCUCION | PEGADAS | TILDE_CONTEXTO => 0,
+            LOCUCION | PEGADAS | TILDE_CONTEXTO | MODO => 0,
             // Un nombre de varias palabras manda sobre lo que se diga de cada una.
             NOMBRE => -1,
             PALABRA | TILDE => 1,
@@ -663,7 +668,16 @@ impl Palma {
         let lx = &self.datos.lexico;
         let b: Vec<String> = f.iter().map(|x| x.txt.to_lowercase()).collect();
         let x = Frase { lx, f, b, muda: muda.to_vec() };
-        let fijas = reglas::frase(&x);
+        let mut fijas = reglas::frase(&x);
+        // Las que necesitan saber de qué palabra viene cada forma. Donde dicen algo, mandan.
+        let mut mias = vec![];
+        if let Some(p) = &self.patrones && !f.iter().any(|x| x.palabra() && es_sigla(&x.txt) && x.fin - x.ini > 5) {
+            mias = concuerda::frase(&x, p, &self.memoria, self.fondo.get(), &mut fijas);
+            mias.retain(|h| !self.ajustes.apagadas.contains(h.regla));
+        }
+        let pisa = |h: &Hallazgo| mias.iter().any(|m| m.ini < h.fin && h.ini < m.fin);
+        fijas.retain(|h| !pisa(h));
+        fijas.extend(mias.iter().cloned());
         let grita = f.iter().filter(|x| x.palabra() && es_sigla(&x.txt)).count() * 2 > f.iter().filter(|x| x.palabra()).count();
         // El contexto. En las frases en mayúsculas no se mira.
         let mut sabidas: HashMap<usize, String> = HashMap::new();
@@ -692,7 +706,7 @@ impl Palma {
         if !grita && let Some(p) = &self.patrones {
             o.extend(p.frase(f, muda, |h| {
                 h.propuestas.retain(|w| self.existe(p, w));
-                !h.propuestas.is_empty() && !self.ajustes.apagadas.contains(h.regla)
+                !h.propuestas.is_empty() && !self.ajustes.apagadas.contains(h.regla) && !pisa(h)
             }));
         }
     }
@@ -747,6 +761,11 @@ impl Palma {
             // El sobretodo que abriga.
             ("sobretodo", _) if matches!(ant, "un" | "el" | "su" | "mi" | "tu" | "del" | "al" | "este" | "ese" | "con") => return,
             ("super", _) => return,
+            // «En cuanto la termine, te llamaré»: con un futuro cerca, es subjuntivo.
+            (e, b) if e.len() > 4 && e.ends_with('e') && b.ends_with('é') && (1..4).any(|d| u.en >= d && matches!(x.t(u.en - d), "cuanto" | "cuando")) && (0..x.f.len()).any(|k| ["aré", "eré", "iré", "dré", "ará", "erá", "irá", "drá", "remos", "rán", "rás"].iter().any(|f| x.t(k).ends_with(f))) => return,
+            // «Una cara tan seria», «espera que te arreglo eso».
+            ("seria" | "serias", _) if matches!(ant, "tan" | "muy" | "más" | "menos") => return,
+            (e, b) if e.ends_with('o') && b.ends_with('ó') && u.en > 1 && (1..4).any(|d| u.en >= d && matches!(x.t(u.en - d), "espera" | "espérate" | "esperad" | "espere")) => return,
             // «Practico yoga», «Trabajo en Lima»: al empezar, tanto puede hablar uno de sí mismo como de otro.
             (e, b) if ant.is_empty() && e.ends_with('o') && b.ends_with('ó') => 1.5,
             // «Se calló» y «se cayó», «ay de mí»: valen las dos.

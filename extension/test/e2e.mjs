@@ -641,7 +641,7 @@ async function aFondo(p) {
 await fondo.evaluate(() => { const f = globalThis.fetch; globalThis.pedidos = []; globalThis.fetch = (u, ...x) => { globalThis.pedidos.push(String(u)); return f(u, ...x); }; });
 const cargados = () => fondo.evaluate(() => globalThis.pedidos.map((u) => /palma-modelo-(..)\.bin/.exec(u)?.[1]).filter(Boolean).sort().join(' '));
 const pie = (p) => p.evaluate(() => document.querySelector('palma-capa').shadowRoot.querySelector('.panel footer').innerText);
-const ES = 'Mi arte se centra el la divulgación. Las operadoras telefónicos no dan la información.';
+const ES = 'Mi arte se centra el la divulgación. Hoy comemos verdura fresco del huerto.';
 const EN = 'He walked to the station and waits there for a hour. Her brother is much taller that my sister.';
 await prueba('los modelos pequeños: cada uno con su lengua', '/campos', async (p) => {
   await p.setViewportSize({ width: 1100, height: 800 });
@@ -652,9 +652,9 @@ await prueba('los modelos pequeños: cada uno con su lengua', '/campos', async (
   assert.equal(await cargados(), '');
   const antes = (await marcas(p)).length;
   assert.equal(await aFondo(p), true);
-  let v = await hasta(async () => { const x = await panel(p); return x.filas.some((f) => f.palabra === 'telefónicos') ? x : null; }, 'lo que lee el modelo español', 20000);
+  let v = await hasta(async () => { const x = await panel(p); return x.filas.some((f) => f.palabra === 'fresco') ? x : null; }, 'lo que lee el modelo español', 20000);
   assert.ok(v.filas.some((f) => f.palabra === 'el' && f.posible && f.propuestas[0] === 'en'), JSON.stringify(v));
-  assert.equal(v.filas.find((f) => f.palabra === 'telefónicos').propuestas[0], 'telefónicas');
+  assert.equal(v.filas.find((f) => f.palabra === 'fresco').propuestas[0], 'fresca');
   await hasta(async () => (await pie(p)) === '', 'que acabe de leer');
   assert.equal((await marcas(p)).length, antes, 'lo que dice el modelo no se subraya');
   assert.equal(await cargados(), 'es');
@@ -663,7 +663,7 @@ await prueba('los modelos pequeños: cada uno con su lengua', '/campos', async (
   await hasta(async () => (await p.inputValue('#area')).includes('centra en la'), 'la corrección');
   // Un texto en las dos lenguas.
   await p.fill('#area', `${ES}\n\n${EN}`);
-  v = await hasta(async () => { const x = await panel(p); return x.filas.some((f) => f.palabra === 'that') && x.filas.some((f) => f.palabra === 'telefónicos') ? x : null; }, 'lo que lee el modelo inglés', 20000);
+  v = await hasta(async () => { const x = await panel(p); return x.filas.some((f) => f.palabra === 'that') && x.filas.some((f) => f.palabra === 'fresco') ? x : null; }, 'lo que lee el modelo inglés', 20000);
   const f = v.filas.find((x) => x.palabra === 'that');
   assert.ok(f.posible && f.propuestas[0] === 'than', JSON.stringify(v));
   await hasta(async () => (await pie(p)) === '', 'que acabe de leer');
@@ -769,7 +769,7 @@ await prueba('el menú', `chrome-extension://${id}/menu.html`, async (p) => {
   await hasta(() => p.locator('#encendido').isChecked(), 'encendido');
   await p.locator('.regla').first().click();
   await hasta(async () => (await fondo.evaluate(() => chrome.storage.local.get('encendido'))).encendido === false, 'apagado');
-  assert.equal(await p.innerText('#estado'), 'Apagada');
+  await hasta(async () => (await p.innerText('#estado')) === 'Apagada', 'que lo diga');
   await p.locator('.regla').first().click();
   for (const c of ['light', 'dark']) {
     await p.emulateMedia({ colorScheme: c, reducedMotion: 'reduce' });

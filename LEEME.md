@@ -6,7 +6,8 @@ Corrector de español y de inglés, que reconoce por su cuenta en qué lengua es
 
 | Carpeta | Qué hay |
 | --- | --- |
-| `crates/palma-core` | El motor de español, en Rust, que también decide la lengua de cada frase (`idioma.rs`). Las comillas están en `comillas.rs` y otras normas, en `norma.rs` |
+| `crates/palma-core` | El motor de español, en Rust, que también decide la lengua de cada frase (`idioma.rs`). Las comillas están en `comillas.rs`; la concordancia, los tiempos del verbo, *le/les* y las preposiciones que miran la frase entera, en `concuerda.rs`, y otras normas, en `norma.rs` |
+| `pruebas` | Frases con faltas y su corrección, para medir las reglas de español, y los informes. Las de control no se usan para ajustar |
 | `crates/palma-ingles` | El inglés: junta lo que encuentran Harper, LanguageTool (`reglas.rs`) y las reglas para mensajes (`informal.rs`), y decide qué se enseña. Va en un módulo aparte, que solo se carga si aparece inglés |
 | `terceros/harper` | Harper 3.5.0, sin cambios |
 | `crates/palma-wasm` | El motor para el navegador y Obsidian |
@@ -24,7 +25,7 @@ Corrector de español y de inglés, que reconoce por su cuenta en qué lengua es
 
 El motor hace una segunda pasada en la que también dice lo dudoso (`revisa_a_fondo`) y prepara las frases para el modelo. `extension/src/modelo.ts` carga el modelo de cada lengua cuando aparece un texto en ella, le va enseñando las frases a ratos de 300 milisegundos, para no estorbar a quien escribe, y recuerda lo que contestó a cada una. Qué hace Palma con la respuesta está en `hondo.rs`, uno en `palma-core` y otro en `palma-ingles`. Donde Palma ya decía algo, manda Palma.
 
-En Chrome y Firefox los dos modelos van dentro de la extensión. En Obsidian se descargan con un botón (`obsidian/src/modelos.ts`), se comprueba su huella y se guardan en el almacenamiento de Obsidian, fuera de la bóveda.
+En Chrome y Firefox los dos modelos van dentro de la extensión. En Obsidian no hay panel: lo dudoso se señala en la propia nota, con una raya discontinua, cuando la persona deja de escribir (`obsidian/src/editor.ts`), y los modelos se descargan con un botón (`obsidian/src/modelos.ts`), se comprueba su huella y se guardan en el almacenamiento de Obsidian, fuera de la bóveda.
 
 ## Construir
 

@@ -66,13 +66,13 @@ try {
   if (!process.argv[2] || 'modelos'.includes(process.argv[2])) {
     try {
       await orden('browsingContext.navigate', { context, url: `${web.url}/campos`, wait: 'complete' });
-      await js(() => { const a = document.querySelector('#area'); a.value = 'Mi arte se centra el la divulgación. Las operadoras telefónicos no dan la información.\n\nHe walked to the station with his brother. Her brother is much taller that my sister.'; a.focus(); a.dispatchEvent(new Event('input', { bubbles: true })); });
+      await js(() => { const a = document.querySelector('#area'); a.value = 'Mi arte se centra el la divulgación. Hoy comemos verdura fresco del huerto.\n\nHe walked to the station with his brother. Her brother is much taller that my sister.'; a.focus(); a.dispatchEvent(new Event('input', { bubbles: true })); });
       await duerme(1500);
       await js(() => { document.title = 'a fondo'; });
       const filas = () => js(() => [...(document.querySelector('palma-capa')?.shadowRoot.querySelectorAll('.panel li') ?? [])].map((l) => `${l.querySelector('mark').textContent}>${l.querySelector('.propuestas button')?.textContent}`));
       let v = [];
-      for (let i = 0; i < 200 && !(v.includes('telefónicos>telefónicas') && v.includes('that>than')); i++) { await duerme(100); v = await filas(); }
-      assert.ok(v.includes('telefónicos>telefónicas') && v.includes('that>than'), `${v.join(' ')} | ${await js(() => document.querySelector('palma-capa').shadowRoot.querySelector('.panel footer').innerText)}`);
+      for (let i = 0; i < 200 && !(v.includes('fresco>fresca') && v.includes('that>than')); i++) { await duerme(100); v = await filas(); }
+      assert.ok(v.includes('fresco>fresca') && v.includes('that>than'), `${v.join(' ')} | ${await js(() => document.querySelector('palma-capa').shadowRoot.querySelector('.panel footer').innerText)}`);
       console.log('  bien  los modelos pequeños');
     } catch (e) {
       mal++;

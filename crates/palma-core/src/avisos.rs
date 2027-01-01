@@ -54,12 +54,14 @@ reglas! {
     LOCUCION "locucion" Confusiones true "Expresiones mal construidas" "contra más → cuanto más";
     ARTICULO "articulo" Gramatica true "Concordancia del artículo y el nombre" "la problema → el problema";
     ADJETIVO "adjetivo" Gramatica true "Concordancia del nombre y el adjetivo" "las casas blanco → las casas blancas";
-    SUJETO "sujeto" Gramatica true "Concordancia del pronombre y el verbo" "nosotros va → nosotros vamos";
-    CONCORDANCIA "concordancia" Gramatica true "Otras concordancias, al revisar a fondo" "la gente que vinieron → la gente que vino";
+    SUJETO "sujeto" Gramatica true "Concordancia del sujeto y el verbo" "la gente que vinieron → la gente que vino";
+    CONCORDANCIA "concordancia" Gramatica true "Otras concordancias, al revisar a fondo" "el resultado de las pruebas llegaron → el resultado de las pruebas llegó";
     FALTA_O_SOBRA "falta-o-sobra" Gramatica true "Palabras que faltan o sobran, al revisar a fondo" "voy ir → voy a ir";
     HABER "haber" Gramatica true "«Haber» y «hacer» impersonales" "habían muchas personas → había muchas personas";
     DEQUE "deque" Gramatica true "«Que» y «de que»" "pienso de que → pienso que";
     LE_LA "le-la" Gramatica true "«La» por «le»" "la dije que no → le dije que no";
+    LE_LES "le-les" Gramatica true "«Le» y «les»" "le dije a mis padres → les dije a mis padres";
+    MODO "modo" Gramatica true "Tiempos y modos del verbo" "quiero que vienes → quiero que vengas";
     CONTRACCION "contraccion" Gramatica true "Contracciones «al» y «del»" "de el coche → del coche";
     ENLACE "enlace" Gramatica true "«E» y «u» delante de i y o" "padre y hijo → padre e hijo";
     ORDINAL "ordinal" Gramatica true "«Primera» y «tercera» delante de nombre femenino" "la primer vez → la primera vez";
@@ -91,7 +93,7 @@ reglas! {
     EN_SIGNOS "en-signos" Ingles true "Mayúsculas, signos y espacios" "What do you mean= ? → What do you mean?";
     EN_MAYUSCULA "en-mayuscula" Ingles true "Mayúscula al empezar la frase" "It rained. they left. → It rained. They left.";
     EN_ESTILO "en-estilo" Ingles false "Consejos de estilo" "my web site → my website";
-    POSESIVO "posesivo" Gramatica false "«Detrás mío» y parecidos" "detrás mío → detrás de mí";
+    POSESIVO "posesivo" Gramatica true "«Detrás mío» y parecidos" "detrás mío → detrás de mí";
 }
 
 pub fn regla(id: &str) -> &'static Regla {

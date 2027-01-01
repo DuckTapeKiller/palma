@@ -47,7 +47,7 @@ const nuevos = new Map();
 const pon = (f, t) => { nuevos.set(f, Buffer.from(t)); };
 const copia = (f, donde) => { pon(donde, readFileSync(de(f))); };
 
-for (const f of ['main.ts', 'ajustes.ts', 'editor.ts', 'panel.ts', 'motor.ts', 'modelos.ts', 'obrero.ts', 'incrustado.d.ts']) {
+for (const f of ['main.ts', 'ajustes.ts', 'editor.ts', 'motor.ts', 'modelos.ts', 'obrero.ts', 'incrustado.d.ts']) {
   pon(`src/${f}`, lee(`obsidian/src/${f}`).replaceAll('../../extension/src/', './palma/').replaceAll('../../motor/', '../motor/'));
 }
 // Lo que comparte con la extensión. Desde «src/palma», el motor cae en el mismo sitio.

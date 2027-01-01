@@ -25,41 +25,57 @@ pub struct Frase<'a> {
     pub muda: Vec<bool>,
 }
 
-fn en(x: &str, l: &str) -> bool {
-    l.split(' ').any(|y| y == x)
+/// Si la palabra está en la lista, que va separada por espacios. Se llama miles de veces por frase: no parte la lista, la recorre.
+pub(crate) fn en(x: &str, l: &str) -> bool {
+    let (x, l) = (x.as_bytes(), l.as_bytes());
+    let n = x.len();
+    if n == 0 {
+        return l.split(|b| *b == b' ').any(<[u8]>::is_empty);
+    }
+    let mut i = 0;
+    while i + n <= l.len() {
+        if l[i] == x[0] && l[i..i + n] == *x && l.get(i + n).is_none_or(|b| *b == b' ') {
+            return !x.contains(&b' ');
+        }
+        match l[i..].iter().position(|b| *b == b' ') {
+            Some(k) => i += k + 1,
+            None => return false,
+        }
+    }
+    false
 }
 
 impl<'a> Frase<'a> {
     pub fn t(&self, i: usize) -> &str {
         self.b.get(i).map_or("", String::as_str)
     }
-    fn ant(&self, i: usize, d: usize) -> &str {
+    pub(crate) fn ant(&self, i: usize, d: usize) -> &str {
         if d > i { "" } else { &self.b[i - d] }
     }
-    fn es(&self, i: usize, l: &str) -> bool {
+    pub(crate) fn es(&self, i: usize, l: &str) -> bool {
         self.b.get(i).is_some_and(|x| en(x, l))
     }
     pub fn palabra(&self, i: usize) -> bool {
         self.f.get(i).is_some_and(Ficha::palabra)
     }
     /// Palabra corriente, en minúscula y revisable.
-    fn llana(&self, i: usize) -> bool {
+    pub(crate) fn llana(&self, i: usize) -> bool {
         self.palabra(i) && !empieza_mayuscula(&self.f[i].txt) && !self.muda[i]
     }
-    fn e(&self, i: usize) -> Option<Entrada> {
+    pub(crate) fn e(&self, i: usize) -> Option<Entrada> {
         self.lx.busca(self.b.get(i)?)
     }
     pub fn c(&self, i: usize) -> Option<&Clase> {
         self.lx.clase(self.b.get(i)?)
     }
     /// Si el sitio `i` abre oración: principio, signo o conjunción.
-    fn abre(&self, i: usize) -> bool {
+    pub(crate) fn abre(&self, i: usize) -> bool {
         i == 0 || self.f[i - 1].tipo == Tipo::Signo && !en(self.ant(i, 1), ") » ” \" -") || en(self.ant(i, 1), "que porque si cuando pero aunque entonces")
     }
-    fn acaba(&self, i: usize) -> bool {
+    pub(crate) fn acaba(&self, i: usize) -> bool {
         self.f.get(i).is_none_or(|x| x.tipo == Tipo::Signo && !matches!(x.txt.as_str(), "(" | "«" | "“" | "\"" | "¿" | "¡" | "-" | "—" | "/" | "%" | "'" | "*"))
     }
-    fn pon(&self, o: &mut Vec<Hallazgo>, a: usize, b: usize, regla: &'static str, mensaje: impl Into<String>, bien: &[&str]) {
+    pub(crate) fn pon(&self, o: &mut Vec<Hallazgo>, a: usize, b: usize, regla: &'static str, mensaje: impl Into<String>, bien: &[&str]) {
         if (a..b).any(|i| self.muda[i]) {
             return;
         }
@@ -444,7 +460,7 @@ fn giros(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
 }
 
 /// Determinantes: masculino y femenino singular, masculino y femenino plural.
-const DET: &[[&str; 4]] = &[
+pub(crate) const DET: &[[&str; 4]] = &[
     ["el", "la", "los", "las"],
     ["un", "una", "unos", "unas"],
     ["este", "esta", "estos", "estas"],
@@ -467,9 +483,9 @@ const DET: &[[&str; 4]] = &[
     ["", "", "cuántos", "cuántas"],
 ];
 /// Nombres que admiten los dos géneros según el país o el sentido, y oficios que se usan con «la».
-const AMBOS: &str = "mar azúcar sartén maratón calor color puente hojaldre dote vodka pijama piyama sazón radio internet web armazón esperma interrogante lente mimbre pringue reúma reuma tanga cobaya sauna bikini biquini computador chance aneurisma margen orden pendiente parte frente cometa cólera corte cura editorial guía policía trompeta vocal coma final clave delta doblez pez tema médico juez piloto soldado sargento capitán líder árbitro ministro abogado ingeniero arquitecto técnico cabo general obispo presidente alcalde diputado senador concejal perito músico físico químico matemático filósofo crítico académico testigo miembro bebé modelo portavoz fiscal cónsul gerente jefe cliente huésped alférez teniente coronel comandante oficial guardia detective chef sherpa poeta rosa naranja violeta malva fucsia ayuda cámara espada central mapuche media medio segundo segunda extra foto moto polio disco porno pop rock punk tuit post spam blues reggae heavy pirata cabeza base polis norte sur oeste este oriente occidente sin estrella caradura canal interior exterior anterior posterior superior inferior";
+pub(crate) const AMBOS: &str = "mar azúcar sartén maratón calor color puente hojaldre dote vodka pijama piyama sazón radio internet web armazón esperma interrogante lente mimbre pringue reúma reuma tanga cobaya sauna bikini biquini computador chance aneurisma margen orden pendiente parte frente cometa cólera corte cura editorial guía policía trompeta vocal coma final clave delta doblez pez tema médico juez piloto soldado sargento capitán líder árbitro ministro abogado ingeniero arquitecto técnico cabo general obispo presidente alcalde diputado senador concejal perito músico físico químico matemático filósofo crítico académico testigo miembro bebé modelo portavoz fiscal cónsul gerente jefe cliente huésped alférez teniente coronel comandante oficial guardia detective chef sherpa poeta rosa naranja violeta malva fucsia ayuda cámara espada central mapuche media medio segundo segunda extra moto polio disco porno pop rock punk tuit post spam blues reggae heavy pirata cabeza base polis norte sur oeste este oriente occidente sin estrella caradura canal interior exterior anterior posterior superior inferior";
 /// Femeninos que empiezan por a tónica: llevan «el» y «un», pero son femeninos.
-const A_TONICA: &str = "agua águila alma arma aula área hambre hacha hada ala ancla arpa alga habla ave acta ánima asa aya alza ansia ánfora áncora ágora arca haba ancha";
+pub(crate) const A_TONICA: &str = "agua águila alma asma arma aula área hambre hacha hada ala ancla arpa alga habla ave acta ánima asa aya alza ansia ánfora áncora ágora arca haba ancha";
 
 fn singular(lx: &Lexico, w: &str) -> Option<String> {
     let a = w.strip_suffix("es").map(|r| match r.strip_suffix('c') {
@@ -500,6 +516,10 @@ fn articulo(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
         return;
     }
     let (d, w) = (x.b[i].as_str(), x.b[j].as_str());
+    // «Has dicho cosas»: ahí «dicho» es verbo.
+    if en(d, "dicho dicha dichos dichas") && en(x.ant(i, 1), "he has ha hemos habéis han había habían haber habiendo haya") {
+        return;
+    }
     let Some(e) = x.e(j) else { return };
     if w == "alma" && x.t(j + 1) == "mater" {
         return;
@@ -520,18 +540,25 @@ fn articulo(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     }
     // Oficios y personas de forma única: «la homicida», «las inmigrantes».
     let comun = w.trim_end_matches('s');
-    let cosa = en(comun, "revista entrevista lista pista vista conquista marca comarca barca charca arca puente fuente mente gente frente diente accidente incidente ambiente restaurante instante volante continente componente");
+    let cosa = en(comun, "revista entrevista lista pista vista conquista marca comarca barca charca arca puente fuente mente gente frente accidente incidente ambiente restaurante instante volante continente componente diente guante ambiente elefante diamante calmante estante recipiente horizonte monte aguante desodorante ingrediente expediente occidente oriente torrente corriente simiente vertiente patente serpiente gigante semblante");
     if !cosa && ["nte", "ista", "cida", "crata", "arca", "iatra", "ense"].iter().any(|f| comun.ends_with(f)) || w == "mano" && x.t(j + 1) == "a" {
         return;
     }
-    if e.origen != Origen::Diccionario || en(w, AMBOS) || e.frec < 5 {
+    // «Los médico»: el género da igual, el número no.
+    let ambos = en(w, AMBOS);
+    if ambos && !(en(d, "los las unos unas") && en(w, "médico técnico ministro abogado ingeniero arquitecto músico juez piloto soldado policía presidente alcalde concejal")) {
+        return;
+    }
+    if e.origen != Origen::Diccionario || e.frec < 2 {
         return;
     }
     let Some(c) = x.c(j) else { return };
     // «Nuestras revista», «mis casa»: detrás de estos no cabe un verbo, y el número no engaña.
-    let doble = c.verbal || c.verbo > 0;
+    // «Una diente»: detrás de «un» y «una» no cabe un verbo.
+    let uno = en(d, "un una") && !en(x.ant(i, 1), "cada la el y o ni ninguna alguna que");
+    let doble = (c.verbal || c.verbo > 0) && !(uno && c.tiene("N") && c.verbo < 2 && e.genero.is_some());
     let firme = en(d, "mis tus sus nuestros nuestras vuestros vuestras unos unas algunos algunas demasiados demasiadas tantos tantas cuantos cuantas cuántos cuántas muchos muchas pocos pocas") && e.numero == Some('s') && !w.ends_with('s');
-    if doble && !firme || !c.nombre.contains('N') || c.tiene("X") || c.tiene("ADV") || c.tiene("NUM") || c.tiene("PROPN") {
+    if doble && !firme || !c.nombre.contains('N') || c.tiene("X") || c.tiene("ADV") || c.tiene("NUM") || c.tiene("PROPN") && !matches!(c.nombre.as_str(), "NMS/PROPN" | "NFS/PROPN") {
         return;
     }
     // «Un poco», «lo mucho», «los sin techo», «la uno»: el determinante no lo es.
@@ -540,14 +567,28 @@ fn articulo(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     }
     // «La cuento», «lo que los causa»: un pronombre y un verbo. «Sesenta y un años»: un numeral.
     let puede_verbo = w.strip_suffix(['o', 'a', 'e']).is_some_and(|r| ["ar", "er", "ir"].iter().any(|t| x.lx.busca(&format!("{r}{t}")).is_some()) || r.contains("ue") && x.lx.busca(&format!("{}ar", r.replacen("ue", "o", 1))).is_some());
+    // «Si la firmas», «y la mando a casa», «al mes los tiras».
+    // «No la metas», «te la cargas», «si la fuerzas».
+    let tu = d == "la" && w.strip_suffix("as").or(w.strip_suffix("es")).is_some_and(|r| ["ar", "er", "ir"].iter().any(|t| x.lx.busca(&format!("{r}{t}")).is_some()) || r.contains("ue") && x.lx.busca(&format!("{}ar", r.replacen("ue", "o", 1))).is_some());
+    let detras = x.ant(i, 1);
+    let cabe = i > 0 && x.f[i - 1].tipo != Tipo::Signo && en(detras, "no te me se si que y cuando ya como nos lo tú siempre nunca también tampoco porque donde o ni");
+    if tu && cabe && !en(x.ant(i, 1), "de en con por para a sobre desde hasta sin") || en(w, "mercedes barbas mena menas vanos lumbreras") {
+        return;
+    }
+    if en(d, "la los las") && puede_verbo && (e.genero.is_none() || en(x.ant(i, 1), "y si que no me te se cuando") || x.es(j + 1, "a sin con tú yo") && !en(x.ant(i, 1), "de en con por para a sobre")) {
+        return;
+    }
     if en(d, "la los las") && puede_verbo && !en(x.ant(i, 1), "de en con por para a sobre desde hasta sin y") || en(d, "un una") && x.ant(i, 1) == "y" && e.numero == Some('p') {
         return;
     }
     if let Some((fila, col)) = DET.iter().find_map(|f| f.iter().position(|y| *y == d && !y.is_empty()).map(|p| (f, p))) {
         let (dg, dn) = (if col % 2 == 0 { 'm' } else { 'f' }, if col < 2 { 's' } else { 'p' });
         // Delante de a- el masculino puede ser aparente.
-        let a = sin_tilde(w).trim_start_matches('h').starts_with('a') && dg == 'm' && dn == 's';
-        let g = if e.genero.is_some_and(|g| g != dg) && !a && !doble { e.genero.unwrap() } else { dg };
+        // «Un aspirina» no: solo cuando el golpe de voz va en esa a.
+        let grupos = w.chars().fold((0, false), |(n, v), c| { let y = "aeiouáéíóúü".contains(c); (n + usize::from(y && !v), y) }).0;
+        let tonica = w.trim_start_matches('h').starts_with('á') || grupos < 3 && !w.chars().skip(1).any(|c| "áéíóú".contains(c)) && w.ends_with(['a', 'e', 'o', 's', 'n']);
+        let a = sin_tilde(w).trim_start_matches('h').starts_with('a') && tonica && dg == 'm' && dn == 's';
+        let g = if e.genero.is_some_and(|g| g != dg) && !a && !doble && !ambos { e.genero.unwrap() } else { dg };
         // Los nombres en -s sin plural propio (énfasis, crisis) valen para los dos números.
         let n = if w.ends_with('s') && e.numero == Some('s') { dn } else { e.numero.unwrap_or(dn) };
         if g == dg && n == dn {
@@ -574,11 +615,11 @@ fn articulo(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     }
     // «Mis amigo», «dos casa», «mi amigos».
     let pide = if en(d, "mis tus sus dos tres cuatro cinco seis siete ocho nueve diez") { 'p' } else if en(d, "mi tu cada") { 's' } else { return };
-    if e.numero.is_some_and(|n| n != pide) && !(w.ends_with('s') && pide == 'p') && !(d == "cada") && !en(x.ant(i, 1), "las los y número capítulo artículo a") {
+    if e.numero.is_some_and(|n| n != pide) && !(w.ends_with('s') && pide == 'p') && !(d == "cada") && !en(x.ant(i, 1), "las los y número capítulo artículo") && !(x.ant(i, 1) == "a" && !en(d, "mis tus sus")) {
         let q = if pide == 'p' { plural(x.lx, w) } else { singular(x.lx, w) };
         let mut b: Vec<String> = q.map(|q| format!("{d} {q}")).into_iter().collect();
         match d {
-            "mis" | "tus" | "sus" => b.push(format!("{} {w}", &d[..2])),
+            "mis" | "tus" | "sus" => b.insert(if w == "vez" || x.es(j + 1, "mayor menor mejor peor pequeño pequeña favorito favorita nuevo nueva") { 0 } else { b.len() }, format!("{} {w}", &d[..2])),
             "mi" | "tu" => b.push(format!("{d}s {w}")),
             _ => {}
         }
@@ -677,7 +718,7 @@ fn sujeto(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     }
     let Some(c) = x.c(j) else { return };
     // «Yo, hace dos años», «más que nosotros sabe nadie».
-    if en(x.t(j), "hace hacía hay había puede") || x.ant(i, 1) == "que" && en(x.ant(i, 2), "más menos igual mismo lo") {
+    if en(x.t(j), "hace hacía hay había puede") || en(x.t(j), "es era creo supongo imagino pienso") && en(x.t(j + 1), "que un una") || x.ant(i, 1) == "que" && en(x.ant(i, 2), "más menos igual mismo lo antes después") || x.b[i].to_lowercase() == "tú" && en(x.t(j), "piensa mira sigue deja calla espera imagina tranquilízate") {
         return;
     }
     if !x.llana(j) || c.verbo != 2 || x.e(j).is_none_or(|e| e.origen != Origen::Diccionario || e.frec < 6) {
@@ -834,6 +875,10 @@ fn deque(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
 
 /// «De el coche» → «del coche»; «a el» → «al» o «a él».
 fn contraccion(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
+    // «Que le de el alta» es «le dé».
+    if x.b[i] == "de" && en(x.ant(i, 1), "le les me te se nos os") {
+        return;
+    }
     if !en(&x.b[i], "a de") || i > 0 && empieza_mayuscula(&x.f[i].txt) || i + 1 >= x.f.len() || x.f[i + 1].txt != "el" || !x.f[i + 1].sep {
         return;
     }
