@@ -1,5 +1,5 @@
 import css from './capa.css';
-import { logo } from '../logo';
+import { logo } from './logo';
 import { idiomaDelAviso, rotulo, texto, type Clave, type Idioma } from '../textos';
 import { seAprende, type Aviso, type Clase } from '../tipos';
 

@@ -1,4 +1,4 @@
-import { logo } from '../logo';
+import { logo } from './logo';
 import { fragmento } from '../edicion';
 import { idiomaDelAviso, leyendo, resumen, rotulo, texto, type Clave, type Idioma } from '../textos';
 import type { Lectura } from '../modelo';

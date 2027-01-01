@@ -34,7 +34,7 @@ assert.ok(corre(P).bien);
 assert.deepEqual(todo(P), limpio);
 console.log('  bien  repetirlo no cambia nada');
 
-const mios = { '.git/HEAD': 'x', 'node_modules/a.js': 'x', '.github/dependabot.yml': 'x', '.github/ISSUE_TEMPLATE/a.md': 'x', 'src/extra/n.ts': 'x', 'CHANGELOG.md': 'x' };
+const mios = { '.git/HEAD': 'x', 'node_modules/a.js': 'x', '.github/FUNDING.yml': 'x', '.github/ISSUE_TEMPLATE/a.md': 'x', 'src/extra/n.ts': 'x', 'CHANGELOG.md': 'x' };
 for (const [f, t] of Object.entries(mios)) pon(f, t);
 assert.ok(corre(P).bien);
 for (const [f, t] of Object.entries(mios)) assert.equal(lee(f), t);
@@ -51,6 +51,17 @@ pon('README.md', leeme);
 pon('src/main.ts', principal);
 assert.ok(corre(P).bien);
 console.log('  bien  se para si algo se ha cambiado a mano');
+
+// Dependabot sube allí la versión del lint: se para, y dice cómo traerla.
+const cerrojo = lee('package-lock.json');
+pon('package-lock.json', `${cerrojo}\n`);
+rechaza(P, /trae-dependencias\.mjs/);
+pon('src/main.ts', 'a mano');
+rechaza(P, /cambiado a mano[\s\S]*src\/main\.ts/);
+pon('src/main.ts', principal);
+pon('package-lock.json', cerrojo);
+assert.ok(corre(P).bien);
+console.log('  bien  avisa de lo que sube Dependabot');
 
 // Interrumpido a medias la primera vez: la lista vacía y solo algunos archivos.
 const Q = join(base, 'a-medias');

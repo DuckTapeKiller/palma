@@ -123,6 +123,7 @@ for (const f of new Set([...nuevos.keys(), ...viejos.keys()])) {
     if (h !== viejos.get(f) && !(nuevos.has(f) && h === huella(nuevos.get(f)))) ajenos.push(f);
   }
 }
+if (ajenos.length > 0 && ajenos.every((f) => f === 'package.json' || f === 'package-lock.json')) throw new Error(`No se ha tocado nada. Dependabot ha subido versiones en el destino: antes, node herramientas/trae-dependencias.mjs ${destino}`);
 if (ajenos.length > 0) throw new Error(`No se ha tocado nada. Esto se ha cambiado a mano en el destino:\n  ${ajenos.join('\n  ')}\nLleva el cambio a este repositorio y deja allí el archivo como estaba.`);
 
 mkdirSync(destino, { recursive: true });

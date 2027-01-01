@@ -64,6 +64,14 @@ node herramientas/prueba-publica.mjs                    # si ha cambiado ese pro
 
 Lo que solo existe allí (su README, `construye.mjs` y lo de GitHub Actions) está en `obsidian/publica`. El programa no borra nada, y se para si alguien ha cambiado a mano algo de lo que puso. Para sacar una versión: subir el número en `obsidian/manifest.json`, llenar la carpeta, guardar allí el cambio y subirlo; después, en GitHub, **Actions → Release → Run workflow** construye el plugin y deja un borrador para publicar.
 
+El lint oficial de Obsidian, `eslint-plugin-obsidianmd`, va siempre en su última versión. Cuando sale una nueva, Dependabot abre allí una petición de cambio, y GitHub Actions no deja pasar ni publicar nada con una anterior. Después de aceptarla, y antes de volver a llenar la carpeta:
+
+```zsh
+git -C <carpeta> pull
+node herramientas/trae-dependencias.mjs <carpeta>
+npm --prefix obsidian ci && npm --prefix obsidian run build
+```
+
 ## Colaborar
 
 Las frases que Palma corrige mal, o que se le escapan, son lo que más ayuda: [github.com/DuckTapeKiller/palma](https://github.com/DuckTapeKiller/palma). Si te sirve, puedes [invitar a un café](https://ko-fi.com/ducktapekiller).
