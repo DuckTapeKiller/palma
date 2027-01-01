@@ -18,6 +18,7 @@ pub mod patrones;
 pub mod posibles;
 pub mod raras;
 pub mod reglas;
+pub(crate) mod remate;
 pub mod revisa;
 pub mod sugerencias;
 pub mod texto;

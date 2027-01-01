@@ -138,6 +138,10 @@ pub fn avisos(d: &Patrones, corrientes: &HashSet<&str>, l: &[char], f: &Frase, r
         let (c, p, falta, pf) = (x[0] as usize, x[1], x[4] as usize, x[5]);
         let w = f.palabras[i].as_str();
         let b = w.to_lowercase();
+        // “Common to many people”: “to” is right there.
+        if b == "to" && i > 0 && "common unique familiar known important useful available specific due similar equal thanks according related".split(' ').any(|x| f.palabras[i - 1].eq_ignore_ascii_case(x)) {
+            continue;
+        }
         let primera = !f.palabras[..i].iter().any(|x| x.contains(char::is_alphanumeric));
         let mut pon = |de: usize, a: usize, regla: &'static str, mensaje: String, propuestas: Vec<String>, p: f32| {
             if !propuestas.is_empty() {

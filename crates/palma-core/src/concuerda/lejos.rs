@@ -29,13 +29,13 @@ impl Lector<'_> {
     }
 
     /// Un adjetivo de género y número claros que aquí no puede ser otra cosa.
-    fn adjetivo_claro(&self, a: usize, laxo: bool) -> Option<(String, String, char, char)> {
+    pub(super) fn adjetivo_claro(&self, a: usize, laxo: bool) -> Option<(String, String, char, char)> {
         if !self.x.llana(a) || self.x.f[a].txt != self.t(a) || self.ya.contains(&self.x.f[a].ini) || en(self.t(a), AMBOS) {
             return None;
         }
         let ad = self.adjetivos(a);
         let (l, c, g, n) = ad.first()?.clone();
-        let otra = !en(&l, "viudo huérfano soltero casado atento sencillo fresco malo bueno divertido aburrido caluroso encender encendido rojo blanco negro pálido famoso rico") && self.nombre(a).is_some() && !self.x.c(a).is_some_and(|c| c.solo(&["A"])) || self.lee(a).iter().any(|(_, e)| e.starts_with('R') || e.starts_with('S') || e.starts_with('I')) || self.es_verbo(a) || !self.verbos(a).is_empty() && self.determinante(a + 1).is_some();
+        let otra = !en(&l, "viudo frío huérfano soltero casado atento sencillo fresco malo bueno divertido aburrido caluroso encender encendido rojo blanco negro pálido famoso rico") && self.nombre(a).is_some() && !self.x.c(a).is_some_and(|c| c.solo(&["A"])) || self.lee(a).iter().any(|(_, e)| e.starts_with('R') || e.starts_with('S') || e.starts_with('I')) || self.es_verbo(a) || !self.verbos(a).is_empty() && self.determinante(a + 1).is_some();
         if otra && !laxo || g == 'C' || n == 'N' || ad.iter().any(|x| (x.2, x.3) != (g, n)) || !laxo && g == 'M' && n == 'S' && (en(self.t(a), ADVERBIAL) || en(&l, ADVERBIAL)) {
             return None;
         }
@@ -43,7 +43,7 @@ impl Lector<'_> {
     }
 
     /// Si entre `a` y `b` hay algo con lo que pueda ir un adjetivo de ese género y número.
-    fn con_quien(&self, a: usize, b: usize, g: char, n: char) -> bool {
+    pub(super) fn con_quien(&self, a: usize, b: usize, g: char, n: char) -> bool {
         (a..b.min(self.x.f.len())).any(|k| {
             if self.es(k, "él lo ellos los") && g == 'M' && self.nombre(k + 1).is_none() || self.es(k, "ella ellas la las") && g == 'F' && self.nombre(k + 1).is_none() && self.determinante(k).is_some() {
                 return true;
@@ -57,7 +57,7 @@ impl Lector<'_> {
         })
     }
 
-    fn suelta(&self, a: usize, ad: &(String, String, char, char), g: char, n: char, con: &str) {
+    pub(super) fn suelta(&self, a: usize, ad: &(String, String, char, char), g: char, n: char, con: &str) {
         if let Some(b) = self.declina(a, &ad.0, &ad.1, g, n).filter(|b| b != self.t(a)) {
             self.pon(false, a, a + 1, ADJETIVO, format!("No concuerda con «{con}»."), &[&b]);
         }

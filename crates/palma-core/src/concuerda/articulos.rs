@@ -8,7 +8,7 @@ const DELANTE: &str = "otro otra otros otras nuevo nueva nuevos nuevas viejo vie
 /// Lo que se escribe por un verbo: «lo vez», «le tubo que pagar», «lo boy a hacer».
 const POR_VERBO: &str = "vez tubo tubos ciento baya bayas valla vallas ases as voz haz echo hecho hechos iva ves tasa taza asia hacia haya pus suerte";
 /// «Comme le cristal», «les fleurs et le vin»: eso es francés.
-const FRANCES: &str = "et du des dans sur une est comme ses qui au aux je il ils nous vous avec pour votre notre tous ces cette ce sont fleurs";
+const FRANCES: &str = "comme par des et du des dans sur une est comme ses qui au aux je il ils nous vous avec pour votre notre tous ces cette ce sont fleurs";
 
 /// Detrás de estas no cabe un pronombre: «en le casa», «de le cuenta». Con «hasta le gana» o «según lo hayas» sí.
 const FIRMES: &str = "a con de en por sin";
@@ -35,6 +35,12 @@ impl Lector<'_> {
         (!otra && (verbo || !verbal)).then_some((g, n))
     }
 
+    /// Si la palabra existe, aunque le falte la tilde.
+    fn sabida(&self, w: &str) -> bool {
+        let hay = |w: &str| self.x.lx.busca(w).is_some_and(|e| e.origen != crate::lexico::Origen::Vista) || self.p.conoce(w);
+        hay(w) || crate::letras::con_tilde(w).any(|q| hay(&q))
+    }
+
     pub(super) fn le_articulo(&self, i: usize) {
         if !self.es(i, "le les lo") || i > 0 && self.es(i - 1, "me te se nos os") {
             return;
@@ -55,6 +61,10 @@ impl Lector<'_> {
         if i > 0 && !tras && (self.es_infinitivo(i - 1) || self.es_gerundio(i - 1)) || self.es(j, POR_VERBO) && !tras {
             return;
         }
+        // «Lo perro se escapó»: esos adjetivos son antes nombres.
+        if lo && self.x.abre(i) && self.es(j, "perro burro cerdo niño hermano vecino amigo") && (self.es_verbo(j + 1) || self.es(j + 1, "se me te nos") && self.es_verbo(j + 2)) {
+            return self.pon(false, i, j, ARTICULO, format!("«Lo» no va delante de un nombre como «{}».", self.t(j)), &["el"]);
+        }
         // «A lo bestia», «a lo sumo»; «lo clave», «lo humano», «lo amigos que son».
         // «Lo perros», en cambio, no es nada: en plural hace falta un «que» detrás.
         let adj = lo && !self.adjetivos(j).is_empty();
@@ -64,13 +74,19 @@ impl Lector<'_> {
         let k = if !lo && self.es(j, DELANTE) { j + 1 } else { j };
         // «Le casa es muy grande»: dos verbos seguidos no puede haber.
         let sigue = !lo && k == j && (i == 0 || self.x.f[i - 1].tipo == Tipo::Signo) && self.es_verbo(k + 1) && !self.es_infinitivo(k + 1);
+        // «Engraissera le sol fumant», «baciamo le mani»: si lo de alrededor tampoco es español, es una cita.
+        let cerca: Vec<usize> = (i.saturating_sub(5)..(k + 6).min(self.x.f.len())).filter(|q| self.x.palabra(*q)).collect();
+        let raras = cerca.iter().copied().filter(|q| !empieza_mayuscula(&self.x.f[*q].txt) && self.x.muda[*q] | !self.sabida(self.t(*q))).count();
+        if !lo && raras > 1 && raras * 3 > cerca.len() {
+            return;
+        }
         let limpio = self.nombre_de(k, k > j || i > 0 && self.es(i - 1, FIRMES) && self.x.llana(i));
         let Some((g, n)) = limpio.or_else(|| if sigue { self.nombre_de(k, true) } else { None }) else { return };
         // «Lo paletos que sois», «depende de lo crack que seas».
         if lo && self.es(k + 1, "que") && (k + 2..k + 5).any(|q| self.lee(q).iter().any(|(l, e)| e.starts_with('V') && en(l, "ser estar parecer andar poner volver"))) {
             return;
         }
-        let n = if n == 'N' { if self.es(i, "les") { 'P' } else { 'S' } } else { n };
+        let n = if n == 'N' { if self.es(i, "les") || i > 0 && self.es(i - 1, "todos todas") { 'P' } else { 'S' } } else { n };
         let manda = i > 0 && !tras && self.verbos(i - 1).iter().any(|v| v.modo == 'M');
         let firme = limpio.is_some() && !manda && !adj && !(lo && (n == 'S' || self.es(k + 1, "que")));
         let bien: &[&str] = match (g, n) {

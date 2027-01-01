@@ -9,8 +9,18 @@ pub const HUECO: char = '\u{FFFC}';
 pub const NADA: char = '\u{FFFB}';
 
 /// Un párrafo: sus letras y el sitio de cada una en el texto original, en unidades UTF-16, como cuenta el navegador.
+/// Dónde está un párrafo: en un texto sin formato, en un párrafo de Markdown o en un título, una lista, una tabla o un verso.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Sitio {
+    #[default]
+    Llano,
+    Prosa,
+    Suelto,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Parrafo {
+    pub sitio_en: Sitio,
     pub letras: Vec<char>,
     pub sitios: Vec<u32>,
     /// Qué letras, siendo aquí un espacio, eran un salto de línea en el original.
@@ -44,10 +54,15 @@ impl Parrafo {
     /// El texto y dónde tiene cursivas: dos párrafos con la misma huella se revisan igual.
     pub fn huella(&self) -> String {
         let mut o: String = self.letras.iter().collect();
+        o.push(match self.sitio_en { Sitio::Llano => '\u{1}', Sitio::Prosa => '\u{2}', Sitio::Suelto => '\u{3}' });
         for r in &self.cursivas {
             o += &format!("\u{1}{},{}", r.start, r.end);
         }
         o
+    }
+    /// Varias líneas cortas seguidas: un poema, una dirección.
+    pub fn es_verso(&self) -> bool {
+        self.saltos.len() > 1 && self.letras.len() / (self.saltos.len() + 1) < 60
     }
     pub fn en_cursiva(&self, i: usize) -> bool {
         self.cursivas.iter().any(|r| r.contains(&i))
@@ -106,7 +121,22 @@ pub fn parrafos_markdown(t: &str) -> Vec<Parrafo> {
             *p = Parrafo::default();
         }
     };
+    // Los títulos, las listas y las tablas no piden punto; tampoco lo que va partido en líneas a propósito.
+    let mut sueltos = 0usize;
+    let mut partido = false;
     for (ev, r) in Parser::new_ext(t, op).into_offset_iter() {
+        let de_bloque = |t: &Tag| matches!(t, Tag::Heading { .. } | Tag::List(_) | Tag::Table(_) | Tag::FootnoteDefinition(_));
+        match &ev {
+            Event::Start(t) if de_bloque(t) => sueltos += 1,
+            Event::Start(Tag::Paragraph) => partido = false,
+            Event::HardBreak => partido = true,
+            Event::InlineHtml(h) if h.to_ascii_lowercase().starts_with("<br") => partido = true,
+            _ => {}
+        }
+        p.sitio_en = if sueltos > 0 || partido { Sitio::Suelto } else { Sitio::Prosa };
+        if matches!(&ev, Event::End(TagEnd::Heading(_) | TagEnd::List(_) | TagEnd::Table | TagEnd::FootnoteDefinition)) {
+            sueltos = sueltos.saturating_sub(1);
+        }
         let mudo = pila.iter().any(|x| *x);
         match ev {
             Event::Start(tag) => {

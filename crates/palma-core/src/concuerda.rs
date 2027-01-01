@@ -16,6 +16,7 @@ mod epoca;
 mod lejos;
 mod libro;
 mod lleva;
+mod repaso;
 mod mas;
 mod rige;
 mod usos;
@@ -179,6 +180,7 @@ pub fn frase(x: &Frase, p: &Patrones, m: &Memoria, fondo: bool, fijas: &mut Vec<
         l.libro(i);
         l.epoca(i);
         l.lejos(i);
+        l.repaso(i);
     }
     let mut o: Vec<Hallazgo> = l.o.take();
     // La primera que habla de una palabra es la que cuenta.
@@ -804,6 +806,9 @@ impl Lector<'_> {
 
     /// El verbo, lo que se dice del sujeto y los verbos que siguen con «y». `relativa`: viene detrás de «que…».
     fn predicado(&self, s: &Sujeto, k: usize, relativa: bool) {
+        if self.le_cuesta(k) {
+            return;
+        }
         let colectivo = en(&s.nucleo, COLECTIVO) || s.nucleo == "mundo";
         let mut firme = !s.con && (s.claro || !s.nucleo.is_empty() && (!relativa || k < s.fin + 7) || colectivo);
         let mut s = s.clone();

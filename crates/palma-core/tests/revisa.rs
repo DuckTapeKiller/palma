@@ -1041,3 +1041,89 @@ fn le_les_lo_por_el_articulo() {
         assert_eq!(pares_a_fondo(&l, t, false), bien, "{t}");
     }
 }
+
+/// Lo que se escapaba en el repaso de antes de la primera versión, y lo que se le parece y está bien.
+#[test]
+fn repaso() {
+    let (Some(mut l), Some(p)) = (palma(), patrones()) else { return };
+    l.completa(p);
+    for (t, bien) in [
+        ("En los ultimos decadas ha cambiado todo.", "los ultimos>las últimas decadas>décadas"),
+        ("Los empleados no solo deven adaptarse.", "deven>deben"),
+        ("Las redes sociales an democratisado la palabra.", "an>han democratisado>democratizado"),
+        ("La radio y la prensa a cambiado mucho.", "a>han"),
+        ("Tampoco está claro de que depende la transparencia.", "que>qué?"),
+        ("Nadie sabe de qué fiarse ni a quien pedir cuentas.", "quien>quién"),
+        ("Ellos callan cuando nadie les vigila.", "les>los?"),
+        ("Llegan los ordenadores nuevos y los directores les guardan bajo llave en vez de repartirles entre las aulas.", "les>los? repartirles>repartirlos?"),
+        ("Los profesores corrigen los trabajos y les devuelven plagados de tachones.", "les>los?"),
+        ("A la industria la conviene vender más.", "la>le"),
+        ("A las revistas la importa más el prestigio.", "la>les"),
+        ("A la plantilla la piden horas extras.", "la>le"),
+        ("A las personas afectadas la niegan el derecho a réplica.", "la>les"),
+        ("Los alumnos les cuesta redactar informes largos.", "Los>A los?"),
+        ("Es necesario comprender de que la brecha no se limita a eso.", "de que>que"),
+        ("Eso provoca de que los jóvenes partan en desventaja.", "de que>que"),
+        ("Lo exigen para ayer, convencidos que la presión mejora el rendimiento.", "que>de que"),
+        ("Me gusta una novela histórico muy buena.", "histórico>histórica"),
+        ("Entré a dentro de la tienda.", "a dentro>dentro"),
+        ("Mi hermano es más mayor que yo.", "más mayor>mayor"),
+        ("Aparcó detrás el hospital.", "detrás el>detrás del?"),
+        ("Vino todos mis amigos.", "Vino>Vinieron"),
+        ("La mujer quien vino ayer es abogada.", "quien>que?"),
+        ("Salimos a las ocho por la tarde.", "por>de?"),
+        ("Lo perro se escapó.", "Lo>El?"),
+        ("Cierran todos lo jueves.", "lo>los"),
+        ("Compramos pan, leche, etc y volvimos.", "etc>etc."),
+        ("Ayer vino el Sr Pérez a la oficina.", "Sr>Sr."),
+        ("Está en la pág 34 del libro.", "pág>pág."),
+        ("No sé si Ud lo sabe.", "Ud>Ud."),
+        ("Llegamos tarde a casa. Nadie nos esperaba en la puerta", "puerta>puerta.?"),
+        ("Prefiero las manzanas ácidos.", "ácidos>ácidas?"),
+        ("Tengo el pelo largo y rizada.", "rizada>rizado?"),
+        ("Mis gafas no los encuentro.", "los>las?"),
+        ("Le mandé una postal a mis tíos.", "Le>Les?"),
+        ("Hoy ustedes os equivocáis mucho.", "os equivocáis>se equivocan"),
+        ("A la ministra la critican por no haber previsto los cables.", ""),
+        ("A los niños les cuesta dormir.", ""),
+        ("Los niños les cuestan mucho dinero a sus padres.", ""),
+        ("A la niña la llevan al colegio.", ""),
+        ("Les sigue doliendo la cabeza.", ""),
+        ("No sabes lo amigos que son.", ""),
+        ("Comimos en casa, etc. Luego salimos.", ""),
+        ("Detrás la gente corría.", ""),
+        ("A la tela la importan de China.", ""),
+        ("Cruzó la calle despacio y serio.", ""),
+        ("Lo humano se pierde.", ""),
+        ("Mi tía vive solo desde que enviudó.", "solo>sola?"),
+        ("Mi primo Luis y su mujer se ha mudado.", "ha>han?"),
+        ("La empresa que trabajo está en Getafe.", "que>en la que?"),
+        ("Siento mucho que no te encuentras bien.", "encuentras>encuentres"),
+        ("Mis primas los visitan cada verano.", ""),
+        ("El uso horario del gimnasio ha cambiado.", ""),
+        ("En aras de la paz, callaron.", ""),
+        ("Acabó de llegar hace un minuto.", ""),
+        ("Tiene la casa limpia y ordenada.", ""),
+        ("Me queda poco dinero.", ""),
+        ("La casa que compré es vieja.", ""),
+    ] {
+        assert_eq!(pares_a_fondo(&l, t, false), bien, "{t}");
+    }
+}
+
+/// El punto final solo se pide, a fondo, en un párrafo de Markdown; nunca en un título, una lista o un verso.
+#[test]
+fn punto_final() {
+    let Some(l) = palma() else { return };
+    for (t, bien) in [
+        ("Anoche no vino nadie más a la fiesta", "fiesta>fiesta.?"),
+        ("Anoche no vino nadie más a la fiesta.", ""),
+        ("# Anoche no vino nadie más a la fiesta", ""),
+        ("- Anoche no vino nadie más a la fiesta", ""),
+        ("Anoche no vino nadie más a la fiesta:", ""),
+        ("Anoche no vino nadie  \na la fiesta del pueblo", ""),
+        ("Una nota corta", ""),
+    ] {
+        assert_eq!(pares_a_fondo(&l, t, true), bien, "{t}");
+    }
+}

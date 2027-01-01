@@ -44,7 +44,7 @@ const MENSAJES: &[(&str, &str)] = &[
 ];
 
 /// Palabras corrientes, o bien escritas, que el diccionario de Harper no trae.
-const BUENAS: &str = "etc lol btw url urls xls pdf mins unix fulfilled fulfilling dreamed preorder preorders circularisation islamist islamists luv thanx cashout signoff omg idk imo afaik asap faq faqs wifi emoji emojis selfie selfies podcast podcasts blog blogs vlog admin admins login logout signup popup popups dropdown smartphone smartphones app apps ebook ebooks covid pls plz tho cuz ur dvd dvds atm atms gif gifs meme memes hella uncomfy strawman legit imma ppl hrs tbh ngl fyi tldr noob noobs nerf nerfed vibe vibes combo combos vs eg ie nd rd th";
+const BUENAS: &str = "copywriting copywriter copywriters savannah savannahs etc lol btw url urls xls pdf mins unix fulfilled fulfilling dreamed preorder preorders circularisation islamist islamists luv thanx cashout signoff omg idk imo afaik asap faq faqs wifi emoji emojis selfie selfies podcast podcasts blog blogs vlog admin admins login logout signup popup popups dropdown smartphone smartphones app apps ebook ebooks covid pls plz tho cuz ur dvd dvds atm atms gif gifs meme memes hella uncomfy strawman legit imma ppl hrs tbh ngl fyi tldr noob noobs nerf nerfed vibe vibes combo combos vs eg ie nd rd th";
 
 const SALTO: u32 = 1 << 31;
 /// Letras de texto que se recuerdan de una revisión a otra. Lo de la última se guarda siempre, por larga que sea.
@@ -383,6 +383,10 @@ fn vale(regla: &str, x: &Lint, l: &[char], buenas: &HashSet<String>, corrientes:
         "ItsPossessive" if x.span.start == 0 || acaba_frase(&l[..x.span.start]) => return false,
         // «To many people» sí; «in addition to many», no.
         "ToTwoToo" if t == "to" && !matches!(sigue.to_lowercase().as_str(), "many" | "much" | "late" | "early" | "expensive" | "slow" | "fast" | "often" | "hard" | "bad" | "tired" | "small" | "big") || l[..x.span.start].iter().collect::<String>().trim_end().rsplit(' ').next().is_some_and(|p| matches!(p.to_lowercase().as_str(), "addition" | "habitat" | "due" | "opposed" | "them" | "convert" | "set" | "similar" | "available" | "rise" | "led" | "lead" | "leads" | "according" | "thanks" | "back" | "belongs" | "belonged" | "appeal" | "appealed" | "appeals" | "known" | "access" | "next" | "close")) => return false,
+        // «Copywriting» es escribir anuncios, no registrar derechos; «savannah», la sabana y no la ciudad.
+        _ if t.eq_ignore_ascii_case("copywriting") || t == "savannah" || t == "savannahs" => return false,
+        // «Common to many», «known to many».
+        "ToTwoToo" if ["common", "known", "familiar", "unique", "important", "available", "useful"].contains(&l[..x.span.start].iter().collect::<String>().to_lowercase().trim_end().rsplit(' ').next().unwrap_or("")) => return false,
         // «Their adhering to…» está bien; «their going to be late», no.
         "TheirToTheyre" if !matches!(sigue.to_lowercase().as_str(), "going" | "gonna" | "not" | "coming" | "trying" | "getting" | "so" | "always" | "still" | "both") => return false,
         // «Axon» no es «ax on».
@@ -727,7 +731,7 @@ mod pruebas {
         ] {
             assert_eq!(arregla(&mut i, mal), bien);
         }
-        for t in ["Yo, what do you mean?", "x = ?", "What a day.", "No one knows.", "Well done, everyone.", "buy milk and bread", "Do or die.", "Hey Jude is a song by the Beatles.", "I know what you mean.", "Its colour is red, and it's better than its rival.", "Do it now.", "Do this first.", "Do it yourself.", "Don't you dare.", "Do these exercises every morning.", "So do it now.", "How is that for a start.", "Is this Disney+ ?", "Is this Google+ ?"] {
+        for t in ["Copywriting is hard work.", "The savannah is dry.", "This problem is common to many countries.", "Yo, what do you mean?", "x = ?", "What a day.", "No one knows.", "Well done, everyone.", "buy milk and bread", "Do or die.", "Hey Jude is a song by the Beatles.", "I know what you mean.", "Its colour is red, and it's better than its rival.", "Do it now.", "Do this first.", "Do it yourself.", "Don't you dare.", "Do these exercises every morning.", "So do it now.", "How is that for a start.", "Is this Disney+ ?", "Is this Google+ ?"] {
             assert_eq!(arregla(&mut i, t), t);
         }
         // Sin sus reglas, o con un archivo roto, sigue revisando.

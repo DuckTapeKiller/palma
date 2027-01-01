@@ -76,6 +76,8 @@ reglas! {
     SIGNO_SUELTO "signo-suelto" Puntuacion true "Signos que se cuelan" "¿Te vienes= ? → ¿Te vienes?";
     COMILLAS "comillas" Puntuacion true "Comillas" "\"hola\" → «hola»";
     PUNTO_DENTRO "punto-dentro" Puntuacion true "Punto antes de cerrar comillas o paréntesis" "(Eso creo.) → (Eso creo).";
+    PUNTO_FINAL "punto-final" Puntuacion true "Punto que falta al final del párrafo" "No vino nadie más → No vino nadie más.";
+    ABREVIATURA "abreviatura" Puntuacion true "Abreviaturas sin punto" "el Sr Pérez → el Sr. Pérez";
     RAYA "raya" Puntuacion true "Rayas y guiones" "el libro — el tercero — gustó → el libro —el tercero— gustó";
     COMA "coma" Puntuacion true "Coma delante de «pero» y «sino»" "quise ir pero llovía → quise ir, pero llovía";
     CIFRAS "cifras" Puntuacion true "Fechas, horas y cifras" "los 80's → los 80";

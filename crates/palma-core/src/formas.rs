@@ -31,6 +31,7 @@ contricción > contrición
 cónyugue, cónyugues > cónyuge, cónyuges
 daikiri, daikiris > daiquiri, daiquiris
 decathlón, pentathlón, pentathlon, heptathlón, heptathlon, triathlón, triathlon, biathlón, biathlon > decatlón, pentatlón, pentatlón, heptatlón, heptatlón, triatlón, triatlón, biatlón, biatlón
+devo, deves, deve, devemos, deven, devía, devían, devia, devian, devería, deverías, deverían, deveríamos, deveria, deverias, deverian, deveriamos, devido, devida, devidos, devidas > debo, debes, debe, debemos, deben, debía, debían, debía, debían, debería, deberías, deberían, deberíamos, debería, deberías, deberían, deberíamos, debido, debida, debidos, debidas
 denosta, denostan, denoste, denosten > denuesta, denuestan, denueste, denuesten
 desaucio, desaucios, deshaucio, deshaucios > desahucio, desahucios, desahucio, desahucios
 desaveniencia, desaveniencias > desavenencia, desavenencias

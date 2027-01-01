@@ -70,6 +70,10 @@ pub fn avisos(lx: &Lexico, f: &Frase, r: &[f32], cerca: impl Fn(&str) -> Vec<Str
         let (c, p, falta, pf) = (x[0] as usize, x[1], x[4] as usize, x[5]);
         let w = f.palabras[i].as_str();
         let b = w.to_lowercase();
+        // «No sabes lo amigos que son»: ese «lo» está bien.
+        if b == "lo" && f.palabras.get(i + 1).is_some_and(|x| x.ends_with('s')) && let Some(q) = (i + 2..n.min(i + 7)).find(|q| f.palabras[*q] == "que") && f.palabras[q + 1..n.min(q + 4)].iter().any(|x| matches!(x.as_str(), "son" | "sois" | "somos" | "eran" | "éramos" | "fueron" | "sean" | "están" | "estaban" | "estamos" | "estáis" | "parecen" | "parecían" | "iban" | "van" | "quedan" | "quedaron" | "resultan" | "se")) {
+            continue;
+        }
         let uno = |l: Vec<String>| l.into_iter().filter(|q| *q != w).collect::<Vec<_>>();
         let mut pon = |de: usize, a: usize, regla: &'static str, mensaje: String, propuestas: Vec<String>, p: f32| {
             if !propuestas.is_empty() {

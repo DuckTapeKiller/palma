@@ -474,8 +474,10 @@ impl Palma {
             while i < w.len() {
                 let mut j = i;
                 let mut aj = 0;
+                // «Las redes an democratisado»: ese «an» es «han».
+                let an = |j: usize| f[w[j]].es("an") && w.get(j + 1).is_some_and(|q| f[*q].txt.ends_with("ado") || f[*q].txt.ends_with("ido"));
                 while j < w.len() && (self.rara(&f[w[j]].txt) || ajena(&f[w[j]].txt)) {
-                    aj += usize::from(ajena(&f[w[j]].txt));
+                    aj += usize::from(ajena(&f[w[j]].txt) && !an(j));
                     j += 1;
                 }
                 let suena = || j - i < 7 && self.datos.idiomas.as_ref().is_some_and(|d| decide(d.frase(&f[w[i]..=w[j - 1]]), 0.0) == Some(false));
@@ -521,6 +523,7 @@ impl Palma {
         }
         o.extend(reglas::puntuacion(&p.letras, f, &muda));
         norma::signos(&p.letras, f, &muda, &fr, &mut o);
+        crate::remate::mira(lx, p, f, &muda, fr.last(), fr.len(), self.fondo.get(), &mut o);
         // Lo que ya mira el otro motor no se señala dos veces.
         o.retain(|h| !ingles.iter().any(|r| h.ini < r.end && r.start < h.fin));
         for h in &mut o {
@@ -612,6 +615,8 @@ impl Palma {
             // Antes que la concordancia: en «si estas enfermo» no hay artículo que corregir.
             PATRON_TILDE => 4,
             APERTURA => 9,
+            PUNTO_FINAL => 10,
+            ABREVIATURA => -1,
             MAYUSCULA_SOBRA => 6,
             _ => 5,
         };
@@ -703,6 +708,8 @@ impl Palma {
                 self.palabra(&x, i, grita, sabidas.get(&i), o);
             }
         }
+        // «Los ultimos decadas»: la propuesta ya lleva la tilde.
+        o.retain(|h| h.regla != TILDE || !mias.iter().any(|m| m.ini <= h.ini && h.fin <= m.fin && m.fin - m.ini > h.fin - h.ini && m.propuestas.first().is_some_and(|p| crate::letras::lleva_tilde(p))));
         o.extend(fijas);
         if !grita && let Some(n) = &self.datos.nombres {
             n.frase(self.fondo.get(), lx, f, muda, |w| self.ajustes.propias.contains(w) || crate::vocabulario::sabida(w), o);
@@ -713,6 +720,10 @@ impl Palma {
                     dobla_erre(lx, w);
                 }
                 h.propuestas.retain(|w| self.existe(p, w));
+                // «El uso horario del gimnasio»: cuándo se usa, no el huso.
+                if h.propuestas.first().is_some_and(|w| w == "huso") && f.iter().position(|x| x.ini == h.ini).and_then(|q| f.get(q + 2)).is_some_and(|x| x.es("del") || x.es("de") || x.es("para")) {
+                    return false;
+                }
                 !h.propuestas.is_empty() && !self.ajustes.apagadas.contains(h.regla) && !pisa(h)
             }));
         }
@@ -766,6 +777,9 @@ impl Palma {
             // Detrás de una preposición no cabe «está».
             ("esta" | "estas" | "este", "está" | "estás" | "esté") if matches!(ant, "de" | "en" | "con" | "por" | "para" | "a" | "sin" | "sobre" | "entre" | "hacia" | "hasta" | "desde" | "según" | "contra") => return,
             // Husos, mazas y hondas existen: quien escribe la palabra rara sabe cuál quería.
+            ("callaron" | "callaba" | "callaban", _) if !igual => return,
+            // «Acabó de llegar hace un minuto».
+            ("acabó", "acabo") if sig == "de" => return,
             ("huso" | "husos" | "maza" | "mazas" | "caza" | "cazas" | "yerro" | "yerros" | "honda" | "hondas" | "ah", b) if !igual || b.is_empty() => return,
             // Una palabra sola entre comillas o paréntesis se está nombrando, no usando.
             _ if matches!(ant, "\"" | "“" | "«" | "(" | "'" | "‘") && matches!(sig, "\"" | "”" | "»" | ")" | "'" | "’") => return,
