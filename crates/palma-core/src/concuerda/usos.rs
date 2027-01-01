@@ -7,7 +7,7 @@ pub(super) const PERSONA: &str = "hombre mujer chico chica niño niña señor se
 const NUMEROS: &str = "dos tres cuatro cinco seis siete ocho nueve diez once doce quince veinte treinta cuarenta cincuenta sesenta cien";
 /// Adjetivos que dicen cómo está alguien: detrás de un nombre pueden ser de otro.
 pub(super) const ESTADO: &str = "solo solitario contento harto listo vivo muerto enfermo borracho desnudo seguro tranquilo completo entero bastante junto igual sano salvo feliz descalzo despierto atento loco nervioso incluido excluido incluso presente único próximo anterior siguiente siguientes ambos sendos distinto diferente mismo propio cierto medio máximo mínimo alto claro";
-const LUGAR: &str = "playa cine casa escuela colegio instituto trabajo supermercado parque hospital universidad oficina piscina montaña campo pueblo ciudad mercado farmacia iglesia gimnasio biblioteca restaurante teatro museo aeropuerto estación tienda panadería peluquería bar discoteca médico dentista";
+pub(super) const LUGAR: &str = "taller playa cine casa escuela colegio instituto trabajo supermercado parque hospital universidad oficina piscina montaña campo pueblo ciudad mercado farmacia iglesia gimnasio biblioteca restaurante teatro museo aeropuerto estación tienda panadería peluquería bar discoteca médico dentista";
 
 /// Verbos que piden una preposición y se oyen con otra: los verbos, si van con pronombre («me empeño»), la que sobra, la que va.
 const CON_INFINITIVO: &[(&str, bool, &str, &str)] = &[
@@ -514,7 +514,7 @@ impl Lector<'_> {
         }
         let Some((cg, cn)) = [("lo", 'M', 'S'), ("la", 'F', 'S'), ("los", 'M', 'P'), ("las", 'F', 'P')].iter().find(|c| c.0 == self.t(k)).map(|c| (c.1, c.2)) else { return };
         let v: Vec<Verbo> = self.verbos(k + 1).into_iter().filter(|v| v.modo != 'M').collect();
-        if (cg, cn) == (g, s.numero) || v.is_empty() || v.iter().any(|v| v.persona == '3' || en(&v.lema, "ser estar parecer saber decir")) || self.t(k + 1).strip_suffix('o').is_some_and(|r| self.p.lee_palabra(&format!("{r}ó")).iter().any(|(_, e)| e.starts_with('V'))) && !self.es(k + 2, "yo") || !self.es(i + a, "el la los las este esta estos estas ese esa esos esas mi tu mis tus su sus") {
+        if (cg, cn) == (g, s.numero) || v.is_empty() || v.iter().any(|v| v.persona == '3' || en(&v.lema, "ser estar parecer saber decir")) && !(self.es(i + a, "mis tus mi tu") && !en(&s.nucleo, PERSONA) && v.iter().any(|v| v.persona == '1' && v.modo == 'I' && v.numero == 'S')) || self.t(k + 1).strip_suffix('o').is_some_and(|r| self.p.lee_palabra(&format!("{r}ó")).iter().any(|(_, e)| e.starts_with('V'))) && !self.es(k + 2, "yo") || !self.es(i + a, "el la los las este esta estos estas ese esa esos esas mi tu mis tus su sus") {
             return;
         }
         let b = match (g, s.numero) { ('F', 'S') => "la", ('F', _) => "las", (_, 'S') => "lo", _ => "los" };

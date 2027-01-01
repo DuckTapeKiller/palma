@@ -779,6 +779,12 @@ impl Palma {
             ("que", _) if lleva_tilde(sig) && matches!(sin_tilde(sig).as_str(), "que" | "quien" | "como" | "cuando" | "donde" | "cual" | "cuanto") => return,
             // «Me caso», «me retiro»: con «me», la primera persona es lo esperable.
             (e, b) if ant == "me" && e.ends_with('o') && b.ends_with('ó') => 2.0,
+            // «Yo se levanto»: lo que sobra es el «se».
+            (e, b) if u.en > 1 && matches!(ant, "se" | "me") && x.t(u.en - 2) == "yo" && e.ends_with('o') && b.ends_with('ó') => return,
+            // «Os llevo a los dos»: a vosotros os habla alguien.
+            (e, b) if ant == "os" && e.ends_with('o') && b.ends_with('ó') => return,
+            // «El cuchillo con el que corto el pan»: puede hablar uno de sí mismo.
+            (e, b) if ant == "que" && e.ends_with('o') && b.ends_with('ó') && u.en > 2 && matches!(x.t(u.en - 2), "el" | "la" | "los" | "las") && matches!(x.t(u.en - 3), "con" | "en" | "de" | "por" | "para" | "a") => return,
             ("tan bien", _) => 4.0,
             _ => 0.0,
         };
@@ -796,7 +802,7 @@ impl Palma {
             (m.umbrales[1] + interroga + if u.escrita.ends_with(['é', 'ó']) && u.ancho == 1 && u.escrita.chars().count() > 3 { 1.5 } else { 0.0 }, TILDE_CONTEXTO, r)
         };
         // A fondo basta con que gane por algo, y se dice que es dudoso.
-        let umbral = if self.fondo.get() { umbral.min(if igual && !lleva_tilde(&u.escrita) { 0.4 } else { 1.5 }) } else { umbral };
+        let umbral = if self.fondo.get() && !(u.escrita.ends_with(['é', 'ó']) && u.ancho == 1 && u.escrita.chars().count() > 3) { umbral.min(if igual && !lleva_tilde(&u.escrita) { 0.4 } else { 1.5 }) } else { umbral };
         if ventaja > umbral {
             o.push(Hallazgo { ini, fin, regla, mensaje, propuestas: vec![caja(bien)] });
         }

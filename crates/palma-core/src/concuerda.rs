@@ -11,6 +11,9 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 mod casos;
+mod epoca;
+mod lejos;
+mod lleva;
 mod mas;
 mod rige;
 mod usos;
@@ -64,7 +67,7 @@ const TIEMPO: &str = "día vez año mes semana hora minuto segundo rato momento 
 const CUANTIA: &str = "mayoría mitad parte resto serie número grupo montón docena tipo clase par conjunto cantidad centenar decena millar tercio cuarto porcentaje multitud infinidad puñado variedad minoría suma sinfín totalidad legión aluvión ristra exceso sarta oleada batería avalancha montonera puñado banda manada pareja ciento millón variante especie veintena treintena quincena cincuentena gama pandilla manojo combinación";
 /// Una sola cosa hecha de muchas personas.
 const COLECTIVO: &str = "gente equipo familia público policía gobierno grupo pareja ejército clase comité jurado pueblo orquesta tripulación plantilla empresa profesorado alumnado vecindario juventud";
-const PSICO: &str = "gustar encantar faltar doler interesar molestar sobrar quedar importar apetecer preocupar fascinar aburrir asustar divertir agradar emocionar sorprender";
+const PSICO: &str = "gustar encantar faltar doler interesar molestar sobrar quedar importar apetecer preocupar fascinar aburrir asustar divertir agradar emocionar sorprender sentar";
 /// Verbos que no llevan complemento directo: en «la gente que vinieron», «la gente» es quien viene.
 const SIN_OBJETO: &str = "venir ir vivir trabajar llegar salir entrar estar ser nacer morir viajar volver quedar asistir acudir residir dormir existir participar pasear caer correr";
 const COPULA: &str = "ser estar parecer quedar resultar seguir continuar permanecer";
@@ -167,6 +170,9 @@ pub fn frase(x: &Frase, p: &Patrones, m: &Memoria, fondo: bool, fijas: &mut Vec<
         l.futuro(i);
         l.sueltas(i);
         l.usos(i);
+        l.lleva(i);
+        l.epoca(i);
+        l.lejos(i);
     }
     let mut o: Vec<Hallazgo> = l.o.take();
     // La primera que habla de una palabra es la que cuenta.
@@ -1138,10 +1144,14 @@ impl Lector<'_> {
             let de = self.es(q + 2, "de") && self.nombre(q + 3).is_some();
             let infinitivo = (q + 2..q + 8).take_while(|j| self.x.palabra(*j)).any(|j| self.es_infinitivo(j) || self.es(j, "que") && !self.es(q, "los las"));
             let gusta = en(&v.lema, "gustar encantar") && (!en(&l, TIEMPO) || de && en(&l, "día tarde noche mañana")) && !infinitivo;
-            let queda = en(&v.lema, "quedar") && q > k + 1 && !en(&l, TIEMPO);
+            let queda = en(&v.lema, "quedar sentar") && q > k + 1 && !en(&l, TIEMPO);
             if (gusta || queda) && let Some(b) = conj() {
                 return self.pon(true, k, k + 1, SUJETO, format!("Lo que {} es plural: el verbo también.", self.t(k)), &[&b]);
             }
+        }
+        // «Os sobra motivos».
+        if en(&v.lema, "sobrar faltar") && self.x.c(k + 1).is_some_and(|c| matches!(c.nombre.as_str(), "NMP" | "NFP")) && !self.es_verbo(k + 1) && let Some(b) = conj() {
+            return self.pon(true, k, k + 1, SUJETO, format!("Va con «{}»: también en plural.", self.t(k + 1)), &[&b]);
         }
         if self.es(k, "gusta") && !solo && !self.es(k + 1, "dos tres cuatro mucho muchísimo tanto") {
             return;
@@ -1154,7 +1164,7 @@ impl Lector<'_> {
         let Some((nucleo, _, 'P' | 'N')) = self.nombre(j + 1) else { return };
         let plazo = en(&nucleo, TIEMPO) && !en(&v.lema, "faltar quedar sobrar");
         // «Me importa los precios que pongan», «me preocupa dos cosas»: el sujeto es lo que sigue, salvo que haya un infinitivo o un «que».
-        let otro = (j + 2..j + 7).take_while(|q| self.x.palabra(*q)).any(|q| self.es_infinitivo(q)) || self.es(k + 1, "que") || en(&v.lema, "quedar") && plazo;
+        let otro = (j + 2..j + 7).take_while(|q| self.x.palabra(*q)).any(|q| self.es_infinitivo(q) && !(cifra && self.es(q - 1, "para por"))) || self.es(k + 1, "que") || en(&v.lema, "quedar") && plazo && !cifra;
         // «Le importa tres pimientos».
         if plazo && !solo || otro || (j..j + 4).any(|q| self.es(q, "pimientos pepinos cojones huevos narices pares")) || self.x.c(j + 1).is_some_and(|c| c.verbo == 2) {
             return;

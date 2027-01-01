@@ -74,7 +74,7 @@ impl Lector<'_> {
                 return self.prep(true, j, bien, msg(bien));
             }
         }
-        let persona = self.es(j + 1, "ti mí él ella ellos ellas usted ustedes nosotros vosotros") || self.persona_propia(j + 1) || self.determinante(j + 1).is_some() && self.nombre(j + 2).is_some_and(|n| en(&n.0, PERSONA));
+        let persona = self.es(j + 1, "ti mí él ella ellos ellas usted ustedes nosotros vosotros") || self.persona_propia(j + 1) || self.determinante(j + 1).is_some() && self.nombre(j + 2).is_some_and(|n| en(&n.0, PERSONA)) || self.es(j + 1, "todos todas") && self.x.acaba(j + 2);
         if self.cosa(j + 1) || self.mala(j, "al del") && self.nombre(j + 1).is_some() {
             for (l, pron, mal, bien, firme) in NOMBRE {
                 if self.mala(j, mal) && v(l) && (!pron || self.pronominal(i)) && !self.plazo(j + 1) && !self.luego(j + 1, bien) {

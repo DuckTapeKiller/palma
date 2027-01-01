@@ -1,0 +1,117 @@
+# Adjetivo lejos
+La novela que estoy leyendo es bastante entretenido. | La novela que estoy leyendo es bastante entretenida.
+La tarta de tu abuela estaba riquísimo. | La tarta de tu abuela estaba riquísima.
+Los pantalones de mi hermana son demasiado cortas. | Los pantalones de mi hermana son demasiado cortos.
+Las vistas desde el mirador son precioso. | Las vistas desde el mirador son preciosas.
+El jersey que te regalé por Navidad es muy calentita. | El jersey que te regalé por Navidad es muy calentito.
+Las reuniones de los lunes se hacen larguísimos. | Las reuniones de los lunes se hacen larguísimas.
+Esa tienda de la esquina es muy caro. | Esa tienda de la esquina es muy cara.
+La boda de mi primo fue sencillo pero bonito. | La boda de mi primo fue sencilla pero bonita.
+Las gafas de sol que llevas son muy bonitos. | Las gafas de sol que llevas son muy bonitas.
+Mi habitación, aunque pequeño, es muy luminosa. | Mi habitación, aunque pequeña, es muy luminosa.
+Los mensajes de voz de mi madre son eternas. | Los mensajes de voz de mi madre son eternos.
+La verdura del mercado es más fresco que la del supermercado. | La verdura del mercado es más fresca que la del supermercado.
+Hay unas playas cerca de aquí muy tranquilos. | Hay unas playas cerca de aquí muy tranquilas.
+Conozco a una chica en el trabajo muy divertido. | Conozco a una chica en el trabajo muy divertida.
+Ha sido una tarde de verano muy caluroso. | Ha sido una tarde de verano muy calurosa.
+Tenemos una relación de trabajo muy bueno. | Tenemos una relación de trabajo muy buena.
+Nos dieron una mesa junto a la ventana muy pequeño. | Nos dieron una mesa junto a la ventana muy pequeña.
+Las instrucciones del aparato no están nada claros. | Las instrucciones del aparato no están nada claras.
+La luz del pasillo lleva toda la noche encendido. | La luz del pasillo lleva toda la noche encendida.
+Su manera de hablar es muy educado. | Su manera de hablar es muy educada.
+Esta sopa me ha quedado un poco salado. | Esta sopa me ha quedado un poco salada.
+Los resultados de las pruebas fueron negativas. | Los resultados de las pruebas fueron negativos.
+Las clases de inglés me parecen muy aburridos. | Las clases de inglés me parecen muy aburridas.
+Tus primas, las de Zaragoza, son muy altos. | Tus primas, las de Zaragoza, son muy altas.
+El viento del norte es muy fría. | El viento del norte es muy frío.
+# Predicativo
+Mi hija nació muy pequeño. | Mi hija nació muy pequeña.
+Carmen se ha quedado viudo. | Carmen se ha quedado viuda.
+Las plantas crecen sanos en esta terraza. | Las plantas crecen sanas en esta terraza.
+Las alumnas escuchaban atentos a la profesora. | Las alumnas escuchaban atentas a la profesora.
+Mi suegra llegó enfadadísimo. | Mi suegra llegó enfadadísima.
+Ella se quedó parado en medio de la calle. | Ella se quedó parada en medio de la calle.
+Ellas se fueron muy contentos. | Ellas se fueron muy contentas.
+La leche se ha puesto malo. | La leche se ha puesto mala.
+Me he comprado una bici usado. | Me he comprado una bici usada.
+Nos sirvieron la comida frío. | Nos sirvieron la comida fría.
+Mi hermana se ha vuelto muy desconfiado. | Mi hermana se ha vuelto muy desconfiada.
+Dejaron las ventanas abiertos toda la noche. | Dejaron las ventanas abiertas toda la noche.
+Me gusta el café bien cargada. | Me gusta el café bien cargado.
+La pobre está agotado. | La pobre está agotada.
+Yo, como madre, estoy muy orgulloso. | Yo, como madre, estoy muy orgullosa.
+Laura y Marta están enfadados. | Laura y Marta están enfadadas.
+La cena ya está listo. | La cena ya está lista.
+Mi coche está averiada. | Mi coche está averiado.
+La tele sigue estropeado. | La tele sigue estropeada.
+Tu madre parece más joven y relajado. | Tu madre parece más joven y relajada.
+# Pronombres
+Mis primos viven lejos y casi nunca lo veo. | Mis primos viven lejos y casi nunca los veo.
+Si ves a María, dilo que la espero. | Si ves a María, dile que la espero.
+Dile a Juan que lo traiga las llaves. | Dile a Juan que le traiga las llaves.
+Os se ha olvidado el paraguas. | Se os ha olvidado el paraguas.
+Me se ha perdido el móvil. | Se me ha perdido el móvil.
+A ti se te da bien, a yo no. | A ti se te da bien, a mí no.
+Ella y mí somos amigas. | Ella y yo somos amigas.
+Según mí, no es buena idea. | Según yo, no es buena idea.
+Tú y mí nos entendemos. | Tú y yo nos entendemos.
+Esa canción no lo conozco. | Esa canción no la conozco.
+Los deberes ya las he hecho. | Los deberes ya los he hecho.
+La ropa sucia lo dejas en el cesto. | La ropa sucia la dejas en el cesto.
+El pan lo compro yo y la fruta lo compras tú. | El pan lo compro yo y la fruta la compras tú.
+El perro hay que sacarla tres veces al día. | El perro hay que sacarlo tres veces al día.
+Las ventanas hay que cerrarlos bien. | Las ventanas hay que cerrarlas bien.
+Tengo que llevar el coche al taller para que la revisen. | Tengo que llevar el coche al taller para que lo revisen.
+Nos sentemos aquí. | Sentémonos aquí.
+Vosotros se equivocáis siempre. | Vosotros os equivocáis siempre.
+La empresa que trabajo está en Getafe. | La empresa en la que trabajo está en Getafe.
+El cuchillo que corto el pan no afila. | El cuchillo con el que corto el pan no afila.
+# Gustar y le
+Nos gusta mucho los animales. | Nos gustan mucho los animales.
+Me sobra dos entradas para el concierto. | Me sobran dos entradas para el concierto.
+¿Te duele las muelas? | ¿Te duelen las muelas?
+A mi padre le molesta los ruidos. | A mi padre le molestan los ruidos.
+Me parece muy caros estos zapatos. | Me parecen muy caros estos zapatos.
+Me vuelve loco los churros. | Me vuelven loco los churros.
+Nos da mucha pena esos perros. | Nos dan mucha pena esos perros.
+Me llama la atención sus ojos. | Me llaman la atención sus ojos.
+A María lo gusta bailar. | A María le gusta bailar.
+A mis amigos le gusta el fútbol. | A mis amigos les gusta el fútbol.
+A ustedes le parece bien. | A ustedes les parece bien.
+A los vecinos no le hizo gracia. | A los vecinos no les hizo gracia.
+Le he dicho a mis padres que vengan. | Les he dicho a mis padres que vengan.
+Le pregunté a mis compañeros. | Les pregunté a mis compañeros.
+Le mandé una postal a mis tíos. | Les mandé una postal a mis tíos.
+A mi madre la han robado el bolso. | A mi madre le han robado el bolso.
+La compré unos pendientes a mi novia. | Le compré unos pendientes a mi novia.
+Mis padres les gusta viajar. | A mis padres les gusta viajar.
+A mí me encanta los atardeceres. | A mí me encantan los atardeceres.
+A Pedro le cuesta las matemáticas. | A Pedro le cuestan las matemáticas.
+# Preposiciones
+Estoy en contra con esa ley. | Estoy en contra de esa ley.
+El autobús sale en las nueve. | El autobús sale a las nueve.
+Nací al 3 de mayo. | Nací el 3 de mayo.
+Llegamos en Barcelona de madrugada. | Llegamos a Barcelona de madrugada.
+Entré a dentro de la tienda. | Entré dentro de la tienda.
+Estamos a verano. | Estamos en verano.
+Por la fin de semana descansamos. | El fin de semana descansamos.
+Voy en casa de mis abuelos. | Voy a casa de mis abuelos.
+Salió en la habitación sin decir nada. | Salió de la habitación sin decir nada.
+Tira la basura en el contenedor de enfrente a tu casa. | Tira la basura en el contenedor de enfrente de tu casa.
+Hablamos en tu problema ayer. | Hablamos de tu problema ayer.
+Se cayó en la escalera abajo. | Se cayó por la escalera abajo.
+Cambié el vestido con otro. | Cambié el vestido por otro.
+Pagué diez euros para el libro. | Pagué diez euros por el libro.
+Gracias para tu ayuda. | Gracias por tu ayuda.
+Pregunta para Luis en recepción. | Pregunta por Luis en recepción.
+Está enamorado en su vecina. | Está enamorado de su vecina.
+Se rió en mí. | Se rió de mí.
+Se tropezó a una piedra. | Se tropezó con una piedra.
+Esta llave sirve de abrir la puerta de atrás. | Esta llave sirve para abrir la puerta de atrás.
+Me preparo a el examen. | Me preparo para el examen.
+Estudia de ser médico. | Estudia para ser médico.
+Hay que luchar de los derechos. | Hay que luchar por los derechos.
+Brindemos de los novios. | Brindemos por los novios.
+Discutió a su jefe. | Discutió con su jefe.
+Se sentó sobre de la mesa. | Se sentó sobre la mesa.
+Hemos quedado a Marta para comer. | Hemos quedado con Marta para comer.
