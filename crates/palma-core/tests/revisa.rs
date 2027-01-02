@@ -1142,3 +1142,13 @@ fn preguntas_en_lista() {
         assert_eq!(pares_a_fondo(&l, t, false), bien, "{t}");
     }
 }
+
+/// La corrección de «Pero, ¿» abarca la palabra, pero nunca los signos de formato que la cierran.
+#[test]
+fn coma_ante_la_pregunta_con_formato() {
+    let Some(l) = palma() else { return };
+    for (t, escrito, bien) in [("Pero, ¿quién abre la puerta?", "Pero, ¿", "Pero ¿"), ("**Pero**, ¿quién abre la puerta?", ", ¿", " ¿"), ("**Pero, ¿quién abre la puerta?**", "Pero, ¿", "Pero ¿")] {
+        let a = l.revisa(t, true);
+        assert!(a.len() == 1 && a[0].escrito == escrito && a[0].propuestas == [bien], "{t}: {a:?}");
+    }
+}

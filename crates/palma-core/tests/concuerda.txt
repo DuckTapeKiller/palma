@@ -1062,3 +1062,513 @@ El primer punto son los precios y el segundo es la calidad.
 # Los libro de mi hermano está rotos. | Los libros de mi hermano están rotos.
 # Las mujeres que trabaja en la fábrica gana poco. | Las mujeres que trabajan en la fábrica ganan poco.
 # Si no lo sabrías hacer, dímelo.
+# La coma entre la conjunción y la pregunta o la exclamación.
+Pero, ¿qué significa eso? | Pero ¿qué significa eso?
+Perdone la pregunta, pero, ¿cuál es su edad? | Perdone la pregunta, pero ¿cuál es su edad?
+Pero, ¡qué alegría verte! | Pero ¡qué alegría verte!
+Pero, ¿quién lo ha dicho?, ¿tu hermano? | Pero ¿quién lo ha dicho?, ¿tu hermano?
+Así que, ¿qué tuvo que hacer el boticario? | Así que ¿qué tuvo que hacer el boticario?
+No me fío de ellos, porque, ¿quién los ha visto trabajar? | No me fío de ellos, porque ¿quién los ha visto trabajar?
+¿Pero qué significa eso?
+Pero ¿qué significa eso?
+Le he traído un regalo, pero, ¡por Dios!, no le digas nada.
+Yo iría con vosotros, pero, ¿sabes?, estoy muy cansado.
+Pero, entonces, ¿por qué no vino nadie?
+Entonces, ¿por qué no vino nadie?
+Si no vienes, ¿quién nos abrirá la puerta?
+No te gusta esta ciudad, ¿verdad?
+Asi que, ¿quién abre la puerta? | Así que ¿quién abre la puerta?
+# Lo que dice el libro de estilo
+El cocinero añadió una aceite muy buena. | El cocinero añadió un aceite muy bueno.
+Nos llegó la aroma del café desde la cocina. | Nos llegó el aroma del café desde la cocina.
+Le quitaron la apéndice el martes pasado. | Le quitaron el apéndice el martes pasado.
+Echa más harina blanco en el cuenco. | Echa más harina blanca en el cuenco.
+Con esta calor no hay quien duerma. | Con este calor no hay quien duerma.
+Hacía una calor insoportable en el tren. | Hacía un calor insoportable en el tren.
+En agosto hace mucha calor en mi pueblo. | En agosto hace mucho calor en mi pueblo.
+Vimos unas avestruces enormes en el parque. | Vimos unos avestruces enormes en el parque.
+Saltó el alarma del banco de madrugada. | Saltó la alarma del banco de madrugada.
+El sazón de mi abuela no se olvida. | La sazón de mi abuela no se olvida.
+Perdió todo el libido después del parto. | Perdió toda la libido después del parto.
+Esta mañana caía un aguanieve muy fino. | Esta mañana caía una aguanieve muy fina.
+El ensalada está lista y el mesa puesta. | La ensalada está lista y la mesa puesta.
+Me duele la estómago desde ayer. | Me duele el estómago desde ayer.
+Dejé las llaves en la coche. | Dejé las llaves en el coche.
+No encuentro el solución a esta problema. | No encuentro la solución a este problema.
+Tiene una idioma muy difícil. | Tiene un idioma muy difícil.
+El sangre no salía de la camisa. | La sangre no salía de la camisa.
+La puente nuevo cruza el río. | El puente nuevo cruza el río.
+Los vecino del tercero hacen mucho ruido. | Los vecinos del tercero hacen mucho ruido.
+Mis primas vive en Granada desde enero. | Mis primas viven en Granada desde enero.
+Las ventana de la cocina no cierra bien. | La ventana de la cocina no cierra bien.
+Todos los alumno aprobaron el examen. | Todos los alumnos aprobaron el examen.
+Me gusta las películas de miedo. | Me gustan las películas de miedo.
+Nos falta dos sillas para la cena. | Nos faltan dos sillas para la cena.
+Le encanta los gatos negros. | Le encantan los gatos negros.
+El precio de los pisos han subido otra vez. | El precio de los pisos ha subido otra vez.
+La lista de los invitados están en la mesa. | La lista de los invitados está en la mesa.
+Hubieron varios heridos en el accidente. | Hubo varios heridos en el accidente.
+Habían muchas personas en la cola. | Había muchas personas en la cola.
+Los resultados fue peor de lo esperado. | Los resultados fueron peor de lo esperado.
+Mi hermano y yo fue al cine ayer. | Mi hermano y yo fuimos al cine ayer.
+Tú y Marta tiene que hablar. | Tú y Marta tenéis que hablar.
+Las cartas que escribió Ana llegó tarde. | Las cartas que escribió Ana llegaron tarde.
+Cada uno de los jugadores tienen su taquilla. | Cada uno de los jugadores tiene su taquilla.
+La gente gritan mucho en ese bar. | La gente grita mucho en ese bar.
+Mi hermana está muy cansado últimamente. | Mi hermana está muy cansada últimamente.
+Las flores amarillos huelen muy bien. | Las flores amarillas huelen muy bien.
+Es una decisión bastante arriesgado. | Es una decisión bastante arriesgada.
+Las paredes del baño son blancos. | Las paredes del baño son blancas.
+Nuestra profesora nuevo es de Cuenca. | Nuestra profesora nueva es de Cuenca.
+La puerta estaba abierto cuando llegué. | La puerta estaba abierta cuando llegué.
+Compré dos camisas baratos en el mercado. | Compré dos camisas baratas en el mercado.
+Los casas de este barrio son caras. | Las casas de este barrio son caras.
+Esa chico trabaja conmigo en la tienda. | Ese chico trabaja conmigo en la tienda.
+Mis tías llegaron agotados del viaje. | Mis tías llegaron agotadas del viaje.
+La sopa quedó demasiado salado. | La sopa quedó demasiado salada.
+Las reuniones fueron largos y aburridos. | Las reuniones fueron largas y aburridas.
+Me alegro que te guste el regalo. | Me alegro de que te guste el regalo.
+Estoy seguro que va a llover. | Estoy seguro de que va a llover.
+Me aseguré que la puerta estaba cerrada. | Me aseguré de que la puerta estaba cerrada.
+Pienso de que deberíamos irnos ya. | Pienso que deberíamos irnos ya.
+Me dijo de que no iba a venir. | Me dijo que no iba a venir.
+Me di cuenta que había perdido el móvil. | Me di cuenta de que había perdido el móvil.
+Te doy mi palabra que no volverá a pasar. | Te doy mi palabra de que no volverá a pasar.
+Me sorprende de que no lo sepas. | Me sorprende que no lo sepas.
+Quedamos que nos veríamos a las ocho. | Quedamos en que nos veríamos a las ocho.
+Me respondió de que estaba ocupada. | Me respondió que estaba ocupada.
+Se trata que todos colaboren. | Se trata de que todos colaboren.
+Es necesario de que vengas mañana. | Es necesario que vengas mañana.
+En base a estos datos, tomaremos una decisión. | Con base en estos datos, tomaremos una decisión.
+Aspiro ser médico algún día. | Aspiro a ser médico algún día.
+Discrepo con tu hermano en eso. | Discrepo de tu hermano en eso.
+Eso conlleva a muchos problemas. | Eso conlleva muchos problemas.
+Los niños juegan a fútbol en la plaza. | Los niños juegan al fútbol en la plaza.
+Solo el veinte por cien de los socios votó. | Solo el veinte por ciento de los socios votó.
+Ven a aquí un momento. | Ven aquí un momento.
+En relación a tu correo, te respondo mañana. | En relación con tu correo, te respondo mañana.
+Me puse llorar como una niña. | Me puse a llorar como una niña.
+Vive a costas de sus padres. | Vive a costa de sus padres.
+Siempre me hace de reír. | Siempre me hace reír.
+Eso es imposible de hacer, pero un trato posible de cerrar sería otro. | Eso es imposible de hacer, pero un trato que se puede cerrar sería otro.
+El rey abdicó al trono en 2014. | El rey abdicó del trono en 2014.
+Cuando volví en sí, estaba en el hospital. | Cuando volví en mí, estaba en el hospital.
+No doy más de sí, necesito vacaciones. | No doy más de mí, necesito vacaciones.
+La dije que me esperara en la puerta. | Le dije que me esperara en la puerta.
+Yo vi a ti en el mercado. | Yo te vi a ti en el mercado.
+Me duele mi cabeza desde anoche. | Me duele la cabeza desde anoche.
+Échalo un vistazo a este informe. | Échale un vistazo a este informe.
+Les debes decirlo cuanto antes. | Debes decírselo cuanto antes.
+Lo hay que arreglar antes del lunes. | Hay que arreglarlo antes del lunes.
+Están detrás mío en la foto. | Están detrás de mí en la foto.
+Estoy pendiente tuyo todo el día. | Estoy pendiente de ti todo el día.
+No lo dispares, está herido. | No le dispares, está herido.
+Los prendieron fuego a los contenedores. | Les prendieron fuego a los contenedores.
+¡Venir aquí ahora mismo! | ¡Venid aquí ahora mismo!
+¡Callarse ya, que no oigo nada! | ¡Callaos ya, que no oigo nada!
+No venid tarde a la cena. | No vengáis tarde a la cena.
+Tenéis que venid más pronto. | Tenéis que venir más pronto.
+El ministro fue dimitido por el presidente. | El ministro fue destituido por el presidente.
+El director dimitió a tres empleados. | El director destituyó a tres empleados.
+Viva los novios. | Vivan los novios.
+No me mentes, sé que fuiste tú. | No me mientes, sé que fuiste tú.
+Se busca actores para un corto. | Se buscan actores para un corto.
+Se seleccionaron a diez candidatos. | Se seleccionó a diez candidatos.
+Deberías de estudiar más. | Deberías estudiar más.
+Lo he visto nunca por aquí. | No lo he visto nunca por aquí.
+Vino nadie a la reunión. | No vino nadie a la reunión.
+Nadie no me avisó del cambio. | Nadie me avisó del cambio.
+Está siguiendo estudiando en Lyon. | Sigue estudiando en Lyon.
+Es uno de los que más trabaja. | Es uno de los que más trabajan.
+El sofá no coge en el salón. | El sofá no cabe en el salón.
+Le atestó una puñalada en el pecho. | Le asestó una puñalada en el pecho.
+Por último, agradecer a todos su ayuda. | Por último, quiero agradecer a todos su ayuda.
+Rallaste la puerta del coche con la llave. | Rayaste la puerta del coche con la llave.
+Hay que afrentar el problema con calma. | Hay que afrontar el problema con calma.
+Si tendría dinero, me compraría un barco. | Si tuviera dinero, me compraría un barco.
+Espero que vienes a mi boda. | Espero que vengas a mi boda.
+Ojalá tengo suerte en el examen. | Ojalá tenga suerte en el examen.
+Es un autor que sus novelas se venden solas. | Es un autor cuyas novelas se venden solas.
+Conozco a mucha gente que le gusta madrugar. | Conozco a mucha gente a la que le gusta madrugar.
+Era una casa la cual no tenía luz. | Era una casa que no tenía luz.
+¿Lo qué? | ¿El qué?
+El niño quien ganó la carrera es mi sobrino. | El niño que ganó la carrera es mi sobrino.
+Este vino es más mejor que el otro. | Este vino es mejor que el otro.
+Mi hermano es más mayor que yo. | Mi hermano es mayor que yo.
+Ven lo más antes posible. | Ven lo antes posible.
+Tiene mucho más años que su mujer. | Tiene muchos más años que su mujer.
+La película es muy pésima. | La película es pésima.
+La mayoría de gente prefiere el verano. | La mayoría de la gente prefiere el verano.
+Nos costó un mil euros. | Nos costó mil euros.
+Prefiero ir andando a con el coche. | Prefiero ir andando que con el coche.
+Su adición a las drogas lo arruinó. | Su adicción a las drogas lo arruinó.
+La abertura de la tienda será el lunes. | La apertura de la tienda será el lunes.
+Sufre una enfermedad severa del corazón. | Sufre una enfermedad grave del corazón.
+Los precios son muy accesibles. | Los precios son muy asequibles.
+El prejuicio económico fue enorme. | El perjuicio económico fue enorme.
+Eres un sin vergüenza. | Eres un sinvergüenza.
+Estoy totalmente desecho después del partido. | Estoy totalmente deshecho después del partido.
+El proyecto quedó en suspense. | El proyecto quedó en suspenso.
+Tu trabajo deja mucho qué desear. | Tu trabajo deja mucho que desear.
+Echo a faltar a mis amigos. | Echo en falta a mis amigos.
+Tiene que haver una explicación. | Tiene que haber una explicación.
+Aperturaron una cuenta en el banco. | Abrieron una cuenta en el banco.
+Me compré un pai-pai y una toballa. | Me compré un paipái y una toalla.
+Lo vi con mis propios ojos, asín de grande. | Lo vi con mis propios ojos, así de grande.
+Semos muchos en casa. | Somos muchos en casa.
+Pidió dos cocretas y una almóndiga. | Pidió dos croquetas y una albóndiga.
+Estáte quieto un rato. | Estate quieto un rato.
+Estamos muy agusto en tu casa. | Estamos muy a gusto en tu casa.
+Sigue todo recto, más alante. | Sigue todo recto, más adelante.
+Vivo en el ventiuno de esa calle. | Vivo en el veintiuno de esa calle.
+Viajé a EEUU el año pasado. | Viajé a EE. UU. el año pasado.
+Mi ex novio es super simpático. | Mi exnovio es supersimpático.
+Nos vemos el Martes en la oficina. | Nos vemos el martes en la oficina.
+Compré fruta, pan, leche, etc... | Compré fruta, pan, leche, etc.
+Mi hermano, trabaja en un banco. | Mi hermano trabaja en un banco.
+Los alumnos de tercero, hicieron el examen. | Los alumnos de tercero hicieron el examen.
+Pero, ¿qué haces aquí? | Pero ¿qué haces aquí?
+Quería ir pero, al final, me quedé. | Quería ir, pero, al final, me quedé.
+No me gusta pero ¿qué le vamos a hacer? | No me gusta, pero ¿qué le vamos a hacer?
+# Género, número, verbos y pronombres
+La directora de los dos colegios está enfadado con los padres. | La directora de los dos colegios está enfadada con los padres.
+Las sábanas que tendí ayer siguen mojados. | Las sábanas que tendí ayer siguen mojadas.
+El bolso que me regaló mi madre es negra. | El bolso que me regaló mi madre es negro.
+Mi abuela se quedó dormido en el sillón. | Mi abuela se quedó dormida en el sillón.
+La carretera de la costa estaba cortado por la nieve. | La carretera de la costa estaba cortada por la nieve.
+Los platos sucias están en el fregadero. | Los platos sucios están en el fregadero.
+Tu amiga parece muy simpático. | Tu amiga parece muy simpática.
+La leche está caducado desde el lunes. | La leche está caducada desde el lunes.
+Ana y Lucía son muy altos para su edad. | Ana y Lucía son muy altas para su edad.
+Mi madre y mi tía están preocupados por el viaje. | Mi madre y mi tía están preocupadas por el viaje.
+La carta fue escrito a mano. | La carta fue escrita a mano.
+Las noticias fueron publicados ayer. | Las noticias fueron publicadas ayer.
+Es una costumbre muy antiguo de este pueblo. | Es una costumbre muy antigua de este pueblo.
+Llevaba unos gafas oscuras. | Llevaba unas gafas oscuras.
+El foto del pasaporte salió mal. | La foto del pasaporte salió mal.
+El moto de mi vecino hace ruido. | La moto de mi vecino hace ruido.
+Me dio un señal para que callara. | Me dio una señal para que callara.
+El agua de la piscina está muy frío. | El agua de la piscina está muy fría.
+Tengo mucho hambre. | Tengo mucha hambre.
+Este aula es demasiado pequeña. | Esta aula es demasiado pequeña.
+El mismo arma apareció en el río. | La misma arma apareció en el río.
+Esa día no fuimos a clase. | Ese día no fuimos a clase.
+Aquella problema nos costó caro. | Aquel problema nos costó caro.
+La sistema no funciona desde ayer. | El sistema no funciona desde ayer.
+Hay una fantasma en la casa. | Hay un fantasma en la casa.
+Ninguno persona quiso hablar. | Ninguna persona quiso hablar.
+Alguna día te lo contaré. | Algún día te lo contaré.
+Es la primer vez que lo veo. | Es la primera vez que lo veo.
+Fue un gran sorpresa para todos. | Fue una gran sorpresa para todos.
+Vive en la tercer planta. | Vive en la tercera planta.
+Me parece una idea buenísimo. | Me parece una idea buenísima.
+Los zapatos de mi hijo está en la entrada. | Los zapatos de mi hijo están en la entrada.
+Las llaves del coche no aparece. | Las llaves del coche no aparecen.
+El perro de los vecinos ladran toda la noche. | El perro de los vecinos ladra toda la noche.
+La mayoría de mis amigas vive lejos y trabaja mucho. | La mayoría de mis amigas vive lejos y trabaja mucho.
+Mis padres siempre llega tarde a comer. | Mis padres siempre llegan tarde a comer.
+Las tiendas del centro cierra a las ocho. | Las tiendas del centro cierran a las ocho.
+Esos pantalones te queda muy bien. | Esos pantalones te quedan muy bien.
+Me duele los pies de tanto andar. | Me duelen los pies de tanto andar.
+Nos queda tres días de vacaciones. | Nos quedan tres días de vacaciones.
+Le falta dos asignaturas para terminar. | Le faltan dos asignaturas para terminar.
+A mi hermana le molesta los ruidos. | A mi hermana le molestan los ruidos.
+Se vende pisos en esta calle. | Se venden pisos en esta calle.
+Se alquila habitaciones a estudiantes. | Se alquilan habitaciones a estudiantes.
+Habrán muchas oportunidades como esta. | Habrá muchas oportunidades como esta.
+Debían de haber unas cien personas. | Debía de haber unas cien personas.
+Pueden haber problemas con el envío. | Puede haber problemas con el envío.
+Hacían tres meses que no llovía. | Hacía tres meses que no llovía.
+Los dos hermano se parecen mucho. | Los dos hermanos se parecen mucho.
+Tengo tres gato y un perro. | Tengo tres gatos y un perro.
+Compré cinco entrada para el concierto. | Compré cinco entradas para el concierto.
+Los niño juegan en el patio. | Los niños juegan en el patio.
+Esas cosa no se dicen. | Esas cosas no se dicen.
+Son unas ideas muy interesante. | Son unas ideas muy interesantes.
+Los exámenes fueron muy difícil. | Los exámenes fueron muy difíciles.
+Las calles estaban vacía a esa hora. | Las calles estaban vacías a esa hora.
+Mis compañeros son muy amable conmigo. | Mis compañeros son muy amables conmigo.
+Ellos no quiere venir con nosotros. | Ellos no quieren venir con nosotros.
+Nosotros no sabía nada del asunto. | Nosotros no sabíamos nada del asunto.
+Yo tiene que irme ya. | Yo tengo que irme ya.
+Vosotros tienen la culpa de todo. | Vosotros tenéis la culpa de todo.
+Tú no sabe lo que dices. | Tú no sabes lo que dices.
+Juan y Pedro llegó juntos a la fiesta. | Juan y Pedro llegaron juntos a la fiesta.
+El equipo ganaron el partido. | El equipo ganó el partido.
+La familia entera vinieron a cenar. | La familia entera vino a cenar.
+Si habría llegado antes, te habría visto. | Si hubiera llegado antes, te habría visto.
+Quiero que me dices la verdad. | Quiero que me digas la verdad.
+No creo que viene hoy. | No creo que venga hoy.
+Me pidió que le ayudo con la mudanza. | Me pidió que le ayudara con la mudanza.
+Es posible que llueve mañana. | Es posible que llueva mañana.
+Ayer voy al cine con mis primos. | Ayer fui al cine con mis primos.
+Había rompido el jarrón sin querer. | Había roto el jarrón sin querer.
+¿Has escribido ya la carta? | ¿Has escrito ya la carta?
+Dijistes que vendrías pronto. | Dijiste que vendrías pronto.
+Haiga paz entre vosotros. | Haya paz entre vosotros.
+El coche andó diez kilómetros sin aceite. | El coche anduvo diez kilómetros sin aceite.
+Conducí toda la noche hasta Málaga. | Conduje toda la noche hasta Málaga.
+No cabo en este asiento. | No quepo en este asiento.
+A mi madre la regalé unas flores. | A mi madre le regalé unas flores.
+A mis amigos le conté el secreto. | A mis amigos les conté el secreto.
+Se los dije a ellos ayer. | Se lo dije a ellos ayer.
+Siéntensen donde quieran. | Siéntense donde quieran.
+Me se cayó el vaso al suelo. | Se me cayó el vaso al suelo.
+Te se ve cansado últimamente. | Se te ve cansado últimamente.
+Delante suyo había dos personas. | Delante de él había dos personas.
+Lo que le pasa a tus hijos es normal. | Lo que les pasa a tus hijos es normal.
+# Más concordancia
+Cuando llegamos al hotel, la habitación que habíamos reservado estaba ocupado por otra familia. | Cuando llegamos al hotel, la habitación que habíamos reservado estaba ocupada por otra familia.
+Mi primo me contó que sus compañeras de piso son muy ruidosos. | Mi primo me contó que sus compañeras de piso son muy ruidosas.
+Las cajas que dejaste en el pasillo pesa demasiado. | Las cajas que dejaste en el pasillo pesan demasiado.
+Después de la tormenta, los caminos quedaron llenas de barro. | Después de la tormenta, los caminos quedaron llenos de barro.
+El jefe de mi hermana quieren contratar a dos personas más. | El jefe de mi hermana quiere contratar a dos personas más.
+En esta ciudad hay muchas parque con fuentes antiguas. | En esta ciudad hay muchos parques con fuentes antiguas.
+Los libros de la biblioteca es gratis para todo el mundo. | Los libros de la biblioteca son gratis para todo el mundo.
+Mis tías vive en un pueblo pequeño cerca de Burgos. | Mis tías viven en un pueblo pequeño cerca de Burgos.
+La película que vimos anoche era aburridísimo. | La película que vimos anoche era aburridísima.
+No encuentro mis guantes negras por ninguna parte. | No encuentro mis guantes negros por ninguna parte.
+Estas ejercicio son más difíciles que los de ayer. | Estos ejercicios son más difíciles que los de ayer.
+Aquellos tardes de verano no terminaban nunca. | Aquellas tardes de verano no terminaban nunca.
+La gente que trabaja aquí son muy amables. | La gente que trabaja aquí es muy amable.
+Me gusta mucho las canciones que escribe tu hermano. | Me gustan mucho las canciones que escribe tu hermano.
+A los niños le encanta el chocolate con churros. | A los niños les encanta el chocolate con churros.
+Compramos una mesa redondo para el comedor. | Compramos una mesa redonda para el comedor.
+El problema de los retrasos no se resuelven con más trenes. | El problema de los retrasos no se resuelve con más trenes.
+Las manos de mi abuelo estaba siempre frías. | Las manos de mi abuelo estaban siempre frías.
+La reunión con los padres fueron muy larga. | La reunión con los padres fue muy larga.
+Tenemos que comprar una regalo para Marta. | Tenemos que comprar un regalo para Marta.
+Mi hermana y yo fueron al cine el sábado. | Mi hermana y yo fuimos al cine el sábado.
+Todos los invitados trajo una botella de vino. | Todos los invitados trajeron una botella de vino.
+Las paredes de la cocina están pintado de amarillo. | Las paredes de la cocina están pintadas de amarillo.
+Nuestra profesor de historia explica muy bien. | Nuestro profesor de historia explica muy bien.
+He perdido el llave del garaje otra vez. | He perdido la llave del garaje otra vez.
+Las flores que me regaló Andrés ya está secas. | Las flores que me regaló Andrés ya están secas.
+Los resultados de la prueba serán publicado mañana. | Los resultados de la prueba serán publicados mañana.
+En el armario hay tres camisas blanca y una azul. | En el armario hay tres camisas blancas y una azul.
+Me parece que la sopa está demasiado salado. | Me parece que la sopa está demasiado salada.
+Ese noticia la leí en el periódico del domingo. | Esa noticia la leí en el periódico del domingo.
+Mi gata es muy cariñoso con los desconocidos. | Mi gata es muy cariñosa con los desconocidos.
+Las dos hermanas están casados con dos ingleses. | Las dos hermanas están casadas con dos ingleses.
+Algunos de las preguntas eran imposibles. | Algunas de las preguntas eran imposibles.
+Cada vez son más las familia que se marchan del barrio. | Cada vez son más las familias que se marchan del barrio.
+Nos gustaría que vienes a cenar el viernes. | Nos gustaría que vinieras a cenar el viernes.
+Espero que tienes un buen viaje. | Espero que tengas un buen viaje.
+Si tendría dinero, me compraría una casa en la playa. | Si tuviera dinero, me compraría una casa en la playa.
+Ojalá llueve pronto, porque el campo está seco. | Ojalá llueva pronto, porque el campo está seco.
+Los vecinos del tercero nos dijo que había una fuga. | Los vecinos del tercero nos dijeron que había una fuga.
+Ella y su marido es médicos. | Ella y su marido son médicos.
+Nadie de mis amigos saben cocinar. | Nadie de mis amigos sabe cocinar.
+Cualquiera de vosotros pueden hacerlo. | Cualquiera de vosotros puede hacerlo.
+La ropa que lavé ayer todavía está mojado. | La ropa que lavé ayer todavía está mojada.
+Una de las ventanas del salón no cierran bien. | Una de las ventanas del salón no cierra bien.
+El resto de los alumnos llegó tarde y cansados. | El resto de los alumnos llegó tarde y cansados.
+La agua del grifo sabe a cloro. | El agua del grifo sabe a cloro.
+# Bien escritas
+Me aseguró que vendría pronto y me aseguré de que trajera el pan.
+Nos dio fe de vida y su palabra de honor.
+Le alegra que le escribas, pero se alegra de que no llames.
+Sabemos de qué pie cojea cada uno.
+No sé de qué me hablas ni de quién es la culpa.
+Aspira el polvo del salón antes de comer.
+El aspirador aspira todo lo que encuentra.
+Volví a casa, volví temprano y volví a salir.
+Se puso a llorar cuando se puso enferma su madre.
+Me puse la chaqueta para salir.
+Conlleva riesgos que nadie asumiría.
+Se abrió la puerta y entró el alcalde con su mujer.
+Jugaban a pelota vasca y a cartas los domingos.
+Juega a ser mayor y a veces lo consigue.
+Cien por cien de los votos, ni más ni menos.
+Abajo hay un bar y arriba vive el dueño.
+Sube arriba y baja abajo cuando te lo pida.
+De aquí a allí hay dos kilómetros.
+Desde aquí a ahí no llega la cuerda.
+El adónde vas me suena a reproche.
+¿Dónde vas a dormir esta noche?
+El margen izquierdo de la página está manchado.
+La margen izquierda del Ebro se inundó.
+Cuando volvió en sí, no reconocía a nadie.
+El pobre no da más de sí.
+Este jersey ha dado de sí con los lavados.
+Hay que darse prisa y hay que ponerse a ello.
+A mí me ves siempre contento, y a ti te ven triste.
+No le veo a él ninguna intención de ayudar.
+Dales a ellos lo que pidan.
+Le lavé la cabeza a mi hija y me lavé las manos.
+Se rompió el brazo derecho jugando.
+Mi brazo derecho en la empresa es Lucía.
+Su mano derecha lo traicionó.
+El hombre que vino ayer es mi tío.
+Fue el niño el que rompió el cristal.
+Es Ana la que siempre llega tarde.
+Tiene tres hermanos, los cuales viven en Lugo.
+Conozco a dos personas de las que te puedes fiar.
+Me habló de los que vinieron y de los que faltaron.
+Hace falta gente que le diga la verdad.
+Dimitió la ministra y dimitieron dos consejeros.
+El presidente aceptó su dimisión.
+No caigas en la trampa ni caigas enfermo.
+Me quedé el libro porque me gustaba.
+Nos quedamos en casa todo el domingo.
+¿Ves a aquel señor de la gorra?
+Ya ves, a la gente le da igual.
+Ves la tele demasiado.
+No vayáis tan rápido y cerrad la puerta.
+Si no venís, avisad con tiempo.
+Por último, decir la verdad siempre tiene un precio.
+Uno de los que vinieron dejó esta nota.
+Yo soy uno de los que no quieren ir.
+Se necesita construir más viviendas.
+Se necesitan voluntarios para el domingo.
+Se eligieron a sí mismos representantes del grupo.
+Se busca a los culpables desde hace días.
+Ese médico abusa de su autoridad.
+Adolece de una falta de rigor alarmante.
+Le inflamaron las amígdalas con tanto frío.
+No me coges el teléfono en todo el día.
+No coge el metro en hora punta.
+Me recuerda a mi abuela cuando se ríe.
+No me recuerda nadie en ese pueblo.
+Se abre la sesión y se hace una apertura solemne.
+Una abertura en la falda la hacía más cómoda.
+La adición de azúcar estropeó la mezcla.
+Su actitud ante la enfermedad es admirable.
+Los prejuicios sociales pesan mucho.
+Es un profesor severo, pero justo.
+Un castigo severo no arregla nada.
+Estaba a bordo del barco cuando sonó la alarma.
+No hay noche sin luna, ni mañana a noche cerrada.
+Vive sin vergüenza de su pasado.
+Un hombre sin vergüenza alguna es peligroso.
+Los desechos de la obra taparon la acera.
+Se sentía deshecha después del entierro.
+Estaba bajo la ley marcial y bajo el mando de un general.
+Hablaba de los israelitas que salieron de Egipto.
+Una situación de suspense, con música de película.
+Mantuvo el suspense hasta el final.
+Todo es posible de momento.
+Trabaja más antes de comer que por la tarde.
+Cuanto antes, mejor.
+Los mayores de la familia se sientan primero.
+Es mucho mayor que su marido.
+Una mucha mayor preocupación no ayuda a nadie.
+La mayoría de edad se alcanza a los dieciocho.
+La mitad del pan está duro.
+Un millón de euros, un mil por ciento más.
+El alta médica llegó el viernes.
+La alta montaña exige prudencia.
+El alma de la fiesta fue tu primo.
+Nada más llegar, se acostó.
+Nada, no te preocupes por eso.
+Nunca lo he visto enfadado.
+¿Lo has visto nunca tan contento?
+Canta mejor que nadie.
+Es lo mejor que he visto nunca.
+Nadie vino y nadie llamó.
+El padre de Juan, que vive en Soria, vendió la casa.
+Mi hermano, como siempre, llegó tarde.
+Juan, ven aquí.
+Mis amigos, dijo, son pocos y buenos.
+El lunes, mi madre irá al médico.
+Los alumnos, cansados, se marcharon.
+Dijo, además, que no volvería.
+Tan tarde llegó, que no quedaba nadie.
+Traía de todo: pan, queso, vino y fruta.
+Estos son los ingredientes: harina, agua y sal.
+Dijo que «no me preocupa» era su frase favorita.
+El ministro respondió que «la situación es grave».
+Se fue a vivir a Roma, dejando atrás a los suyos.
+Entró en casa cantando y salió llorando.
+Vio a un hombre cruzando la calle.
+El ex primer ministro habló con el ex alto cargo.
+Ese súper abre los domingos.
+El mini rojo de mi tía ya no arranca.
+Habla español, inglés y un poco de francés.
+El español de América suena distinto.
+Nació el 3 de enero, un lunes de mucho frío.
+Santo Domingo es la capital de la República Dominicana.
+Hoy es Viernes Santo y mañana, Sábado de Gloria.
+Siguió la Semana Santa y el Dos de Mayo.
+Venir aquí me cuesta mucho.
+Irse de aquí fue lo mejor que hizo.
+Sentarse todos en la misma mesa es difícil.
+¡Callar ahora sería de cobardes!
+La libertad es lo primero.
+Si quieres libertad, trabaja por ella.
+Quieren sanidad pública y verdad.
+Ese mapa y aquel idioma me vuelven loco.
+El aroma del pan recién hecho lo inunda todo.
+Mucho calor y poca sombra.
+Un vinagre ácido y un arroz pasado.
+La enzima que falta es esta.
+Hacía un frío terrible aquella mañana.
+Un análisis clínico completo cuesta poco.
+Una harina blanca y fina.
+La luz de alarma del coche está encendida.
+Mide dos metros y pesa 90 kg.
+Son las 15 h y hace 30 °C.
+Vivió en el siglo III a. C.
+Nació en el 98, en plena primavera.
+Estudia en EE. UU. desde hace un año.
+La casa de mis abuelos, que está en un pueblo de la sierra, tiene el tejado roto desde que cayó la nevada de enero.
+Los primeros en llegar fueron los músicos, cargados con sus instrumentos y muertos de frío.
+Tanto la directora como los profesores estaban convencidos de que la huelga sería larga.
+Ni Marta ni su hermano quisieron hablar del testamento delante de nosotros.
+La mayor parte de los vecinos votó a favor y el resto se abstuvo.
+Un grupo de turistas alemanes se perdió en el bosque y pasó la noche al raso.
+Había cientos de personas esperando en la calle, mojadas y hartas.
+Me gusta que me lean en voz alta, sobre todo poemas y cuentos cortos.
+El hambre y la sed acabaron con más soldados que el enemigo.
+Aquella agua turbia no era apta para el consumo.
+Las aulas nuevas son más luminosas que las antiguas.
+Mi hija pequeña, cansada del viaje, se quedó dormida enseguida.
+Lo que más me preocupa son las facturas de este mes.
+Todo son problemas cuando se trata de dinero.
+Veinte euros es mucho dinero por un bocadillo.
+Nos hacen falta manos, no consejos.
+Se ruega a los señores pasajeros que permanezcan sentados.
+Su Majestad estaba cansado y pidió retirarse.
+Usted está muy pálida, doña Carmen.
+La víctima, un hombre de cuarenta años, fue trasladado al hospital.
+Una veintena de ciclistas cruzó la meta con media hora de retraso.
+Cuantas más vueltas le doy, menos lo entiendo.
+Los azul marino me quedan mejor que los negros.
+Llevaba unos pantalones gris perla y una camisa azul cielo.
+Mi amigo y compañero de trabajo Luis se jubila mañana.
+El aquí presente y la abajo firmante declaran lo mismo.
+Ninguno de los dos quiso ceder.
+Una de cada tres personas duerme mal.
+El trío lo formaban dos guitarristas y una cantante.
+Dos más dos son cuatro, y tres por tres, nueve.
+Gente así hay en todas partes, y no siempre es mala.
+Entre tú y yo no hay secretos.
+Comprar y vender casas le hizo rico.
+Que llegues tarde y que no avises me parece una falta de respeto.
+Las cinco de la tarde es buena hora para el café.
+Uno no sabe nunca dónde va a acabar.
+Pasadas las fiestas, todo volvió a la normalidad.
+Dicho esto, la ministra abandonó la sala.
+Una vez terminadas las obras, se abrió el puente al tráfico.
+Ese día y esa noche fueron los más largos de mi vida.
+El alma humana es compleja, y las almas gemelas, escasas.
+La cantante y actriz murió a los noventa años.
+Hoy tengo muchísima hambre y no hay nada en la nevera.
+De niña era más alta que sus primos.
+Papá, mamá y los niños están listos para salir.
+El programa se ofrece en lengua española e inglesa.
+Los sectores público y privado firmaron el acuerdo.
+Mis hermanas mayor y menor viven juntas.
+Habla con soltura de la literatura y el arte románicos.
+Los dos hermanos pequeños se quedaron solos en casa.
+Por las tres puertas entraba gente cargada de paquetes.
+Un gran actor no necesita una gran película.
+Alguno creerá que miento, pero ninguno estaba allí.
+Vosotros sabréis lo que hacéis; nosotros nos vamos.
+Me duele todo el cuerpo y me pican los ojos.
+¿Os importa que abra la ventana?
+Le faltan dos asignaturas y el trabajo de fin de grado.
+Hace falta valor para decirle que no.
+El resto de los alumnos llegaron tarde y cansados.
+No es asunto mío, pero vosotros tienen la culpa de todo. | No es asunto mío, pero vosotros tenéis la culpa de todo.
+Los que viven con vosotros tienen mucha paciencia.

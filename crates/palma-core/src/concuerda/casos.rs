@@ -330,7 +330,7 @@ impl Lector<'_> {
             }
         }
         // «Encontré la puerta abierto», «dejó las luces encendida».
-        if i > 1 && self.participio(j) && self.nombre(j).is_none() && self.x.f[j].sep && self.lema(i - 2, "encontrar dejar tener ver mantener llevar") && self.conjugado(i - 2) && let (Some((dg, dn)), Some((_, g, n))) = (self.determinante(i - 1), self.nombre(i)) && g != 'C' && dn == n && !en(&self.nombre(i).unwrap().0, CUANTIA) && !en(&self.nombre(i).unwrap().0, TIEMPO) && (dg == g || dg == 'C') && !en(w, AMBOS) && !en(w, A_TONICA) && (self.x.acaba(j + 1) || self.es(j + 1, "por de en con toda y")) {
+        if i > 1 && self.participio(j) && !self.es(j, "demasiado") && self.nombre(j).is_none() && self.x.f[j].sep && self.lema(i - 2, "encontrar dejar tener ver mantener llevar") && self.conjugado(i - 2) && let (Some((dg, dn)), Some((_, g, n))) = (self.determinante(i - 1), self.nombre(i)) && g != 'C' && dn == n && !en(&self.nombre(i).unwrap().0, CUANTIA) && !en(&self.nombre(i).unwrap().0, TIEMPO) && (dg == g || dg == 'C') && !en(w, AMBOS) && !en(w, A_TONICA) && (self.x.acaba(j + 1) || self.es(j + 1, "por de en con toda y")) {
             let ad = self.adjetivos(j);
             if !ad.is_empty() && !ad.iter().any(|a| a.2 == g && a.3 == n) && let Some(b) = self.declina(j, &ad[0].0.clone(), ad[0].1, g, n) {
                 self.pon(true, j, j + 1, ADJETIVO, format!("No concuerda con «{w}»."), &[&b]);

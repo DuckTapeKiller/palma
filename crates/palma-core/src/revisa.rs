@@ -264,9 +264,19 @@ impl Palma {
                 self.parrafos.borrow_mut().insert(clave, (h.clone(), vuelta));
                 h
             });
-            for x in h.avisos.iter().filter(|x| p.seguido(x.ini, x.fin)) {
+            for x in &h.avisos {
+                let mut x = x.clone();
+                // «**Pero**, ¿»: la palabra no cambia, así que basta con tocar lo que va detrás del formato.
+                if x.regla == COMA && !p.seguido(x.ini, x.fin) && let [b] = &mut x.propuestas[..] {
+                    let n = b.chars().zip(&p.letras[x.ini..x.fin]).take_while(|(a, c)| a == *c).count();
+                    *b = b.chars().skip(n).collect();
+                    x.ini += n;
+                }
+                if x.ini >= x.fin || !p.seguido(x.ini, x.fin) {
+                    continue;
+                }
                 let (ini, fin) = p.tramo(x.ini, x.fin);
-                o.push(Aviso { ini, fin, regla: x.regla, mensaje: x.mensaje.clone(), propuestas: x.propuestas.clone(), escrito: p.letras[x.ini..x.fin].iter().collect() });
+                o.push(Aviso { ini, fin, regla: x.regla, mensaje: x.mensaje, propuestas: x.propuestas, escrito: p.letras[x.ini..x.fin].iter().collect() });
             }
             if self.fondo.get() {
                 self.hondas.borrow_mut().0.extend(h.frases.iter().map(|(r, muda)| honda(p, &f[r.clone()], muda, self.datos.nombres.as_ref())));
@@ -518,8 +528,8 @@ impl Palma {
             while i < w.len() {
                 let mut j = i;
                 let mut aj = 0;
-                // «Las redes an democratisado»: ese «an» es «han».
-                let an = |j: usize| f[w[j]].es("an") && w.get(j + 1).is_some_and(|q| f[*q].txt.ends_with("ado") || f[*q].txt.ends_with("ido"));
+                // «Las redes an democratisado»: ese «an» es «han». «Has volvido»: ese «has» es nuestro.
+                let an = |j: usize| matches!(f[w[j]].txt.to_lowercase().as_str(), "an" | "has") && w.get(j + 1).is_some_and(|q| f[*q].txt.ends_with("ado") || f[*q].txt.ends_with("ido"));
                 while j < w.len() && (self.rara(&f[w[j]].txt) || ajena(&f[w[j]].txt)) {
                     aj += usize::from(ajena(&f[w[j]].txt) && !an(j));
                     j += 1;
@@ -836,6 +846,8 @@ impl Palma {
             // El sobretodo que abriga.
             ("sobretodo", _) if matches!(ant, "un" | "el" | "su" | "mi" | "tu" | "del" | "al" | "este" | "ese" | "con") => return,
             ("super", _) => return,
+            // «No halla sitio»: sin un «que» delante es «hallar».
+            ("halla" | "hallan", _) if ant == "no" && !(0..u.en).any(|k| matches!(x.t(k), "que" | "ojalá" | "quizá" | "quizás" | "cuando" | "aunque")) => return,
             // «En cuanto la termine, te llamaré»: con un futuro cerca, es subjuntivo.
             (e, b) if e.len() > 4 && e.ends_with('e') && b.ends_with('é') && (1..4).any(|d| u.en >= d && matches!(x.t(u.en - d), "cuanto" | "cuando")) && (0..x.f.len()).any(|k| ["aré", "eré", "iré", "dré", "ará", "erá", "irá", "drá", "remos", "rán", "rás"].iter().any(|f| x.t(k).ends_with(f))) => return,
             // «Una cara tan seria», «espera que te arreglo eso».
@@ -972,6 +984,14 @@ impl Palma {
             return;
         }
         if b == "super" && (x.palabra(i + 1) || x.t(i + 1) == "-") {
+            return;
+        }
+        // «Adecua» y «adecúa», «afrodisiaco» y «afrodisíaco»: valen las dos. «Treintaiuno» también, y otra regla dice cuál se prefiere.
+        if crate::numeros::junto(b).is_some() || doble_acento(b, |w| lx.busca(w).is_some()) {
+            return;
+        }
+        // «Nos las habemos con» viene de «habérselas».
+        if b == "habemos" && i > 1 && x.t(i - 2) == "nos" && matches!(x.t(i - 1), "las" | "los" | "la" | "lo") {
             return;
         }
         if let Some(s) = self.falta_segura(b) {
@@ -1253,4 +1273,9 @@ fn enclitico(lx: &Lexico, b: &str) -> bool {
         }
     }
     false
+}
+
+/// Las palabras en «-iaco» y los verbos en «-cuar», que admiten dos acentos. Aquí llegan las que no traen tilde.
+fn doble_acento(b: &str, existe: impl Fn(&str) -> bool) -> bool {
+    ["aco", "aca", "acos", "acas"].iter().any(|f| b.strip_suffix(f).and_then(|r| r.strip_suffix('i')).is_some_and(|r| existe(&format!("{r}í{f}")))) || ["adecu", "licu", "evacu", "colicu", "promiscu"].iter().any(|r| b.strip_prefix(r).is_some_and(|f| matches!(f, "a" | "as" | "an" | "o" | "e" | "es" | "en")))
 }

@@ -71,10 +71,114 @@ tetrabrick, tetrabricks > tetrabrik, tetrabriks
 ultimata, memoranda, referenda, curricula, currícula > ultimátums, memorandos, referendos, currículos, currículos
 viertió, viertieron, viertiendo, viertiera > vertió, vertieron, vertiendo, vertiera
 zig-zag, zig-zags, tic-tac > zigzag, zigzags, tictac
+harpillera, harpilleras > arpillera, arpilleras
+asín, asina > así, así
+bols, boul, bouls > boles, bol, boles
+bulevard, bulevards, boulevard, boulevards > bulevar, bulevares, bulevar, bulevares
+zebra, zebras > cebra, cebras
+celandés, celandesa, celandeses, celandesas > neozelandés, neozelandesa, neozelandeses, neozelandesas
+comicio > comicios
+corpora > corpus
+correo-e, correos-e > correo electrónico, correos electrónicos
+debú, debús > debut, debuts
+dentrífrico, dentrífico, dentífrico, dentrificos, dentríficos > dentífrico, dentífrico, dentífrico, dentífricos, dentífricos
+diábetes, diabetis > diabetes, diabetes
+disconfort > incomodidad/molestia/malestar
+disque > dizque
+elije, elijes, elijen, elijimos, elijió, elijieron, elijido, elijida, elijir > elige, eliges, eligen, elegimos, eligió, eligieron, elegido, elegida, elegir
+eruto, erupto, erutos, eruptos > eructo, eructo, eructos, eructos
+spaguetti, spaguettis, spagueti, spaguetis, espaguetti, espaguettis > espaguetis, espaguetis, espagueti, espaguetis, espagueti, espaguetis
+espécimenes, especimenes > especímenes, especímenes
+espectación > expectación
+espectativa, espectativas > expectativa, expectativas
+etáreo, etárea, etáreos, etáreas > etario, etaria, etarios, etarias
+femenidad, femeneidad > feminidad, feminidad
+fluí, fluís, huí, huís > flui, fluis, hui, huis
+fregasuelos > friegasuelos
+glamouroso, glamourosa, glamourosos, glamourosas > glamuroso, glamurosa, glamurosos, glamurosas
+guión, truhán, ión, muón > guion, truhan, ion, muon
+ostia, ostias > hostia, hostias
+ibídem, ibíd > ibidem, ibid
+idiosincracia, ideosincrasia, ideosincracia, indiosincrasia, indiosincracia > idiosincrasia, idiosincrasia, idiosincrasia, idiosincrasia, idiosincrasia
+innocuo, innocua, innocuos, innocuas > inocuo, inocua, inocuos, inocuas
+kayac, kayacs, cayak, cayaks, cayac > kayak, kayaks, kayak, kayaks, kayak
+kebap, kebaps > kebab, kebabs
+marijuana > marihuana
+mayamero, mayamera, mayameros, mayameras > miamense, miamense, miamenses, miamenses
+miembra, miembras > miembro, miembros
+dosmil, tresmil, cuatromil, cincomil, seismil, sietemil, ochomil, nuevemil, diezmil > dos mil, tres mil, cuatro mil, cinco mil, seis mil, siete mil, ocho mil, nueve mil, diez mil
+murciégalo, murciégalos > murciélago, murciélagos
+otubre, setienbre > octubre, septiembre
+pai-pai > paipái
+papases, mamases, sofases, cafeses, pieses > papás, mamás, sofás, cafés, pies
+pivón, pivones > pibón, pibones
+pupurri, pupurrí, popurri, popurris > popurrí, popurrí, popurrí, popurrís
+predecido, predecida, predecidos, predecidas > predicho, predicha, predichos, predichas
+privacía > privacidad
+depronto > de pronto
+qatarí, qataríes > catarí, cataríes
+reinicializar, reinicializa, reinicializó, reinicializado, reinicializando > reiniciar, reinicia, reinició, reiniciado, reiniciando
+séniors, júniors > séniores, júniores
+semos > somos
+sinpa, sinpas > simpa, simpas
+subrealismo, subrealista, subrealistas, surealismo, surealista > surrealismo, surrealista, surrealistas, surrealismo, surrealista
+toballa, toballas > toalla, toallas
+vagamundo, vagamunda, vagamundos, vagamundas > vagabundo, vagabunda, vagabundos, vagabundas
+ventiuno, ventiuna, ventiún, ventidós, ventitrés, venticuatro, venticinco, ventiséis, ventisiete, ventiocho, ventinueve > veintiuno, veintiuna, veintiún, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve
+yidish, yídish > yidis, yidis
+yudoka, yudokas, judoka, judokas > yudoca/judoca, yudocas/judocas, judoca, judocas
+quórum, quórums, quorum > cuórum, cuórums, cuórum
+docientos, docientas, trecientos, trecientas, cuatrocientes, cienes > doscientos, doscientas, trescientos, trescientas, cuatrocientos, cientos
+alante > adelante
+ai > ahí
+almóndiga, almóndigas > albóndiga, albóndigas
+álbums, albums > álbumes, álbumes
+antiayer, antiyer, antier > anteayer, anteayer, anteayer
+estáte > estate
+atiénete, atiénese > atente, atiene
+aprete, apretes, apreten, apreta, apretan, apretas, apreto > apriete/aprieta, aprietes, aprieten, aprieta, aprietan, aprietas, aprieto
+forzo, forzas, forzan, forze, forzen > fuerzo, fuerzas, fuerzan, fuerce, fuercen
+frego, frega, fregan, fregue, freguen > friego, friega, friegan, friegue, frieguen
+convezco, convezca, convezcan, convezcas > convenzo, convenza, convenzan, convenzas
+agusto > a gusto
+através > a través
+contrimás, contimás, cuantimás > cuanto más, cuanto más, cuanto más
+geráneo, geráneos > geranio, geranios
+flamable, flamables > inflamable, inflamables
+cocreta, cocretas > croqueta, croquetas
+thailandés, thailandesa, tahilandés, tahilandesa, thailandeses > tailandés, tailandesa, tailandés, tailandesa, tailandeses
+lyonés, lyonesa > lionés, lionesa
+aymara, aymaras > aimara, aimaras
+estudianta, estudiantas > estudiante, estudiantes
+testiga, testigas > testigo, testigos
+todes, niñes, chiques, amigues, hijes, compañeres, alumnes > todos, niños, chicos, amigos, hijos, compañeros, alumnos
+badmington > bádminton
+aperturar, aperturando, aperturado, aperturada, aperturados, aperturadas > abrir, abriendo, abierto, abierta, abiertos, abiertas
+aperturó, aperturaron, aperturaba, aperturaban, aperturará, aperturarán, aperturaría, aperturen, aperturan, aperturamos, aperturé, aperture > abrió, abrieron, abría, abrían, abrirá, abrirán, abriría, abran, abren, abrimos, abrí, abra
+á > a
+güevo, güevos > huevo, huevos
+yelo, yelos > hielo, hielos
+andases > andas
+antigüísimo, antigüísima, antigüísimos, antigüísimas > antiquísimo, antiquísima, antiquísimos, antiquísimas
+agriísimo, agriísima > agrísimo, agrísima
+aligator, aligators > aligátor, aligátores
+ali-oli, all-i-oli > alioli, alioli
+régimenes > regímenes
+erutar, eruta, erutó, erutan, erutaba, erutando, erutado > eructar, eructa, eructó, eructan, eructaba, eructando, eructado
+revindicar, revindica, revindican, revindicó, revindicaron, revindicaba, revindicaban, revindicando, revindicado, revindicada, revindicación, revindicaciones, revindicamos, revindico > reivindicar, reivindica, reivindican, reivindicó, reivindicaron, reivindicaba, reivindicaban, reivindicando, reivindicado, reivindicada, reivindicación, reivindicaciones, reivindicamos, reivindico
+reevaluar, reevalúa, reevalúan, reevaluó, reevaluaron, reevaluando, reevaluado, reevaluada, reevaluados, reevaluadas, reevaluación, reevaluamos, reevalúe > revaluar, revalúa, revalúan, revaluó, revaluaron, revaluando, revaluado, revaluada, revaluados, revaluadas, revaluación, revaluamos, revalúe
 ";
 
 /// Faltas que cambian la raíz: lo que se escribe al principio y lo que va en su lugar. Solo si lo que sale existe.
 const RAICES: &[(&str, &str)] = &[
+    ("arrasc", "rasc"),
+    ("erupt", "eruct"),
+    ("erut", "eruct"),
+    ("revindic", "reivindic"),
+    ("reevalu", "revalu"),
+    ("reestabl", "restabl"),
+    ("reenplaz", "reemplaz"),
+    ("cyber", "ciber"),
     ("transplant", "trasplant"),
     ("legitimiz", "legitim"),
     ("legitimic", "legitim"),
@@ -130,6 +234,8 @@ spaghetti, spaghettis > espaguetis, espaguetis
 stress > estrés
 swastika, swastikas, svástica, svásticas > esvástica, esvásticas, esvástica, esvásticas
 watio, watios > vatio, vatios
+quark, quarks > cuark, cuarks
+quásar, quasar, quásars, quasars > cuásar, cuásar, cuásares, cuásares
 ";
 
 /// Lo mismo, pero con la forma española menos asentada o con otro sentido posible: solo se sugiere.
@@ -155,6 +261,33 @@ spray, sprays > espray, espráis
 sprint, sprints > esprint, esprints
 stand, stands > estand, estands
 volt, volts, ampere, amperes > voltio, voltios, amperio, amperios
+dandy, dandys, dandies > dandi, dandis, dandis
+harpa, harpas, harpía, harpías, harmonía, harmonioso > arpa, arpas, arpía, arpías, armonía, armonioso
+champagne > champán
+shampoo > champú
+croissant, croissants > cruasán, cruasanes
+croupier, croupiers > crupier, crupieres
+smoking, smokings > esmoquin, esmóquines
+snob, snobs > esnob, esnobs
+spoiler, spoilers > espóiler, espóileres
+standard, standards > estándar, estándares
+status > estatus
+striptease, stripteases > estriptis, estriptis
+ferry, ferrys, ferries > ferri, ferris, ferris
+beige > beis
+bistrot, bistrots > bistró, bistrós
+bonsay, bonsays > bonsái, bonsáis
+brandy, brandys > brandi, brandis
+auditórium, auditóriums > auditorio, auditorios
+biquini, biquinis > bikini, bikinis
+cocktail, cocktails > cóctel, cócteles
+restorán, restoranes > restaurante, restaurantes
+desconforme, desconformes > disconforme, disconformes
+pretensioso, pretensiosa > pretencioso, pretenciosa
+zombie, zombies > zombi, zombis
+zapping > zapeo
+esprays > espráis
+autostop > autoestop
 ";
 
 /// Expresiones enteras.
@@ -231,6 +364,40 @@ vox pópuli > vox populi
 voz populi > vox populi
 voz pópuli > vox populi
 zig zag > zigzag
+a boleo > a voleo
+si a caso > si acaso
+por si a caso > por si acaso
+de sobremanera > sobremanera
+en sobremanera > sobremanera
+a sottovoce > sottovoce
+castaño a oscuro > castaño oscuro
+en loor de multitud > en olor de multitud
+en loor de multitudes > en olor de multitudes
+ad honores > ad honorem
+ad honórem > ad honorem
+ad infinítum > ad infinitum
+ad líbitum > ad libitum
+ad náuseam > ad nauseam
+ad látere > a latere
+ad latere > a latere
+a voz de pronto > a bote pronto
+a costas de > a costa de
+a costas del > a costa del
+dizque que > dizque
+la en hora buena > la enhorabuena
+estado del arte > estado de la cuestión
+groso modo > grosso modo
+por motu proprio > motu proprio
+por motu propio > motu proprio
+en virtud a > en virtud de
+a virtud de > en virtud de
+tour operador > turoperador
+tour operadores > turoperadores
+bis a bis > vis a vis
+cha cha chá > chachachá
+cha cha cha > chachachá
+auto servicio > autoservicio
+a la que vengas > cuando vengas
 ";
 
 /// Expresiones que alguna vez están bien.
@@ -240,6 +407,18 @@ kilovatio por hora > kilovatio hora
 kilovatios por hora > kilovatios hora
 niños prodigios > niños prodigio
 globos sondas > globos sonda
+en seguida > enseguida
+entre tanto > entretanto
+contra reloj > contrarreloj
+a posta > aposta
+tan es así que > tanto es así que
+en hora buena > enhorabuena
+hacia adelante > hacia delante
+tiquis miquis > tiquismiquis
+mal educado > maleducado
+mal educada > maleducada
+mal educados > maleducados
+mal educadas > maleducadas
 ";
 
 /// Anglicismos y otras voces corrientes con equivalente español. La regla viene apagada.
@@ -489,6 +668,28 @@ Zeeland > Zelanda
 Zimbabwe > Zimbabue
 Zurich > Zúrich
 Zürich > Zúrich
+Brazil > Brasil
+Celandia > Nueva Zelanda
+Nueva Celanda > Nueva Zelanda
+Centro América > Centroamérica
+Latino América > Latinoamérica
+Sud América > Sudamérica
+Sur América > Suramérica
+Norte América > Norteamérica
+Dunkerke > Dunkerque
+Iraq > Irak
+Shangái > Shanghái
+Shanghai > Shanghái
+Thailandia > Tailandia
+Tahilandia > Tailandia
+Tunicia > Túnez
+Lyón > Lyon
+Muscat > Mascate
+Bosnia Hercegovina > Bosnia-Herzegovina
+Bosnia-Hercegovina > Bosnia-Herzegovina
+Latino-América > Latinoamérica
+Centro-América > Centroamérica
+Taipei > Taipéi
 ";
 
 /// Lugares en los que también se usa la otra forma, o cuyo cambio de nombre se discute.

@@ -146,7 +146,7 @@ fn coma(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     let desde = (0..i).rev().find(corte).map_or(0, |j| j + 1);
     let hasta = (i + 1..x.f.len()).find(corte).unwrap_or(x.f.len());
     let vale = if w == "pero" {
-        (desde..i).any(verbo) && (i + 1..hasta.min(i + 6)).take_while(|j| x.t(*j) != "que").any(verbo)
+        (desde..i).any(verbo) && matches!(x.t(i + 1), "," | "¿" | "¡") || (desde..i).any(verbo) && (i + 1..hasta.min(i + 6)).take_while(|j| x.t(*j) != "que").any(verbo)
     } else {
         // «No es rojo, sino verde». Con otros verbos puede querer decir «más que», y va sin coma: «no se enteró sino a las ocho».
         let no = (desde..i).find(|j| x.t(*j) == "no");
@@ -179,6 +179,32 @@ pub fn signos(l: &[char], f: &[Ficha], muda: &[bool], fr: &[Range<usize>], o: &m
             o.push(Hallazgo { ini: f[q].ini - 1, fin: f[q].fin, regla: RAYA, mensaje: M.into(), propuestas: vec!["—".into()] });
         }
     }
+    // «Pero, ¿qué significa eso?»: la conjunción no se separa de lo que introduce, tampoco si es una pregunta.
+    for i in 1..f.len().saturating_sub(1) {
+        if t(i) != "," || f[i].sep || !f[i - 1].palabra() || muda[i - 1] || !matches!(t(i + 1), "¿" | "¡") {
+            continue;
+        }
+        let w = b(i - 1);
+        let conj = if en(&w, "pero aunque porque conque") { w } else if w == "que" && i > 1 && en(&b(i - 2), "así asi") { "así que".into() } else { continue };
+        let pregunta = t(i + 1) == "¿";
+        let Some(z) = (i + 2..f.len()).find(|j| matches!(t(*j), "?" | "!")) else { continue };
+        // «Yo iría, pero, ¿sabes?» y «porque, ¿no?»: muletillas que sí van entre comas.
+        if z == i + 3 && en(&b(i + 2), "verdad no eh sabes ves vale ok entiendes comprendes viste oyes") {
+            continue;
+        }
+        // «Pero, ¡por Dios!, no le digas nada»: si la frase sigue detrás, lo que va entre signos es un inciso.
+        let tras = (z + 1..f.len()).find(|j| !matches!(t(*j), "?" | "!")).unwrap_or(f.len());
+        let otra = |j: usize| matches!(t(j), "¿" | "¡");
+        let inciso = match t(tras) {
+            "," | ";" => !(pregunta && otra(tras + 1)),
+            "¿" | "¡" => !pregunta,
+            _ => f.get(tras).is_some_and(|x| x.palabra() && !empieza_mayuscula(&x.txt)),
+        };
+        if !inciso {
+            // La palabra entra en la propuesta para que se lea «Pero ¿».
+            o.push(Hallazgo { ini: f[i - 1].ini, fin: f[i + 1].fin, regla: COMA, mensaje: format!("Entre «{conj}» y la {} que sigue no va coma.", if pregunta { "pregunta" } else { "exclamación" }), propuestas: vec![format!("{} {}", t(i - 1), t(i + 1))] });
+        }
+    }
     let cifra = |i: usize| f.get(i).is_some_and(|x| x.tipo == Tipo::Cifra);
     let pegada = |i: usize| f.get(i).is_some_and(|x| !x.sep);
     let hay = f.iter().zip(muda).any(|(x, m)| x.palabra() && !m);
@@ -191,6 +217,9 @@ pub fn signos(l: &[char], f: &[Ficha], muda: &[bool], fr: &[Range<usize>], o: &m
             o.push(Hallazgo { ini: f[i].ini, fin: f[i].fin, regla: RAYA, mensaje: "Entre dos cifras se escribe un guion.".into(), propuestas: vec!["-".into()] });
         }
         // «etc..».
+        if b(i) == "etc" && matches!(t(i + 1), "..." | "…" | "....") && pegada(i + 1) {
+            o.push(Hallazgo { ini: f[i + 1].ini, fin: f[i + 1].fin, regla: SIGNO_DOBLE, mensaje: "«Etc.» ya dice que la lista sigue: lleva solo su punto.".into(), propuestas: vec![".".into()] });
+        }
         if b(i) == "etc" && t(i + 1) == "." && t(i + 2) == "." && pegada(i + 1) && pegada(i + 2) && t(i + 3) != "." {
             o.push(Hallazgo { ini: f[i + 1].ini, fin: f[i + 2].fin, regla: SIGNO_DOBLE, mensaje: "El punto de «etc.» ya cierra la frase.".into(), propuestas: vec![".".into()] });
         }
@@ -215,15 +244,48 @@ pub fn signos(l: &[char], f: &[Ficha], muda: &[bool], fr: &[Range<usize>], o: &m
             }
         }
         // «3 kgs».
-        const U: &[(&str, &str)] = &[("kgs", "kg"), ("kms", "km"), ("grs", "g"), ("gms", "g"), ("mts", "m"), ("cms", "cm"), ("hrs", "h"), ("lts", "l"), ("mins", "min"), ("segs", "s")];
+        const U: &[(&str, &str)] = &[("kgs", "kg"), ("kms", "km"), ("grs", "g"), ("gms", "g"), ("mts", "m"), ("cms", "cm"), ("hrs", "h"), ("lts", "l"), ("mins", "min"), ("segs", "s"), ("gr", "g"), ("grs", "g"), ("mt", "m"), ("mtr", "m"), ("mtrs", "m"), ("lt", "l"), ("lit", "l"), ("sg", "s"), ("seg", "s"), ("hs", "h"), ("hr", "h"), ("Kg", "kg"), ("Kgs", "kg"), ("KG", "kg"), ("Km", "km"), ("Kms", "km"), ("KM", "km"), ("Cm", "cm"), ("Mts", "m")];
         if let Some((_, s)) = U.iter().find(|u| u.0 == t(i + 1)) {
             let punto = t(i + 2) == "." && pegada(i + 2) && f.get(i + 3).is_some_and(|x| !empieza_mayuscula(&x.txt));
             let ini = f[i + 1].ini;
-            o.push(Hallazgo { ini, fin: f[i + 1 + usize::from(punto)].fin, regla: CIFRAS, mensaje: "Los símbolos no llevan plural ni punto.".into(), propuestas: vec![format!("{}{s}", if f[i + 1].sep { "" } else { " " })] });
+            o.push(Hallazgo { ini, fin: f[i + 1 + usize::from(punto)].fin, regla: CIFRAS, mensaje: if u_mayuscula(t(i + 1)) { "Ese símbolo va con minúscula.".into() } else { "Los símbolos no llevan plural ni punto.".into() }, propuestas: vec![format!("{}{s}", if f[i + 1].sep { "" } else { " " })] });
         }
         // «50%», «15h»: pegado a la cifra.
         if let Some(x) = f.get(i + 1).filter(|x| !x.sep && en(&x.txt, "% € h km kg m cm mm g l min") && x.fin - x.ini < 4) && l.get(x.fin).is_none_or(|c| !c.is_alphanumeric()) {
             o.push(Hallazgo { ini: x.ini, fin: x.fin, regla: UNIDADES, mensaje: "Entre la cifra y el símbolo va un espacio.".into(), propuestas: vec![format!(" {}", x.txt)] });
+        }
+    }
+    for i in 0..f.len() {
+        let pegadas = |n: usize| (1..n).all(|k| f.get(i + k).is_some() && pegada(i + k));
+        let mut di = |ini: usize, fin: usize, regla, m: &str, b: String| o.push(Hallazgo { ini, fin, regla, mensaje: m.into(), propuestas: vec![b] });
+        const JUNTAS: &str = "Cada palabra abreviada lleva su punto y va separada de la siguiente.";
+        // «EEUU», «a.C.», «p.ej.», «s.XX».
+        if en(t(i), "EEUU EUA. EE.UU") || t(i) == "EE" && t(i + 1) == "UU" && f[i + 1].sep {
+            let n = i + usize::from(t(i) == "EE");
+            let punto = t(n + 1) == "." && pegada(n + 1) && f.get(n + 2).is_some_and(|x| !empieza_mayuscula(&x.txt));
+            di(f[i].ini, f[n + usize::from(punto)].fin, CIFRAS, "La abreviatura de Estados Unidos es «EE. UU.», con puntos y un espacio.", "EE. UU.".into());
+        } else if t(i) == "EE" && t(i + 1) == "." && t(i + 2) == "UU" && pegadas(3) {
+            di(f[i].ini, f[i + 2].fin, CIFRAS, JUNTAS, "EE. UU".into());
+        } else if en(t(i), "a d") && en(t(i + 2), "C c") && t(i + 1) == "." && pegadas(3) && i > 0 && (f[i - 1].tipo == Tipo::Cifra || es_romano(t(i - 1))) {
+            di(f[i].ini, f[i + 2].fin, CIFRAS, JUNTAS, format!("{}. C{}", t(i), if t(i + 3) == "." && pegada(i + 3) { "" } else { "." }));
+        } else if en(t(i), "p P") && t(i + 1) == "." && matches!(t(i + 2), "ej" | "Ej") && pegadas(3) {
+            di(f[i].ini, f[i + 2].fin, CIFRAS, JUNTAS, format!("{}. ej", t(i)));
+        }
+        // «La generación del ’98», «los años ’80».
+        if matches!(t(i), "'" | "’" | "‘") && cifra(i + 1) && pegada(i + 1) && t(i + 1).chars().count() == 2 && i > 0 && f[i].sep && en(&b(i - 1), "del el los años de en año generación") && !matches!(t(i + 2), "'" | "’") {
+            di(f[i].ini, f[i].fin + 2, CIFRAS, "El año abreviado va sin apóstrofo.", t(i + 1).into());
+        }
+        // «L@s niñ@s»: la arroba no es una letra.
+        if t(i + 1) == "@" && pegada(i + 1) && (b(i) != "l" || t(i + 2) == "s") && f[i].palabra() && en(&b(i), "tod l niñ chic amig compañer alumn vecin hij abuel querid bienvenid nosotr socí trabajador ciudadan much otr un") {
+            let s = t(i + 2) == "s" && pegada(i + 2);
+            if f.get(i + 2).is_none_or(|x| x.sep || s || !x.palabra()) {
+                let w = match (b(i).as_str(), s) { ("l", true) => "os".into(), (_, s) => format!("o{}", if s { "s" } else { "" }) };
+                di(f[i + 1].ini, f[i + 1 + usize::from(s)].fin, PALABRA, "La arroba no es una letra: el masculino plural incluye a todos, o se dicen los dos.", w);
+            }
+        }
+        // «Dijo na’», «vale pa’ todo».
+        if matches!(t(i + 1), "'" | "’") && pegada(i + 1) && matches!(t(i), "na" | "pa" | "to" | "ná" | "pá") && f.get(i + 2).is_none_or(|x| x.sep || !x.palabra()) && !matches!(i.checked_sub(1).map_or("", t), "'" | "‘") {
+            di(f[i].ini, f[i + 1].fin, PALABRA, "Estos acortamientos del habla se escriben sin apóstrofo; en un texto cuidado va la palabra entera.", match t(i) { "na" | "ná" => "nada", "to" => "todo", _ => "para" }.into());
         }
     }
     // «Estimados vecinos,» en su propia línea.
@@ -231,4 +293,12 @@ pub fn signos(l: &[char], f: &[Ficha], muda: &[bool], fr: &[Range<usize>], o: &m
     if (2..9).contains(&n) && t(n - 1) == "," && en(&b(0), "estimado estimada estimados estimadas querido querida queridos queridas apreciado apreciada apreciados apreciadas distinguido distinguida distinguidos distinguidas") {
         o.push(Hallazgo { ini: f[n - 1].ini, fin: f[n - 1].fin, regla: COMA_SALUDO, mensaje: "El saludo de una carta acaba en dos puntos.".into(), propuestas: vec![":".into()] });
     }
+}
+
+fn es_romano(w: &str) -> bool {
+    !w.is_empty() && w.chars().all(|c| "IVXLCDM".contains(c))
+}
+
+fn u_mayuscula(u: &str) -> bool {
+    empieza_mayuscula(u)
 }

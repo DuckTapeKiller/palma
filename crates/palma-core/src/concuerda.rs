@@ -13,11 +13,13 @@ use std::rc::Rc;
 mod articulos;
 mod casos;
 mod epoca;
+mod estilo;
 mod lejos;
 mod libro;
 mod lleva;
 mod repaso;
 mod mas;
+mod patron;
 mod rige;
 mod usos;
 mod verbos;
@@ -181,6 +183,7 @@ pub fn frase(x: &Frase, p: &Patrones, m: &Memoria, fondo: bool, fijas: &mut Vec<
         l.epoca(i);
         l.lejos(i);
         l.repaso(i);
+        l.estilo(i);
     }
     let mut o: Vec<Hallazgo> = l.o.take();
     // La primera que habla de una palabra es la que cuenta.
@@ -391,10 +394,16 @@ impl Lector<'_> {
         if n_todo.is_some() && self.es(j, "el") && self.es(j + 1, "mundo") {
             return Some(Sujeto { fin: j + 2, genero: Some('M'), numero: 'S', persona: '3', nucleo: "mundo".into(), plural_dentro: false, compl: false, con: false, choca: false, claro: true });
         }
-        let (dg, dn) = self.determinante(j).or_else(|| self.cuantia(j))?;
+        let (dg, mut dn) = self.determinante(j).or_else(|| self.cuantia(j))?;
         let de_quien = self.es(j, "mi tu su mis tus sus nuestro nuestra nuestros nuestras");
         j += 1;
+        let mut cuenta = false;
         if self.es(j, "dos tres cuatro cinco seis siete ocho nueve diez otros otras mismos mismas") {
+            // «Las tres casa son mías»: son tres, diga lo que diga el nombre.
+            if !self.es(j, "otros otras mismos mismas") {
+                dn = 'P';
+                cuenta = true;
+            }
             j += 1;
         }
         // «Los viejos amigos», pero «la mayor parte».
@@ -417,7 +426,7 @@ impl Lector<'_> {
             // «La problema»: no se sabe cuál de los dos está mal.
             _ => None,
         };
-        let numero = if nn == 'S' || nn == 'P' { nn } else { dn };
+        let numero = if !cuenta && (nn == 'S' || nn == 'P') { nn } else { dn };
         let mut s = Sujeto { fin: j + 1, genero, numero, persona: '3', plural_dentro: false, compl: false, con: false, choca: numero != dn, claro: self.es(j, "gente") || de_quien, nucleo };
         // Adjetivos que concuerdan y complementos con «de», «del», «en», «con»…
         for _ in 0..4 {
@@ -445,6 +454,7 @@ impl Lector<'_> {
                 }
                 let det = self.determinante(m);
                 m += usize::from(det.is_some());
+                m += usize::from(det.is_some_and(|d| d.1 == 'P') && self.es(m, "dos tres cuatro cinco seis siete ocho nueve diez"));
                 if self.nombre(m).is_none() && self.es(m, "mi tu su el la") {
                     break;
                 }
@@ -983,7 +993,9 @@ impl Lector<'_> {
             || self.es(i, "los") && self.es(j, "don")
             // «Tu aludes» es «tú aludes».
             || self.es(i, "tu") && self.verbos(j).iter().any(|v| v.persona == '2' && v.numero == 'S' && v.modo == 'I')
-            || self.es(i, "un el al del ese este nuevo buen gran verdadero") && (i..i + 3).any(|k| self.es(k, "gasolina diésel híbrido") || self.es(k, "clase serie") && self.x.f.get(k + 1).is_some_and(|f| f.tipo == Tipo::Cifra || f.palabra() && f.txt.chars().count() == 1 && !en(&f.txt, "y e o a")))
+            || self.es(i, "un el al del ese este los unos estos esos nuevo buen gran verdadero") && (i..i + 3).any(|k| self.es(k, "gasolina diésel híbrido") || self.es(k, "clase serie") && self.x.f.get(k + 1).is_some_and(|f| f.tipo == Tipo::Cifra || f.palabra() && f.txt.chars().count() == 1 && !en(&f.txt, "y e o a")))
+            // «Los azul marino», «las gris perla».
+            || self.es(i, "los las unos unas") && self.es(j, "azul gris verde rojo marrón amarillo rosa") && self.es(j + 1, "marino cielo perla claro oscuro botella sangre pálido chillón limón turquesa")
             || self.es(i, "puro pura") && self.es(j, "y") && self.t(j + 1).ends_with("mente")
     }
 
@@ -1003,7 +1015,9 @@ impl Lector<'_> {
             });
             // «La llaves», «mi cosas»: lo que se olvida es la ese del artículo.
             let olvido = n == 'P' && !(j + 1..j + 6).take_while(|k| !self.corta(*k)).find(|k| self.es_verbo(*k)).is_some_and(|k| self.empieza(i) && self.verbos(k).iter().any(|v| v.modo != 'M' && v.numero == 'S'));
-            if g != 'C' && g != dg || adj || verbo || olvido {
+            // «Estas ejercicio son»: el verbo ya dice que son varios.
+            let varios = dn == 'P' && (j + 1..j + 4).take_while(|k| !self.corta(*k)).find(|k| self.es_verbo(*k)).is_some_and(|k| self.verbos(k).iter().all(|v| v.numero == 'P'));
+            if !varios && (g != 'C' && g != dg || adj || verbo || olvido) && !self.es(i, "muchos muchas pocos pocas demasiados demasiadas tantos tantas varios varias") {
                 let fin = format!(" {}", self.t(j));
                 h.propuestas.sort_by_key(|p| !p.to_lowercase().ends_with(&fin));
             }
@@ -1175,7 +1189,7 @@ impl Lector<'_> {
         let Some((nucleo, _, 'P' | 'N')) = self.nombre(j + 1) else { return };
         let plazo = en(&nucleo, TIEMPO) && !en(&v.lema, "faltar quedar sobrar");
         // «Me importa los precios que pongan», «me preocupa dos cosas»: el sujeto es lo que sigue, salvo que haya un infinitivo o un «que».
-        let otro = (j + 2..j + 7).take_while(|q| self.x.palabra(*q)).any(|q| self.es_infinitivo(q) && !(cifra && self.es(q - 1, "para por"))) || self.es(k + 1, "que") || en(&v.lema, "quedar") && plazo && !cifra;
+        let otro = v.lema != "doler" && (j + 2..j + 7).take_while(|q| self.x.palabra(*q)).any(|q| self.es_infinitivo(q) && !(cifra && self.es(q - 1, "para por"))) || self.es(k + 1, "que") || en(&v.lema, "quedar") && plazo && !cifra;
         // «Le importa tres pimientos».
         if plazo && !solo || otro || (j..j + 4).any(|q| self.es(q, "pimientos pepinos cojones huevos narices pares")) || self.x.c(j + 1).is_some_and(|c| c.verbo == 2) {
             return;

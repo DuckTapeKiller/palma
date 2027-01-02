@@ -76,7 +76,7 @@ impl<'a> Frase<'a> {
         self.f.get(i).is_none_or(|x| x.tipo == Tipo::Signo && !matches!(x.txt.as_str(), "(" | "«" | "“" | "\"" | "¿" | "¡" | "-" | "—" | "/" | "%" | "'" | "*"))
     }
     pub(crate) fn pon(&self, o: &mut Vec<Hallazgo>, a: usize, b: usize, regla: &'static str, mensaje: impl Into<String>, bien: &[&str]) {
-        if (a..b).any(|i| self.muda[i]) {
+        if (a..b).any(|i| self.muda[i] && self.f[i].palabra()) {
             return;
         }
         let escrito: Vec<&str> = self.f[a..b].iter().map(|x| x.txt.as_str()).collect();
@@ -218,7 +218,7 @@ const LOCUCIONES: &[Loc] = &[
     Loc("enmedio", &["en medio"], PEGADAS, APARTE, "", ""),
     Loc("a contra pie", &["a contrapié"], PEGADAS, JUNTO, "", ""),
     Loc("dado a que", &["dado que", "debido a que"], LOCUCION, "Se dice «dado que» o «debido a que».", "ha han he has había", ""),
-    Loc("más mejor", &["mejor"], LOCUCION, "«Mejor» ya es comparativo: no lleva «más».", "", ""),
+    Loc("más mejor", &["mejor"], LOCUCION, "«Mejor» ya es comparativo: no lleva «más».", "cuanto cuantos cuanta cuantas", ""),
     Loc("más peor", &["peor"], LOCUCION, "«Peor» ya es comparativo: no lleva «más».", "", ""),
     Loc("muy mejor", &["mucho mejor"], LOCUCION, "Con comparativos se usa «mucho».", "", ""),
     Loc("muy peor", &["mucho peor"], LOCUCION, "Con comparativos se usa «mucho».", "", ""),
@@ -498,7 +498,7 @@ fn singular(lx: &Lexico, w: &str) -> Option<String> {
     let c = a.as_ref().and_then(|r| (r.ends_with(['n', 's'])).then(|| crate::letras::con_tilde(r).find(|t| vale(t) && t.ends_with(['n', 's']))).flatten());
     [b.filter(|x| x.ends_with(['a', 'e', 'i', 'o', 'u', 'é', 'á'])), a, c].into_iter().flatten().find(vale)
 }
-fn plural(lx: &Lexico, w: &str) -> Option<String> {
+pub(crate) fn plural(lx: &Lexico, w: &str) -> Option<String> {
     let r = sin_tilde(w);
     let op = match w.chars().last()? {
         'z' => vec![format!("{}ces", &w[..w.len() - 1])],
@@ -506,7 +506,7 @@ fn plural(lx: &Lexico, w: &str) -> Option<String> {
         'a' | 'e' | 'i' | 'o' | 'u' | 'é' | 'á' | 'ó' => vec![format!("{w}s")],
         _ => vec![format!("{w}es"), format!("{w}s")],
     };
-    op.into_iter().find(|s| lx.busca(s).is_some_and(|e| matches!(e.origen, Origen::Diccionario | Origen::Unimorph)))
+    op.iter().find(|s| lx.busca(s).is_some_and(|e| matches!(e.origen, Origen::Diccionario | Origen::Unimorph))).or_else(|| op.iter().find(|s| lx.busca(s).is_some_and(|e| e.frec > 6))).cloned()
 }
 
 /// «La problema», «los casa», «mis amigo», «este agua».
@@ -518,6 +518,10 @@ fn articulo(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     let (d, w) = (x.b[i].as_str(), x.b[j].as_str());
     // «Has dicho cosas»: ahí «dicho» es verbo.
     if en(d, "dicho dicha dichos dichas") && en(x.ant(i, 1), "he has ha hemos habéis han había habían haber habiendo haya") {
+        return;
+    }
+    // «La calor» lo explica la regla del género.
+    if w == "calor" {
         return;
     }
     let Some(e) = x.e(j) else { return };
@@ -601,7 +605,8 @@ fn articulo(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
             // Cambia el nombre o cambia el artículo: no se sabe cuál es la errata.
             let otro = if dn == 'p' { plural(x.lx, w) } else { singular(x.lx, w) };
             if let Some(q) = otro {
-                b.push(format!("{} {q}", pos(g, dn)));
+                // «Muchos persona»: el género de «persona» se sabe aunque también sea verbo.
+                b.push(format!("{} {q}", pos(if doble { e.genero.filter(|_| col < 2 || dn == 'p').unwrap_or(g) } else { g }, dn)));
             }
         }
         if !pos(g, n).is_empty() {
@@ -651,7 +656,7 @@ fn adjetivo(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
         return;
     }
     let (ag, an) = (if ca.nombre.contains("AF") { 'f' } else { 'm' }, if ca.nombre.contains("AMS") || ca.nombre.contains("AFS") { 's' } else { 'p' });
-    if ca.nombre.contains('/') || ag == g && an == n || en(x.t(k), "solo mismo sólo") {
+    if ca.nombre.contains('/') || ag == g && an == n || en(x.t(k), "solo mismo sólo demasiado") {
         return;
     }
     // Un número distinto solo cuenta si no sigue otro nombre: «los sectores público y privado».
@@ -953,6 +958,10 @@ fn meses(x: &Frase, i: usize, o: &mut Vec<Hallazgo>) {
     let w = x.b[i].clone();
     let mes = en(&w, MES) && i > 1 && x.ant(i, 1) == "de" && x.f[i - 2].tipo == Tipo::Cifra && x.es(i + 1, "de del") && x.f.get(i + 2).is_some_and(|f| f.tipo == Tipo::Cifra && f.txt.len() == 4) && !(i > 2 && cap(i - 3));
     let dia = en(&w, DIA) && en(x.ant(i, 1), "el los este próximo pasado cada") && !cap(i + 1) && !(i > 1 && cap(i - 2)) && (x.acaba(i + 1) || x.es(i + 1, "por en a de que y próximo pasado siguiente") || x.f.get(i + 1).is_some_and(|f| f.tipo == Tipo::Cifra)) && !(x.es(i + 1, "de") && cap(i + 2));
+    // «Viajamos en Enero», «el Lunes viajamos»: nada más en mayúsculas al lado.
+    let sola = !cap(i + 1) && !(i > 1 && cap(i - 1)) && !x.f.iter().filter(|f| f.palabra()).all(|f| empieza_mayuscula(&f.txt));
+    let mes = mes || sola && en(&w, "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre") && (en(x.ant(i, 1), "en desde hasta") || en(x.ant(i, 1), "de a") && i > 1 && x.f[i - 2].tipo == Tipo::Cifra) && !(x.es(i + 1, "de del") && !x.f.get(i + 2).is_some_and(|f| f.tipo == Tipo::Cifra));
+    let dia = dia || sola && en(&w, DIA) && en(x.ant(i, 1), "el los este próximo pasado cada") && !x.es(i + 1, "santo santa negro de") && (i == 1 || x.llana(i - 2)) && x.c(i + 1).is_some_and(|c| c.verbo > 0);
     if mes || dia {
         o.push(Hallazgo { ini: x.f[i].ini, fin: x.f[i].fin, regla: MESES, mensaje: "Los meses y los días de la semana se escriben con minúscula.".into(), propuestas: vec![w] });
     }

@@ -14,6 +14,7 @@ pub(crate) mod formas;
 pub mod hondo;
 pub mod nombres;
 pub mod norma;
+mod numeros;
 pub mod patrones;
 pub mod posibles;
 pub mod raras;

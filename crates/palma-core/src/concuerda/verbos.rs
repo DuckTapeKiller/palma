@@ -10,6 +10,26 @@ const TROCADOS: &[(&str, &str, &str, bool)] = &[
     ("enjugar", "enjuagar", "ropa boca vajilla plato vaso pelo cabello arroz lechuga", true),
     ("señalizar", "señalar", "penalti falta córner gol infracción", true),
     ("obtener", "sufrir", "pérdida", true),
+    ("afrentar", "afrontar", "problema reto dificultad situación crisis desafío futuro consecuencia peligro miedo pago gasto adversidad", true),
+    ("absolver", "absorber", "agua líquido humedad ruido golpe impacto luz calor grasa tinta", true),
+    ("absorber", "absolver", "acusado reo imputado pecador procesado", true),
+    ("espiar", "expiar", "culpa pecado pena delito condena falta", true),
+    ("expiar", "espiar", "vecino vecina conversación enemigo novio novia rival", true),
+    ("rallar", "rayar", "puerta coche mesa cristal disco pared suelo pantalla carrocería mueble móvil", true),
+    ("rayar", "rallar", "queso pan zanahoria tomate limón coco", true),
+    ("rehusar", "reusar", "botella bolsa envase frasco papel ropa", true),
+    ("votar", "botar", "pelota balón", true),
+    ("botar", "votar", "candidato partido ley presupuesto propuesta moción", true),
+    ("grabar", "gravar", "impuesto renta patrimonio herencia", true),
+    ("gravar", "grabar", "vídeo video disco canción programa película conversación audio", true),
+    ("herrar", "errar", "tiro camino pronóstico disparo penalti cálculo", true),
+    ("aprehender", "aprender", "lección inglés idioma lengua oficio", true),
+    ("rebelar", "revelar", "secreto misterio identidad verdad foto fotografía dato", true),
+    ("cocer", "coser", "botón camisa pantalón vestido falda manga cremallera dobladillo", true),
+    ("coser", "cocer", "patata arroz pasta huevo verdura carne garbanzo lenteja marisco", true),
+    ("detentar", "ostentar", "récord título marca corona campeonato", true),
+    ("prever", "proveer", "alimento víveres suministro", true),
+    ("proveer", "prever", "consecuencia problema lluvia riesgo", true),
     ("vencer", "ganar", "partido encuentro torneo campeonato liga carrera copa", false),
 ];
 const NORMAS_LEMA: &str = "ley norma normativa regla reglamento código constitución acuerdo contrato tratado derecho artículo orden";
@@ -27,7 +47,7 @@ impl Lector<'_> {
     }
 
     /// La misma forma de otro verbo.
-    fn de_otro(&self, i: usize, de: &str, a: &str) -> Option<String> {
+    pub(super) fn de_otro(&self, i: usize, de: &str, a: &str) -> Option<String> {
         if let Some(v) = self.verbos(i).into_iter().find(|v| v.lema == de) {
             return self.conjuga(&Verbo { lema: a.into(), ..v.clone() }, v.modo, v.tiempo, v.persona, v.numero);
         }

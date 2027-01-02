@@ -73,6 +73,10 @@ pub fn sin_vos(lx: &Lexico, w: &str, v: Variedad) -> Vec<String> {
     let Some(inf) = de_vos(lx, w) else { return vec![] };
     let presente = w.ends_with('s');
     if !presente {
+        // «Conducí toda la noche»: casi siempre es un pasado mal hecho.
+        if let Some(r) = inf.strip_suffix("ducir") {
+            return vec![format!("{r}duje"), format!("{r}duce")];
+        }
         if inf == "decir" {
             return vec!["di".into()];
         }
