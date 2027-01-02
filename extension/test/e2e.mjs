@@ -1013,8 +1013,37 @@ await prueba('el menú', `chrome-extension://${id}/menu.html`, async (p) => {
   await p.locator('.regla').first().click();
   for (const c of ['light', 'dark']) {
     await p.emulateMedia({ colorScheme: c, reducedMotion: 'reduce' });
-    await p.screenshot({ path: join(fotos, `menu-${c}.png`) });
+    await p.screenshot({ path: join(fotos, `menu-${c}.png`), fullPage: true });
   }
+  // El navegador no deja crecer el menú más de 600 píxeles.
+  assert.ok((await p.evaluate(() => document.documentElement.scrollHeight)) <= 600, 'el menú cabe');
+});
+
+await prueba('el botón de la esquina se enciende y se apaga desde el menú', '/campos', async (p) => {
+  await p.fill('#area', 'El camion.');
+  await esLuz(p, '1');
+  const m = await p.context().newPage();
+  // En una pestaña, la activa sería el propio menú: se le dice cuál es la página.
+  await m.addInitScript((url) => { chrome.tabs.query = async () => [{ id: 1, url }]; }, p.url());
+  await m.goto(`chrome-extension://${id}/menu.html`);
+  const regla = m.locator('.regla', { has: m.locator('#boton') });
+  await hasta(() => m.locator('#boton').isChecked(), 'encendido');
+  await regla.click();
+  await p.bringToFront();
+  await p.focus('#area');
+  await hasta(async () => (await caja(p, '.chapa')) === null, 'sin botón');
+  // Oculto solo aquí: el interruptor lo dice, y al encenderlo vuelve.
+  await fondo.evaluate(() => chrome.storage.local.set({ boton: true, sinBoton: ['127.0.0.1', 'otra.es'] }));
+  await m.reload();
+  await hasta(async () => (await m.innerText('#boton-donde')) === 'Oculto en esta página', 'oculto aquí');
+  assert.equal(await m.locator('#boton').isChecked(), false);
+  await regla.click();
+  await hasta(async () => (await fondo.evaluate(() => chrome.storage.local.get('sinBoton'))).sinBoton.join() === 'otra.es', 'solo cambia esta página');
+  await p.bringToFront();
+  await p.focus('#area');
+  await esLuz(p, '1');
+  await fondo.evaluate(() => chrome.storage.local.set({ sinBoton: [] }));
+  await m.close();
 });
 
 await nav.close();

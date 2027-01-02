@@ -869,8 +869,9 @@ function sitioDeLaChapa(c: Campo, h: Hueco, n: number, ms: Marca[], capa: Elemen
   const ancho = Chapa.ancho(n, alto);
   // La barra de desplazamiento y el tirador con que se agranda un campo.
   const barra = Math.max(0, el.offsetWidth - el.clientWidth - parseFloat(e.borderLeftWidth) - parseFloat(e.borderRightWidth));
-  const aire = h.bottom - h.top < 48 ? (h.bottom - h.top - alto) / 2 : 8;
-  const x = h.right - Math.max(6, Math.min(aire, 8)) - Math.max(barra, el instanceof HTMLTextAreaElement && e.resize !== 'none' ? 10 : 0) - ancho;
+  // El círculo es menor que el botón: con 4 píxeles aquí se ve a 8 del borde.
+  const aire = h.bottom - h.top < 40 ? (h.bottom - h.top - alto) / 2 : 4;
+  const x = h.right - 4 - Math.max(barra, el instanceof HTMLTextAreaElement && e.resize !== 'none' ? 10 : 0) - ancho;
   const y = h.bottom - aire - alto;
   const cursor = c.cursor();
   const letra = cursor ? c.rects(cursor - 1, cursor)[0] : undefined;

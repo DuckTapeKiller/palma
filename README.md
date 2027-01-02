@@ -66,7 +66,7 @@ All the checking happens on your computer. Palma has no server and no accounts, 
 
 ### In the browser
 
-A small light sits in the corner of the text you are writing: red with the number of corrections, green when there is nothing to correct. Click it for the list of corrections. Under the list, one line opens the synonyms of the word at the cursor, if it has any, grouped by meaning and already in the form the sentence needs. Synonyms are also on the card of a correction and in the right-click menu. You can hide the light on one site or everywhere.
+A small circle sits in the corner of the text you are writing: red with the number of corrections, green when there is nothing to correct. Click it for the list of corrections. Under the list, one line opens the synonyms of the word at the cursor, if it has any, grouped by meaning and already in the form the sentence needs. Synonyms are also on the card of a correction and in the right-click menu. You can hide the circle on one site, or everywhere with the switch in the extension's menu.
 
 ### In Obsidian
 

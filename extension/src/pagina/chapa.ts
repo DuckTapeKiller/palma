@@ -119,13 +119,8 @@ export class Chapa {
     if (!sitio) return;
     const dice = n > 99 ? '99+' : n ? String(n) : '';
     const clase = `chapa ${n ? 'con' : 'sin'}`;
-    if (this.cifra.textContent !== dice || this.boton.className !== clase) {
-      this.cifra.textContent = dice;
-      // Quitar y poner la clase vuelve a empezar el destello: se ve que la cuenta ha cambiado.
-      this.boton.className = 'chapa';
-      this.boton.getBoundingClientRect();
-      this.boton.className = clase;
-    }
+    if (this.cifra.textContent !== dice) this.cifra.textContent = dice;
+    if (this.boton.className !== clase) this.boton.className = clase;
     const rotulo = `Palma: ${n ? cuantosAvisos(idioma, n) : texto(idioma, 'nadaAFondo')}`;
     if (this.boton.title !== rotulo) {
       this.boton.title = rotulo;
