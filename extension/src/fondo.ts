@@ -1,11 +1,12 @@
-import { CAMBIAN_LOS_AVISOS, apagadas, aprende, ignora, lee, pon } from './ajustes';
+import { CAMBIAN_LOS_AVISOS, apagadas, aprende, botonEn, idioma, ignora, lee, pon } from './ajustes';
 import { ext } from './ext';
 import iniciar, { Palma, reglas as listaDeReglas } from '../../motor/palma_wasm.js';
-import { revisa } from './bilingue';
+import { revisa, trozosIngleses } from './bilingue';
 import { Lector } from './modelo';
 import iniciarModelo, { Modelo } from '../../motor/palma_modelo.js';
 import iniciarIngles, { Ingles } from '../../motor/palma_ingles.js';
-import { reglaQueSeApaga, type OrdenAPagina, type Peticion, type Regla } from './tipos';
+import { texto as di } from './textos';
+import { reglaQueSeApaga, type OrdenAPagina, type Peticion, type Regla, type Sinonimos } from './tipos';
 
 let motor: Promise<{ palma: Palma; reglas: Regla[] }> | null = null;
 let fallos = 0;
@@ -96,6 +97,36 @@ async function alDia(): Promise<void> {
   if (m) await ajustaIngles(m, reglas).catch(fallaIngles);
 }
 
+/** Los motores que ya tienen su lista de sinónimos: se les da con la primera palabra que los pida. */
+const conTesauro = new WeakSet<Palma | Ingles>();
+const lista = async (f: string): Promise<string> => new TextDecoder().decode(await trae(f));
+
+/** Los de la palabra que hay en `sitio`, en la lengua en que está escrita. */
+async function sinonimos(palma: Palma, reglas: Regla[], texto: string, markdown: boolean, sitio: number): Promise<Sinonimos | null> {
+  const a = await lee();
+  // Revisar el texto dice qué está en inglés.
+  palma.revisa(texto, markdown);
+  const trozo = trozosIngleses(palma).find((t) => t.sitios.includes(sitio) || t.sitios.includes(sitio - 1));
+  if (!trozo) {
+    if (!a.es) return null;
+    if (!conTesauro.has(palma)) palma.tesauro(await lista('sinonimos.txt'));
+    conTesauro.add(palma);
+    const hay = palma.sinonimos(texto, markdown, sitio);
+    return hay ? { ...(JSON.parse(hay) as Sinonimos), idioma: 'es' } : null;
+  }
+  const m = a.en ? await cargaIngles(reglas) : null;
+  if (!m) return null;
+  try {
+    if (!conTesauro.has(m)) m.tesauro(await lista('sinonimos-en.txt'));
+    conTesauro.add(m);
+    const hay = m.sinonimos(trozo.texto, trozo.sitios, sitio);
+    return hay ? { ...(JSON.parse(hay) as Sinonimos), idioma: 'en' } : null;
+  } catch (e) {
+    fallaIngles(e);
+    return null;
+  }
+}
+
 /** En qué marco de cada pestaña se escribe. Se apunta fuera, porque el navegador apaga este guion cuando no hace falta. */
 const marco = (tab: number): string => `marco-${tab}`;
 
@@ -109,6 +140,12 @@ async function abrePanel(tab: number): Promise<boolean> {
   return typeof ficha === 'string' && (await di({ tipo: 'abre-panel', ficha })) === true;
 }
 
+/** Un motor que ha fallado puede haberse quedado a medias: se hace otro, pero no sin fin, que cada uno ocupa sitio. */
+function falla(): void {
+  fallos++;
+  if (fallos <= 3) motor = null;
+}
+
 async function atiende(p: Peticion, tab: number | undefined, url: string | undefined, frameId: number | undefined): Promise<unknown> {
   switch (p.tipo) {
     case 'revisa': {
@@ -117,9 +154,16 @@ async function atiende(p: Peticion, tab: number | undefined, url: string | undef
       try {
         return await revisa(palma, p.texto, p.markdown, a, () => cargaIngles(reglas), fallaIngles, p.fondo);
       } catch (e) {
-        // Un motor que ha fallado puede haberse quedado a medias: se hace otro, pero no sin fin, que cada uno ocupa sitio.
-        fallos++;
-        if (fallos <= 3) motor = null;
+        falla();
+        throw e;
+      }
+    }
+    case 'sinonimos': {
+      const { palma, reglas } = await carga();
+      try {
+        return await sinonimos(palma, reglas, p.texto, p.markdown, p.sitio);
+      } catch (e) {
+        falla();
         throw e;
       }
     }
@@ -140,6 +184,8 @@ async function atiende(p: Peticion, tab: number | undefined, url: string | undef
       return ignora(p.clave);
     case 'dominio':
       return url ? new URL(url).hostname : null;
+    case 'sin-boton':
+      return botonEn(p.dominio, false);
     case 'cuenta':
       if (tab !== undefined) {
         await ext.action.setBadgeText({ tabId: tab, text: p.cuantos ? String(Math.min(p.cuantos, 999)) : '' });
@@ -177,3 +223,25 @@ ext.runtime.onInstalled.addListener((d) => {
 void ext.action.setBadgeBackgroundColor({ color: '#c72a26' });
 
 ext.tabs.onRemoved.addListener((tab) => void ext.storage.session.remove(marco(tab)));
+
+// ─── el menú del botón derecho ───
+
+/** Firefox para Android no tiene ese menú. */
+const menu = (ext as { contextMenus?: typeof ext.contextMenus }).contextMenus;
+
+/** El navegador lo recuerda, pero no siempre: se pone cada vez, y si ya estaba solo cambian el idioma y si se ve. */
+async function ponMenu(): Promise<void> {
+  const a = await lee();
+  const o = { title: di(idioma(a), 'sinonimos'), visible: a.encendido };
+  menu?.create({ id: 'sinonimos', contexts: ['editable'], documentUrlPatterns: ['http://*/*', 'https://*/*'], ...o }, () => {
+    if (ext.runtime.lastError) void menu.update('sinonimos', o);
+  });
+}
+void ponMenu();
+ext.storage.onChanged.addListener((c, area) => {
+  if (area === 'local' && ('interfaz' in c || 'encendido' in c)) void ponMenu();
+});
+menu?.onClicked.addListener((i, tab) => {
+  const o: OrdenAPagina = { tipo: 'sinonimos' };
+  if (tab?.id !== undefined) void ext.tabs.sendMessage(tab.id, o, { frameId: i.frameId ?? 0 }).catch(() => undefined);
+});

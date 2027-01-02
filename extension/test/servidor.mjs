@@ -24,6 +24,9 @@ const PAGINAS = {
   '/editores': `${cab('Editores')}<script>window.TEXTO=${JSON.stringify(TEXTO)}</script>
 <div id="prosemirror"></div><div id="lexical" contenteditable="true" data-lexical-editor="true" spellcheck="false"></div><div id="quill"></div><div id="slate"></div><div id="react"></div><div id="ckeditor"></div><textarea id="tinymce"></textarea>
 <script type="module" src="/editores.js"></script></body></html>`,
+  // Una ventanita de mensajes con su botón de enviar encima del texto, que se cierra al pulsar fuera.
+  '/chat': `${cab('Chat')}<div id="ventana" style="position:relative;width:500px;margin-top:260px"><div id="chat" contenteditable="true" style="min-height:44px;padding:10px 50px 10px 12px;border-radius:12px;margin:0">Nos vemos manana en el cafe</div><button id="envia" style="position:absolute;right:6px;bottom:6px;width:36px;height:34px">➤</button></div>
+<script>window.enviados=0;document.getElementById('envia').onclick=()=>{window.enviados++};document.addEventListener('mousedown',(e)=>{if(!document.getElementById('ventana').contains(e.target))document.getElementById('ventana').hidden=true})</script></body></html>`,
   '/marcos': `${cab('Marcos')}<iframe id="vacio" style="width:100%;height:90px"></iframe><iframe id="blob" style="width:100%;height:90px"></iframe>
 <script>const h='<p contenteditable="true" id="p">Una cancion.</p>';const v=document.getElementById('vacio');v.contentDocument.body.innerHTML=h;document.getElementById('blob').src=URL.createObjectURL(new Blob(['<!doctype html><body>'+h],{type:'text/html'}));</script></body></html>`,
 };

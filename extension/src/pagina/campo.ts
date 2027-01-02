@@ -9,6 +9,10 @@ export interface Campo {
   cambia(ini: number, fin: number, nuevo: string): Promise<boolean>;
   /** Posición del cursor en el texto, o null si no está en el campo o hay algo seleccionado. */
   cursor(): number | null;
+  /** Lo seleccionado, o el cursor dos veces. */
+  seleccion(): [number, number] | null;
+  /** El sitio del texto que hay en ese punto de la pantalla, si el navegador lo sabe decir. */
+  en(x: number, y: number): number | null;
   /** Vuelve a leerlo todo la próxima vez, aunque no conste que haya cambiado nada. */
   refresca(): void;
   /** Si leerlo entero se nota: entonces no se lee en cada tecla. */
@@ -28,6 +32,14 @@ const NADA = '\uFFFB';
 function inserta(el: HTMLElement, texto: string): void {
   const d = el.ownerDocument as unknown as { execCommand(orden: string, ui: boolean, valor: string): boolean };
   d.execCommand('insertText', false, texto);
+}
+
+/** Qué nodo hay en un punto, y a qué altura. */
+function puntoEn(el: HTMLElement, x: number, y: number): { nodo: Node; en: number } | null {
+  const d = el.ownerDocument as { caretPositionFromPoint?: Document['caretPositionFromPoint'] };
+  const r = el.getRootNode();
+  const p = d.caretPositionFromPoint?.call(el.ownerDocument, x, y, r instanceof ShadowRoot ? { shadowRoots: [r] } : {});
+  return p ? { nodo: p.offsetNode, en: p.offset } : null;
 }
 
 const espera = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -137,6 +149,16 @@ export class CampoForma implements Campo {
   cursor(): number | null {
     const { selectionStart: a, selectionEnd: b } = this.el;
     return a !== null && a === b ? a : null;
+  }
+
+  seleccion(): [number, number] | null {
+    const { selectionStart: a, selectionEnd: b } = this.el;
+    return a !== null && b !== null ? [a, b] : null;
+  }
+
+  en(x: number, y: number): number | null {
+    const p = puntoEn(this.el, x, y);
+    return p?.nodo === this.el ? p.en : null;
   }
 
   suelta(): void {
@@ -265,7 +287,7 @@ export class CampoEditable implements Campo {
     return r ? Array.from(r.getClientRects()).filter((x) => x.width > 0) : [];
   }
 
-  private seleccion(): Selection | null {
+  private seleccionada(): Selection | null {
     const raiz = this.el.getRootNode() as Document | (ShadowRoot & { getSelection?: () => Selection | null });
     return ('getSelection' in raiz && raiz.getSelection ? raiz.getSelection() : null) ?? this.el.ownerDocument.getSelection();
   }
@@ -274,7 +296,7 @@ export class CampoEditable implements Campo {
     const antes = this.texto();
     const bien = antes.slice(0, ini) + nuevo + antes.slice(fin);
     const primero = this.tramo(ini, fin);
-    const s = this.seleccion();
+    const s = this.seleccionada();
     if (!primero || !s) return false;
     this.el.focus({ preventScroll: true });
     s.removeAllRanges();
@@ -307,10 +329,30 @@ export class CampoEditable implements Campo {
   }
 
   cursor(): number | null {
-    const s = this.seleccion();
+    const s = this.seleccionada();
     if (!s || !s.isCollapsed || !s.anchorNode || !this.el.contains(s.anchorNode)) return null;
     const p = this.piezas.find((x) => x.nodo === s.anchorNode);
     return p ? p.ini + s.anchorOffset : null;
+  }
+
+  seleccion(): [number, number] | null {
+    const s = this.seleccionada();
+    const r = s?.rangeCount ? s.getRangeAt(0) : null;
+    if (!r || !this.el.contains(r.commonAncestorContainer)) return null;
+    this.texto();
+    const dentro = this.piezas.filter((p) => r.intersectsNode(p.nodo));
+    const [a, b] = [dentro[0], dentro[dentro.length - 1]];
+    if (!a || !b) return null;
+    const ini = a.ini + (a.nodo === r.startContainer ? r.startOffset : 0);
+    return [ini, Math.max(ini, b.ini + (b.nodo === r.endContainer ? r.endOffset : b.nodo.length))];
+  }
+
+  en(x: number, y: number): number | null {
+    const q = puntoEn(this.el, x, y);
+    if (!q) return null;
+    this.texto();
+    const p = this.piezas.find((z) => z.nodo === q.nodo);
+    return p ? p.ini + q.en : null;
   }
 
   suelta(): void {

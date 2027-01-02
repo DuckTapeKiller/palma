@@ -62,6 +62,34 @@ try {
       console.log(`  MAL   ${ruta} ${sel}: ${e.message.split('\n').slice(0, 8).join(' / ')}`);
     }
   }
+  // La chapa de la esquina: corrige, acaba verde y da sinónimos.
+  if (!process.argv[2] || 'chapa'.includes(process.argv[2])) {
+    try {
+      await orden('browsingContext.navigate', { context, url: `${web.url}/campos`, wait: 'complete' });
+      const ve = (s, t) => js((q, x) => { const e = [...(document.querySelector('palma-capa')?.shadowRoot.querySelectorAll(q) ?? [])].find((b) => b.getClientRects().length && (!x || b.textContent === x)); if (!e) return null; const r = e.getBoundingClientRect(); return { c: [r.x + r.width / 2, r.y + r.height / 2], t: e.innerText, k: e.className }; }, s, t ?? '');
+      const hasta = async (f, que) => { for (let i = 0; i < 100; i++) { const r = await f(); if (r) return r; await duerme(80); } assert.fail(`no llegó: ${que}`); };
+      const da = async (s, t) => pulsa((await hasta(() => ve(s, t), `${s} ${t ?? ''}`)).c);
+      await js(() => { document.querySelector('#area').focus(); });
+      await hasta(async () => (await ve('.chapa'))?.t === '3', 'la chapa roja');
+      await da('.chapa');
+      for (const n of ['2', '1', '']) { await da('.fila .bien'); await hasta(async () => (await ve('.chapa'))?.t === n, `la cuenta «${n}»`); }
+      assert.match((await ve('.chapa')).k, /sin/);
+      assert.equal(await js(() => document.querySelector('#area').value), BIEN);
+      await js(() => { const a = document.querySelector('#area'); const i = a.value.indexOf('hermano') + 2; a.setSelectionRange(i, i); });
+      await hasta(async () => /hermano/.test((await ve('.sentidos'))?.t ?? ''), 'el renglón');
+      assert.equal(await ve('.sentidos .propuestas'), null);
+      await da('.sentidos .titulo');
+      await hasta(() => ve('.sentidos .propuestas'), 'los sinónimos');
+      const f = await orden('browsingContext.captureScreenshot', { context });
+      writeFileSync(fileURLToPath(new URL('../capturas/firefox-chapa.png', import.meta.url)), Buffer.from(f.data, 'base64'));
+      await da('.sentidos button', 'monje');
+      await hasta(async () => (await js(() => document.querySelector('#area').value)) === BIEN.replace('hermano', 'monje'), 'el cambio');
+      console.log('  bien  la chapa y los sinónimos');
+    } catch (e) {
+      mal++;
+      console.log(`  MAL   la chapa: ${e.message.split('\n').slice(0, 8).join(' / ')}`);
+    }
+  }
   // Los dos modelos pequeños, cada uno con su lengua.
   if (!process.argv[2] || 'modelos'.includes(process.argv[2])) {
     try {

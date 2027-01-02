@@ -158,9 +158,21 @@ button:focus-visible {
 .propuestas button:hover {
   background: var(--roce);
 }
-/* La primera, la que casi siempre es, ocupa toda la fila. */
-.propuestas button:first-child {
+/* La primera, la que casi siempre es, ocupa toda la fila, con el botón de los sinónimos al final. */
+.primera {
+  display: flex;
   flex-basis: 100%;
+}
+.propuestas .primera .ver {
+  flex: none;
+  color: var(--suave);
+  font: 12.5px/1.3 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+.propuestas .primera .ver:hover {
+  color: var(--hoja);
+}
+.propuestas .primera button:first-child {
+  flex: 1;
   min-height: 34px;
   color: var(--hoja);
   font-size: 18px;
@@ -295,7 +307,9 @@ button:focus-visible {
   padding: 0;
 }
 .panel .propuestas button:first-child {
-  flex-basis: auto;
+  min-height: 34px;
+  color: var(--hoja);
+  font-size: 18px;
 }
 .panel .propuestas button.ignora {
   margin-left: auto;
@@ -304,6 +318,197 @@ button:focus-visible {
 }
 .panel .propuestas button.ignora:hover {
   color: var(--hoja);
+}
+/* La chapa de la esquina del texto. */
+.chapa {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 999px;
+  color: #fff;
+  font: 700 12px/1 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.chapa.con {
+  --luz: rgb(255 77 66);
+  background: radial-gradient(circle at 50% 30%, #d9352f, #b8211d);
+}
+.chapa.sin {
+  --luz: rgb(52 211 120);
+  background: radial-gradient(circle at 50% 30%, #16894f, #0b6b3c);
+}
+/* El resplandor va aparte: así solo se anima su opacidad, que no cuesta. */
+.chapa::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 4px 1px var(--luz), 0 0 12px 2px var(--luz);
+  opacity: 0.6;
+  animation: destello 1.1s ease-in-out 2;
+}
+.chapa:hover::before,
+.chapa[aria-expanded="true"]::before {
+  opacity: 1;
+}
+.chapa.sin span {
+  box-sizing: border-box;
+  width: 6px;
+  height: 11px;
+  margin-top: -3px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.chapa:focus-visible {
+  outline-offset: 2px;
+}
+@keyframes destello {
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapa::before {
+    animation: none;
+  }
+}
+/* Lo que abre: las correcciones, los sinónimos y, al pie, lo demás. */
+.ventanita {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  overflow: hidden;
+}
+.ventanita .cabeza {
+  grid-template-columns: 1fr 16px;
+  align-items: center;
+  padding: 10px 14px 8px;
+}
+.ventanita .pie {
+  padding: 2px 4px;
+}
+.cuantos,
+.titulo {
+  margin: 0;
+}
+.cuantos {
+  font-weight: 600;
+}
+.rueda {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.avisos:not(:empty) {
+  /* Con poco sitio, la lista cede para que asomen los sinónimos. */
+  max-height: calc(var(--alto, 440px) * 0.4);
+  padding-bottom: 6px;
+  overflow-y: auto;
+}
+.fila {
+  display: flex;
+  align-items: baseline;
+  padding: 0 4px;
+  font: 16px/1.3 Palatino, "Palatino Linotype", "Book Antiqua", P052, "TeX Gyre Pagella", Georgia, serif;
+}
+.fila button {
+  min-height: 32px;
+  padding: 4px 10px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.fila button:hover,
+.sentidos button:hover {
+  background: var(--roce);
+}
+.fila .bien {
+  flex: 1;
+  color: var(--hoja);
+}
+.mal span {
+  padding-bottom: 3px;
+  background-position: left bottom;
+  background-repeat: repeat-x;
+}
+.mal .grafia {
+  background-image: linear-gradient(45deg, transparent 62%, var(--grafia) 74%, transparent 88%), linear-gradient(135deg, transparent 6%, var(--grafia) 18%, transparent 30%), linear-gradient(135deg, transparent 44%, var(--grafia) 58%, transparent 72%), linear-gradient(45deg, transparent 22%, var(--grafia) 36%, transparent 50%);
+  background-size: 6px 3px;
+}
+.mal .frase {
+  background-image: linear-gradient(var(--frase), var(--frase));
+  background-size: 100% 2px;
+}
+.mal .signo {
+  background-image: radial-gradient(circle at 1.5px 1.5px, var(--signo) 1.4px, transparent 1.6px);
+  background-size: 5px 3px;
+}
+.sentidos {
+  border-top: 1px solid var(--raya);
+}
+.suelta .sentidos {
+  border-top: 0;
+}
+.sentidos:empty {
+  display: none;
+}
+button.titulo {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  text-align: left;
+}
+/* La punta que dice si está abierto. */
+button.titulo::after {
+  content: "";
+  float: right;
+  width: 6px;
+  height: 6px;
+  margin: 4px 3px 0 8px;
+  border: solid currentcolor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+button.titulo[aria-expanded="true"]::after {
+  margin-top: 8px;
+  transform: rotate(-135deg);
+}
+.sentidos .titulo {
+  padding: 9px 14px 3px;
+  color: var(--suave);
+  font-size: 13px;
+}
+.sentidos button.titulo {
+  padding-bottom: 8px;
+}
+.sentidos .mensaje {
+  padding: 9px 14px;
+  font-size: 13px;
+}
+.sentidos .titulo + .mensaje {
+  padding-top: 0;
+}
+.ventanita .sentidos .propuestas {
+  padding: 2px 4px 4px;
+}
+.sentidos .propuestas + .propuestas {
+  border-top: 1px solid var(--raya);
+}
+.ventanita .sentidos .propuestas button {
+  min-height: 28px;
+  padding: 2px 10px;
+  color: inherit;
+  font-size: 16px;
+}
+@media (pointer: coarse) {
+  .fila button,
+  .ventanita .sentidos .propuestas button {
+    min-height: 38px;
+  }
 }
 @media (max-width: 720px) {
   .panel {

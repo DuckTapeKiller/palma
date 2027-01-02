@@ -232,3 +232,48 @@ test('los modelos que descarga Obsidian son los de esta carpeta', async () => {
     assert.match(G.MODELOS[l].url, new RegExp(`^https://raw\\.githubusercontent\\.com/DuckTapeKiller/palma-obsidian/main/modelos/palma-modelo-${l}-1\\.bin$`));
   }
 });
+
+const S = await trae('sinonimos.ts');
+test('la palabra del cursor o la seleccionada', () => {
+  const t = 'Una canción, y «otra».';
+  const en = (a, b = a) => { const w = S.palabraEn(t, a, b); return w && t.slice(w.ini, w.fin); };
+  assert.equal(en(6), 'canción');
+  assert.equal(en(4), 'canción');
+  assert.equal(en(11), 'canción');
+  assert.equal(en(12), null);
+  assert.equal(en(3, 12), 'canción');
+  assert.equal(en(0, 11), null);
+  assert.equal(en(t.length), null);
+  assert.equal(S.palabraEn('', 0, 0), null);
+});
+
+test('los sinónimos se buscan cerca y vuelven a su sitio del texto', async () => {
+  const delante = `${'Una línea cualquiera.\n'.repeat(200)}`;
+  const texto = `${delante}Me gusta esta cancion triste.${'\nOtra línea.'.repeat(200)}`;
+  const pedidos = [];
+  const busca = async (t, sitio) => {
+    pedidos.push(t);
+    const escrito = /^[\p{L}]+/u.exec(t.slice(sitio))[0];
+    return escrito === 'canción' ? { ini: sitio, fin: sitio + 7, escrito, idioma: 'es', grupos: [[{ ini: sitio, fin: sitio + 7, texto: 'melodía' }, { ini: sitio - 5, fin: sitio + 7, texto: 'este cantar' }]] } : null;
+  };
+  const a = { ...aviso(texto.indexOf('cancion'), 'cancion'), propuestas: ['canción'] };
+  assert.equal(await S.sentidosEn(busca, texto, a.ini), null);
+  const s = await S.sentidosDe(busca, texto, a);
+  assert.ok(pedidos.every((t) => t.length < 2000));
+  const pon = (o) => `${texto.slice(0, o.ini)}${o.pone}${texto.slice(o.fin)}`;
+  assert.equal(s.titulo, 'canción');
+  assert.equal(pon(s.grupos[0][0]), texto.replace('cancion', 'melodía'));
+  assert.equal(pon(s.grupos[0][1]), texto.replace('esta cancion', 'este cantar'));
+  // Una sola línea enorme no se manda entera.
+  pedidos.length = 0;
+  await S.sentidosEn(busca, 'palabra '.repeat(50000), 200000);
+  assert.ok(pedidos[0].length < 10000);
+});
+
+test('el botón se oculta y vuelve por dominios', async () => {
+  await A.botonEn('a.es', false);
+  await A.botonEn('a.es', false);
+  assert.deepEqual((await A.lee()).sinBoton, ['a.es']);
+  await A.botonEn('a.es', true);
+  assert.deepEqual((await A.lee()).sinBoton, []);
+});

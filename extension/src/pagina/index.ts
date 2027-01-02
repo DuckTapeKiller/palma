@@ -31,6 +31,8 @@ async function ajusta(): Promise<void> {
   }
   v ??= new Vigila(document, pide);
   v.ponIgnorados(a.ignorados);
+  const d = a.boton ? await dominio() : '';
+  v.ponChapa(a.boton && !a.sinBoton.includes(d), idioma(a), () => pide({ tipo: 'sin-boton', dominio: d }));
 }
 
 ext.storage.onChanged.addListener((c, area) => {
@@ -45,6 +47,10 @@ ext.runtime.onMessage.addListener((o: OrdenAPagina, _quien, responde: (r: boolea
   if (!v?.hay()) return undefined;
   if (o.tipo === 'quien-tiene') {
     responde(FICHA);
+    return undefined;
+  }
+  if (o.tipo === 'sinonimos') {
+    v.sinonimosAqui();
     return undefined;
   }
   if ((o.ficha ?? FICHA) !== FICHA) return undefined;

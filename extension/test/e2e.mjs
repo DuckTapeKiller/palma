@@ -1,4 +1,4 @@
-// Palma en un Chrome de verdad: node build.mjs --pruebas && node test/e2e.mjs [parte de un nombre]
+// Palma en un Chrome de verdad: node build.mjs --pruebas && node test/e2e.mjs [parte de un nombre]. Con PARTE=0/3, 1/3 y 2/3 se reparten en tres a la vez.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,6 +16,8 @@ const nav = await chromium.launchPersistentContext(perfil, { executablePath: chr
 const fondo = nav.serviceWorkers()[0] ?? (await nav.waitForEvent('serviceworker'));
 const id = fondo.url().split('/')[2];
 const solo = process.argv[2];
+const [parte, partes] = (process.env.PARTE ?? '0/1').split('/').map(Number);
+let van = 0;
 let bien = 0;
 const mal = [];
 
@@ -37,18 +39,18 @@ async function pulsa(p, i, marco = p) {
   await p.mouse.click(m.x + m.w / 2, m.y - 6);
   await hasta(() => tarjeta(marco), 'la tarjeta');
 }
-const tarjeta = (p) => p.evaluate(() => { const t = document.querySelector('palma-capa')?.shadowRoot.querySelector('.tarjeta'); return t && !t.hidden ? t.innerText : ''; });
+const tarjeta = (p) => p.evaluate(() => { const t = document.querySelector('palma-capa')?.shadowRoot.querySelector('.tarjeta:not(.ventanita)'); return t && !t.hidden ? t.innerText : ''; });
 /** Pulsa de verdad, con el ratón: Palma no atiende los clics fingidos. Sin texto, la primera propuesta. */
 async function boton(p, texto) {
   // Lo que se guarda no atiende un clic dado sin tiempo de leer.
   if (texto) await new Promise((r) => setTimeout(r, 400));
-  const c = await p.evaluate((t) => { const r = [...document.querySelector('palma-capa').shadowRoot.querySelectorAll('.tarjeta button')].find((b) => !t || b.textContent === t).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, texto);
+  const c = await p.evaluate((t) => { const r = [...document.querySelector('palma-capa').shadowRoot.querySelectorAll('.tarjeta:not(.ventanita) button')].find((b) => !t || b.textContent === t).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, texto);
   const m = p.frameElement ? await (await p.frameElement()).boundingBox() : { x: 0, y: 0 };
   await (p.page?.() ?? p).mouse.click(c[0] + m.x, c[1] + m.y);
 }
 
 async function prueba(nombre, ruta, f) {
-  if (solo && !nombre.includes(solo)) return;
+  if ((solo && !nombre.includes(solo)) || van++ % partes !== parte) return;
   await fondo.evaluate(async () => { await chrome.storage.local.clear(); await chrome.storage.local.set({ interfaz: 'es' }); });
   const p = await nav.newPage();
   const errores = [];
@@ -459,7 +461,8 @@ await prueba('las dos lenguas en un mismo campo', '/campos', async (p) => {
   await cuantas(p, 3);
   await pulsa(p, 1);
   // La tarjeta de un error inglés está entera en inglés, aunque los menús estén en español.
-  assert.equal((await tarjeta(p)).replace(/\s*\n\s*/g, '|'), 'Spelling|“recieved” is not in the British English dictionary.|received|receive|relieved|Add to dictionary|Ignore|Turn off this rule');
+  await hasta(async () => /Synonyms/.test(await tarjeta(p)), 'el botón de los sinónimos');
+  assert.equal((await tarjeta(p)).replace(/\s*\n\s*/g, '|'), 'Spelling|“recieved” is not in the British English dictionary.|received|Synonyms|receive|relieved|Add to dictionary|Ignore|Turn off this rule');
   await p.screenshot({ path: join(fotos, 'ingles.png'), clip: { x: 0, y: 0, width: 640, height: 330 } });
   await boton(p, 'received');
   await cuantas(p, 2);
@@ -762,6 +765,243 @@ await prueba('a fondo, en una ventana estrecha y con un texto largo', '/campos',
   const c = await p.evaluate(() => { const r = document.querySelector('palma-capa').shadowRoot.querySelector('.panel').getBoundingClientRect(); return r.top; });
   assert.ok(m.y > 0 && m.y < c, `la palabra queda a la vista: ${m.y}, el panel empieza en ${c}`);
   await p.screenshot({ path: join(fotos, 'panel-estrecho.png') });
+});
+
+// ─── la chapa de la esquina y los sinónimos ───
+
+const caja = (p, s) => p.evaluate((q) => { const e = document.querySelector('palma-capa')?.shadowRoot.querySelector(q); if (!e || e.hidden || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, t: e.innerText, c: e.className }; }, s);
+const chapa = (p) => caja(p, '.chapa');
+/** «4» si está roja, «bien» si está verde, «» si no está. */
+const luz = async (p) => { const c = await chapa(p); return !c ? '' : c.c.includes('sin') ? 'bien' : c.t; };
+const esLuz = (p, que) => hasta(async () => (await luz(p)) === que, `la chapa «${que}»`).catch(async () => assert.equal(await luz(p), que));
+async function da(p, s, texto) {
+  const r = await hasta(() => p.evaluate(([q, t]) => { const e = [...document.querySelector('palma-capa').shadowRoot.querySelectorAll(q)].find((b) => b.getClientRects().length && (!t || b.textContent === t)); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const c = e.getBoundingClientRect(); return { x: c.x + c.width / 2, y: c.y + c.height / 2 }; }, [s, texto]), `${s} ${texto ?? ''}`);
+  await p.mouse.click(r.x, r.y);
+}
+const ponCursor = (p, s, palabra) => p.evaluate(([q, w]) => {
+  const e = document.querySelector(q);
+  if ('value' in e) { const i = e.value.indexOf(w) + 2; e.setSelectionRange(i, i); return; }
+  const r = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+  while (r.nextNode()) { const i = r.currentNode.data.indexOf(w); if (i >= 0) { getSelection().collapse(r.currentNode, i + 2); return; } }
+}, [s, palabra]);
+const sentidos = async (p) => (await caja(p, '.ventanita .sentidos'))?.t ?? '';
+
+await prueba('la chapa: roja con la cuenta, corrige desde la lista y acaba verde', '/campos', async (p) => {
+  await p.focus('#area');
+  await esLuz(p, '3');
+  const [c, a] = [await chapa(p), await p.locator('#area').boundingBox()];
+  assert.ok(c.x > a.x + a.width - 60 && c.x + c.w < a.x + a.width && c.y > a.y + a.height - 40 && c.y + c.h < a.y + a.height, JSON.stringify({ c, a }));
+  await da(p, '.chapa');
+  assert.match((await caja(p, '.ventanita')).t, /3 avisos/);
+  for (const n of ['2', '1', 'bien']) {
+    await da(p, '.fila .bien');
+    await esLuz(p, n);
+    assert.ok(await caja(p, '.ventanita'), 'sigue abierta');
+  }
+  assert.equal(await p.inputValue('#area'), BIEN);
+  assert.match((await caja(p, '.ventanita')).t, /No hay nada que corregir/);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'area');
+  await da(p, '.chapa');
+  assert.equal(await caja(p, '.ventanita'), null);
+  // Sin foco no hay chapa.
+  await p.focus('#busca');
+  await esLuz(p, '');
+});
+
+await prueba('la chapa: lo escrito lleva a su tarjeta', '/campos', async (p) => {
+  await p.focus('#area');
+  await esLuz(p, '3');
+  await da(p, '.chapa');
+  await da(p, '.fila .mal', 'estacion');
+  await hasta(async () => /estación/.test(await tarjeta(p)), 'la tarjeta de «estacion»');
+  assert.equal(await caja(p, '.ventanita'), null);
+  // Con el texto vacío no dice que esté bien.
+  await p.fill('#area', '');
+  await esLuz(p, '');
+});
+
+await prueba('los sinónimos de la palabra del cursor, en las dos lenguas', '/campos', async (p) => {
+  await p.fill('#area', 'Ayer compré una casa bonita en el pueblo. She walked quickly to the old house and closed the door.');
+  await esLuz(p, 'bien');
+  await ponCursor(p, '#area', 'bonita');
+  await da(p, '.chapa');
+  // Al principio, solo un renglón: se abren si se piden.
+  await hasta(async () => /Sinónimos de «bonita»/.test(await sentidos(p)), 'el renglón');
+  assert.equal((await sentidos(p)).trim(), 'Sinónimos de «bonita»');
+  await da(p, '.sentidos .titulo');
+  await hasta(async () => /Sinónimos de «bonita»[\s\S]*hermosa/.test(await sentidos(p)), 'los de «bonita», en femenino');
+  // Otra palabra, sin cerrar: se pulsa en el texto.
+  await ponCursor(p, '#area', 'walked');
+  await hasta(async () => /«walked»[\s\S]*strolled/.test(await sentidos(p)), 'los de «walked», en pasado');
+  await p.screenshot({ path: join(fotos, 'sinonimos.png') });
+  await da(p, '.sentidos button', 'strolled');
+  await hasta(async () => (await p.inputValue('#area')).includes('She strolled quickly'), 'el cambio');
+  await hasta(async () => (await caja(p, '.ventanita')) === null, 'que se cierre');
+  await p.keyboard.press('Meta+z');
+  assert.match(await p.inputValue('#area'), /She walked quickly/);
+  // Si está mal escrita, los de la buena, y elegir uno corrige.
+  await p.fill('#area', 'Me gusta esta cancion tan triste.');
+  await esLuz(p, '1');
+  await ponCursor(p, '#area', 'cancion');
+  await da(p, '.chapa');
+  await da(p, '.sentidos .titulo', 'Sinónimos de «canción»');
+  await da(p, '.sentidos button', 'melodía');
+  await hasta(async () => (await p.inputValue('#area')) === 'Me gusta esta melodía tan triste.', 'melodía');
+  await hasta(async () => (await caja(p, '.ventanita')) === null, 'que se cierre');
+  // Sin palabra, o con una que no los tiene, no sale el renglón.
+  await p.fill('#area', 'Vivo en una casa de Zaragoza. ');
+  await esLuz(p, 'bien');
+  await p.evaluate(() => { const a = document.querySelector('#area'); a.setSelectionRange(a.value.length, a.value.length); });
+  await da(p, '.chapa');
+  await p.waitForTimeout(500);
+  assert.equal(await caja(p, '.sentidos'), null);
+  await ponCursor(p, '#area', 'Zaragoza');
+  await p.waitForTimeout(700);
+  assert.equal(await caja(p, '.sentidos'), null);
+  // Ya abiertos, sí se dice por qué no hay; y se pliegan.
+  await ponCursor(p, '#area', 'casa');
+  await da(p, '.sentidos .titulo', 'Sinónimos de «casa»');
+  await hasta(async () => await caja(p, '.sentidos .propuestas'), 'los de «casa»');
+  await ponCursor(p, '#area', 'Zaragoza');
+  await hasta(async () => /no conoce sinónimos/.test(await sentidos(p)), 'que no hay');
+  await ponCursor(p, '#area', 'casa');
+  await hasta(async () => await caja(p, '.sentidos .propuestas'), 'los de «casa», otra vez');
+  await da(p, '.sentidos .titulo');
+  await hasta(async () => !(await caja(p, '.sentidos .propuestas')), 'plegados');
+});
+
+await prueba('los sinónimos desde la tarjeta y con el botón derecho', '/campos', async (p) => {
+  await p.fill('#area', 'Me gusta esta cancion tan triste.');
+  await cuantas(p, 1);
+  await pulsa(p, 0);
+  await da(p, '.tarjeta .ver', 'Sinónimos');
+  await hasta(async () => /Sinónimos de «canción»/.test(await sentidos(p)), 'los de «canción»');
+  assert.equal(await tarjeta(p), '');
+  await da(p, '.sentidos button', 'melodía');
+  await hasta(async () => (await p.inputValue('#area')) === 'Me gusta esta melodía tan triste.', 'melodía');
+  // El menú del navegador no se puede pulsar desde aquí: se pulsa el botón derecho y se da la orden que daría el menú.
+  await p.keyboard.press('End');
+  const a = await p.locator('#area').boundingBox();
+  await p.mouse.click(a.x + 30, a.y + 22, { button: 'right' });
+  await fondo.evaluate(async () => { const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); await chrome.contextMenus.onClicked.dispatch({ menuItemId: 'sinonimos', frameId: 0 }, t); });
+  await hasta(async () => /Sinónimos de «(Me|gusta)»/.test(await sentidos(p)), 'los de la palabra pulsada');
+  await p.keyboard.press('Escape');
+  assert.equal(await caja(p, '.ventanita'), null);
+  assert.equal(await fondo.evaluate(() => new Promise((r) => { chrome.contextMenus.update('sinonimos', {}, () => r(chrome.runtime.lastError?.message ?? 'está')); })), 'está');
+});
+
+await prueba('la chapa no estorba a la tarjeta que le cae encima', '/campos', async (p) => {
+  await p.evaluate(() => { const a = document.querySelector('#area'); a.style.width = '230px'; a.value = 'Hay un arbol'; a.focus(); });
+  await cuantas(p, 1);
+  await pulsa(p, 0);
+  const [c, t] = [await chapa(p), await caja(p, '.tarjeta:not(.ventanita)')];
+  assert.ok(c.y + c.h + 14 > t.y && c.x + c.w > t.x, JSON.stringify({ c, t }));
+  await boton(p, 'Añadir al diccionario');
+  await esLuz(p, 'bien');
+});
+
+await prueba('la chapa no tapa los botones de la página ni cierra su ventana', '/chat', async (p) => {
+  await p.focus('#chat');
+  await esLuz(p, '2');
+  const [c, b] = [await chapa(p), await p.locator('#envia').boundingBox()];
+  assert.ok(c.x + c.w <= b.x || c.y + c.h <= b.y, JSON.stringify({ c, b }));
+  for (const m of await marcas(p)) assert.ok(c.x >= m.x + m.w || c.x + c.w <= m.x, 'tapa un subrayado');
+  await p.screenshot({ path: join(fotos, 'chapa-chat.png') });
+  await p.click('#envia');
+  assert.equal(await p.evaluate(() => window.enviados), 1);
+  await p.focus('#chat');
+  await da(p, '.chapa');
+  await da(p, '.fila .bien');
+  await esLuz(p, '1');
+  assert.ok(await p.isVisible('#ventana'));
+  assert.ok(await caja(p, '.ventanita'));
+});
+
+await prueba('la chapa se oculta en una página y vuelve desde los ajustes', '/campos', async (p) => {
+  await p.focus('#area');
+  await esLuz(p, '3');
+  await da(p, '.chapa');
+  await da(p, '.ventanita .pie button', 'Ocultar en esta página');
+  await esLuz(p, '');
+  await cuantas(p, 3);
+  assert.deepEqual(await fondo.evaluate(async () => (await chrome.storage.local.get('sinBoton')).sinBoton), ['127.0.0.1']);
+  const q = await nav.newPage();
+  await q.goto(`chrome-extension://${id}/ajustes.html`);
+  await q.click('#sin-boton button');
+  await hasta(() => q.isHidden('#caja-sin-boton'), 'la lista vacía');
+  await q.close();
+  await p.bringToFront();
+  await esLuz(p, '3');
+  await fondo.evaluate(() => chrome.storage.local.set({ boton: false }));
+  await esLuz(p, '');
+});
+
+await prueba('la chapa: teclado, diálogo y clics fingidos', '/campos', async (p) => {
+  await p.fill('#area', 'Ayer compré una casa bonita.');
+  await esLuz(p, 'bien');
+  await p.evaluate(() => { document.querySelector('palma-capa').shadowRoot.querySelector('.chapa').click(); });
+  assert.equal(await caja(p, '.ventanita'), null);
+  await ponCursor(p, '#area', 'bonita');
+  await p.keyboard.press('Control+.');
+  await hasta(async () => /«bonita»/.test(await sentidos(p)), 'con el teclado');
+  await p.keyboard.press('Escape');
+  assert.equal(await caja(p, '.ventanita'), null);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'area');
+  await p.evaluate(() => { document.querySelector('#dialogo').showModal(); document.querySelector('#en-dialogo').focus(); });
+  await esLuz(p, '1');
+  await da(p, '.chapa');
+  // Al abrir los sinónimos, la ventanita crece pero no se mueve de donde se iba a pulsar.
+  const y = (await caja(p, '.ventanita')).y;
+  await da(p, '.fila .bien');
+  await esLuz(p, 'bien');
+  assert.equal(await p.inputValue('#en-dialogo'), 'Una canción.');
+  await ponCursor(p, '#en-dialogo', 'canción');
+  await da(p, '.sentidos .titulo');
+  await hasta(async () => await caja(p, '.sentidos .propuestas'), 'los sinónimos');
+  assert.equal((await caja(p, '.ventanita')).y, y);
+});
+
+await prueba('la ventanita de la chapa cabe siempre en la ventana', '/campos', async (p) => {
+  for (const [width, height] of [[360, 640], [900, 300], [500, 420]]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => { document.querySelector('#simple').textContent = 'Ayer compré una casa bonita y manana ire a la estacion.'; });
+    await p.focus('#simple');
+    await p.evaluate(() => { document.querySelector('#simple').scrollIntoView({ block: 'center' }); });
+    await ponCursor(p, '#simple', 'bonita');
+    await p.waitForTimeout(500);
+    await esLuz(p, '3');
+    await da(p, '.chapa');
+    // Encima de la chapa, el renglón la empuja al llegar: un clic en ese instante no cuenta.
+    await hasta(async () => await caja(p, '.sentidos .titulo'), 'el renglón');
+    await p.screenshot({ path: join(fotos, `chapa-${width}-plegada.png`) });
+    await p.waitForTimeout(350);
+    await da(p, '.sentidos .titulo');
+    await hasta(async () => await caja(p, '.sentidos .propuestas'), 'los sinónimos');
+    const c = await caja(p, '.ventanita');
+    assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= width && c.y + c.h <= height, JSON.stringify({ width, height, c }));
+    await p.screenshot({ path: join(fotos, `chapa-${width}.png`) });
+    await p.keyboard.press('Escape');
+  }
+});
+
+await prueba('los sinónimos en cada editor', '/editores', async (p) => {
+  await p.evaluate(() => window.listo);
+  const malos = [];
+  for (const s of ['#prosemirror .ProseMirror', '#lexical', '#quill .ql-editor', '#slate [contenteditable]', '#react textarea', '#ckeditor .ck-editor__editable, .ck-editor__editable']) {
+    try {
+      const e = p.locator(s).first();
+      await e.scrollIntoViewIfNeeded();
+      await e.focus();
+      await hasta(async () => (await luz(p)) === '3', `la chapa de ${s}`);
+      await ponCursor(p, s, 'hermano');
+      await p.waitForTimeout(250);
+      await da(p, '.chapa');
+      await da(p, '.sentidos .titulo', 'Sinónimos de «hermano»');
+      await da(p, '.sentidos button', 'religioso');
+      await hasta(async () => (await e.evaluate((x) => x.value ?? x.textContent)).includes('con mi religioso.'), 'el cambio');
+    } catch (e) { malos.push(`${s}: ${e.message.split('\n')[0]}`); }
+  }
+  assert.deepEqual(malos, []);
 });
 
 await prueba('el menú', `chrome-extension://${id}/menu.html`, async (p) => {

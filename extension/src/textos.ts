@@ -98,6 +98,12 @@ const ES = {
   sinonimos: 'Sinónimos',
   sinSinonimos: 'Palma no conoce sinónimos de esta palabra.',
   sinPalabraAqui: 'Pon el cursor en una palabra.',
+  ponCursor: 'Pon el cursor en una palabra para ver sus sinónimos.',
+  // El botón de la esquina del texto
+  ocultaBoton: 'Ocultar en esta página',
+  boton: 'Botón en la esquina del texto',
+  botonAyuda: 'Rojo con el número de avisos, verde si no hay ninguno. Al pulsarlo salen las correcciones y los sinónimos.',
+  sinBoton: 'Páginas sin el botón',
   todasComillas: 'Cambiar todas las comillas',
   todosDialogos: 'Corregir todos los diálogos',
   mas: 'Más',
@@ -201,6 +207,11 @@ const EN: Record<Clave, string> = {
   sinonimos: 'Synonyms',
   sinSinonimos: 'Palma knows no synonyms for this word.',
   sinPalabraAqui: 'Put the cursor on a word.',
+  ponCursor: 'Put the cursor on a word to see its synonyms.',
+  ocultaBoton: 'Hide on this page',
+  boton: 'Button in the corner of the text',
+  botonAyuda: 'Red with the number of corrections, green when there are none. Press it for the corrections and the synonyms.',
+  sinBoton: 'Pages without the button',
   todasComillas: 'Change all quotation marks',
   todosDialogos: 'Correct all the dialogue',
   mas: 'More',
@@ -322,6 +333,7 @@ export const cuantosAvisos = (i: Idioma, n: number): string => {
   if (i === 'en') return n === 1 ? '1 correction' : `${n} corrections`;
   return n === 1 ? '1 aviso' : `${n} avisos`;
 };
+export const sinonimosDe = (i: Idioma, x: string): string => (i === 'en' ? `Synonyms of “${x}”` : `Sinónimos de «${x}»`);
 /** Lo que dice el panel arriba: cuántos hay y cuántos son dudosos. */
 export const resumen = (i: Idioma, seguros: number, posibles: number): string => {
   if (posibles === 0) return cuantosAvisos(i, seguros);

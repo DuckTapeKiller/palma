@@ -64,13 +64,17 @@ You can choose:
 
 All the checking happens on your computer. Palma has no server and no accounts, and it works offline. It stores your settings, the words you add and the corrections you ignore, and it never reads password fields. The browser extension carries everything it needs. The Obsidian plugin can download the two small models from GitHub, once, if you press the button that offers them; your text is never sent.
 
+### In the browser
+
+A small light sits in the corner of the text you are writing: red with the number of corrections, green when there is nothing to correct. Click it for the list of corrections. Under the list, one line opens the synonyms of the word at the cursor, if it has any, grouped by meaning and already in the form the sentence needs. Synonyms are also on the card of a correction and in the right-click menu. You can hide the light on one site or everywhere.
+
 ### In Obsidian
 
 The card takes its colours and fonts from your theme.
 
 <img src="imagenes/obsidian.png" alt="The same card in four Obsidian themes: the default one, Brutalist, Aubade and Blade Runner">
 
-The plugin also gives synonyms, in Spanish and in English. Right-click a word and choose **Synonyms**, and Palma lists them by meaning, already in the form the sentence needs. The browser extension does not have them yet.
+The plugin also gives synonyms, in Spanish and in English. Right-click a word and choose **Synonyms**, and Palma lists them by meaning, already in the form the sentence needs.
 
 <img src="imagenes/synonyms.png" alt="The synonyms of the Spanish word canción and of the English word walked, grouped by meaning">
 

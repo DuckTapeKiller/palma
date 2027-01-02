@@ -84,7 +84,7 @@ LanguageTool 6.6 (LGPL 2.1 o posterior) — https://github.com/languagetool-org/
   english-pos-dict 0.6 (LGPL 2.1), de Jaume Ortolà. Una parte de esas reglas, pasadas a otro formato, sus dos diccionarios sin cambios y
   56 reglas de Palma forman languagetool-en.dat, con la misma licencia. Cómo está hecho, en datos/languagetool-en/LEEME.md.
 
-SINÓNIMOS (datos/sinonimos.txt y datos/sinonimos-en.txt; en el plugin de Obsidian, dentro de main.js)
+SINÓNIMOS (datos/sinonimos.txt y datos/sinonimos-en.txt; en la extensión, dentro de motor/; en el plugin de Obsidian, dentro de main.js)
 
 Tesauro español de RLA-ES, el de LibreOffice (LGPL 2.1) — https://github.com/sbosio/rla-es
   OpenThesaurus-es, de Marcelo Garrone y quienes colaboraron en él. Limpio, con erratas corregidas y con grupos añadidos para Palma. El

@@ -68,11 +68,15 @@ export type Peticion =
   | { tipo: 'revisa'; texto: string; markdown: boolean; fondo?: boolean }
   /** Que el modelo pequeño lea otro rato. */
   | { tipo: 'lee'; texto: string; markdown: boolean }
+  /** Los sinónimos de la palabra que hay en ese sitio del texto. */
+  | { tipo: 'sinonimos'; texto: string; markdown: boolean; sitio: number }
   | { tipo: 'reglas' }
   | { tipo: 'aprende'; palabra: string }
   | { tipo: 'apaga'; reglas: string[] }
   | { tipo: 'ignora'; clave: string }
   | { tipo: 'dominio' }
+  /** Que en las páginas de ese dominio no salga el botón de la esquina. */
+  | { tipo: 'sin-boton'; dominio: string }
   | { tipo: 'cuenta'; cuantos: number }
   /** De la ventanita: que se abra el panel en la página de esa pestaña. */
   | { tipo: 'a-fondo'; tab: number }
@@ -83,4 +87,6 @@ export type OrdenAPagina =
   /** Contesta con su ficha el primero que tenga un texto. */
   | { tipo: 'quien-tiene' }
   /** A un marco, o al de esa ficha. Contesta si había un texto que revisar. */
-  | { tipo: 'abre-panel'; ficha?: string };
+  | { tipo: 'abre-panel'; ficha?: string }
+  /** Del menú del botón derecho: los sinónimos de la palabra pulsada. */
+  | { tipo: 'sinonimos' };

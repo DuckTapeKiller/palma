@@ -19,7 +19,7 @@ const comun = {
   icons: { 16: 'iconos/16.png', 32: 'iconos/32.png', 48: 'iconos/48.png', 128: 'iconos/128.png' },
   action: { default_popup: 'menu.html', default_title: 'Palma', default_icon: { 16: 'iconos/16.png', 32: 'iconos/32.png' } },
   options_ui: { page: 'ajustes.html', open_in_tab: true },
-  permissions: ['storage', 'activeTab'],
+  permissions: ['storage', 'activeTab', 'contextMenus'],
   content_scripts: [{ matches: ['http://*/*', 'https://*/*'], all_frames: true, match_about_blank: true, match_origin_as_fallback: true, js: ['pagina.js'], run_at: 'document_idle' }],
   // El motor es WebAssembly y va dentro de la extensión.
   content_security_policy: { extension_pages: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'" },
@@ -61,11 +61,12 @@ for (const [nombre, manifiesto] of Object.entries(manifiestos)) {
   });
   for (const f of ['menu.html', 'ajustes.html', 'estilo.css']) cpSync(join(aqui, 'src/paginas', f), join(a, f));
   cpSync(join(aqui, 'iconos'), join(a, 'iconos'), { recursive: true });
-  for (const f of ['palma.dat', 'languagetool.dat', 'languagetool-en.dat', 'palma_wasm_bg.wasm', 'palma_modelo_bg.wasm', 'palma_ingles_bg.wasm']) cpSync(join(aqui, '../motor', f), join(a, 'motor', f));
+  for (const f of ['palma.dat', 'languagetool.dat', 'languagetool-en.dat', 'palma_wasm_bg.wasm', 'palma_modelo_bg.wasm', 'palma_ingles_bg.wasm', 'sinonimos.txt', 'sinonimos-en.txt']) cpSync(join(aqui, '../motor', f), join(a, 'motor', f));
   for (const l of ['es', 'en']) cpSync(join(aqui, `../datos/palma-modelo-${l}-1.bin`), join(a, `motor/palma-modelo-${l}.bin`));
   for (const f of ['LICENSE', 'NOTICE']) cpSync(join(aqui, '..', f), join(a, f));
   cpSync(join(aqui, '../terceros/harper/LICENSE'), join(a, 'LICENSE-Harper.txt'));
   cpSync(join(aqui, '../datos/languagetool/COPYING.txt'), join(a, 'LICENSE-LanguageTool.txt'));
+  cpSync(join(aqui, '../datos/sinonimos-en/LICENSE-WordNet.md'), join(a, 'LICENSE-WordNet.md'));
   for (const [i, m] of Object.entries(NOMBRES)) {
     mkdirSync(join(a, '_locales', i), { recursive: true });
     writeFileSync(join(a, '_locales', i, 'messages.json'), `${JSON.stringify(Object.fromEntries(Object.entries(m).map(([k, message]) => [k, { message }])), null, 2)}\n`);

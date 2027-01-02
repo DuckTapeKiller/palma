@@ -9,6 +9,9 @@ export interface Ajustes extends Lenguas {
   interfaz: Idioma | null;
   /** Dominios donde Palma calla. */
   sitios: string[];
+  /** Si sale el botón de la esquina del texto, y los dominios donde no. */
+  boton: boolean;
+  sinBoton: string[];
   /** Reglas cuyo estado ha cambiado la persona respecto al de fábrica. */
   reglas: Record<string, boolean>;
   /** Palabras añadidas al diccionario. */
@@ -20,7 +23,7 @@ export interface Ajustes extends Lenguas {
 /** Si cambia algo de esto, lo ya revisado no vale. */
 export const CAMBIAN_LOS_AVISOS: (keyof Ajustes)[] = ['reglas', 'palabras', 'es', 'en', 'dialecto', 'variedad', 'comillas'];
 
-export const DE_FABRICA: Ajustes = { encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', comillas: 'angulares', interfaz: null, sitios: [], reglas: {}, palabras: [], ignorados: [] };
+export const DE_FABRICA: Ajustes = { encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', comillas: 'angulares', interfaz: null, sitios: [], boton: true, sinBoton: [], reglas: {}, palabras: [], ignorados: [] };
 const TOPE_IGNORADOS = 2000;
 
 export async function lee(): Promise<Ajustes> {
@@ -57,3 +60,6 @@ export const ignora = (clave: string): Promise<void> => cambia((a) => ({ ignorad
 
 export const sitio = (dominio: string, encendido: boolean): Promise<void> =>
   cambia((a) => ({ sitios: encendido ? a.sitios.filter((s) => s !== dominio) : [...new Set([...a.sitios, dominio])].sort() }));
+
+export const botonEn = (dominio: string, sale: boolean): Promise<void> =>
+  cambia((a) => ({ sinBoton: sale ? a.sinBoton.filter((s) => s !== dominio) : [...new Set([...a.sinBoton, dominio])].sort() }));

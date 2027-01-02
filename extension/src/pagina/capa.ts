@@ -8,6 +8,8 @@ export interface Acciones {
   aprende: (a: Aviso) => Promise<void>;
   ignora: (a: Aviso) => Promise<void>;
   apaga: (a: Aviso) => Promise<void>;
+  /** Lo que enseña los sinónimos de la palabra buena, si los hay. */
+  sinonimos: (a: Aviso) => Promise<(() => void) | null>;
   cierra(devuelve: boolean): void;
 }
 
@@ -31,6 +33,21 @@ export function siLaTapan(el: Element, f: (tapado: boolean) => void): void {
   }, o).observe(el);
 }
 
+/** Las teclas dentro de una tarjeta: las flechas y el tabulador dan la vuelta a sus botones, y Escape la cierra. */
+export function conTeclas(caja: HTMLElement, raiz: ShadowRoot, cierra: () => void): void {
+  caja.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    const bs = [...caja.querySelectorAll('button')];
+    const i = bs.indexOf(raiz.activeElement as HTMLButtonElement);
+    const pasos: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Tab: e.shiftKey ? -1 : 1 };
+    const paso = pasos[e.key];
+    if (e.key !== 'Escape' && !paso) return;
+    e.preventDefault();
+    if (paso) bs[(i + paso + bs.length) % bs.length]?.focus();
+    else cierra();
+  });
+}
+
 /** Lo que Palma pinta encima de la página: los subrayados y la tarjeta. Vive en un árbol aparte, fuera del texto que se edita. */
 export class Capa {
   readonly huesped: HTMLElement;
@@ -40,6 +57,7 @@ export class Capa {
   private pintadas: { aviso: Aviso; x: number; y: number; w: number; h: number; elegida: boolean }[] = [];
   private abierto: Aviso | null = null;
   private firma = '';
+  private alCerrar: (() => void) | null = null;
   private desde = 0;
   /** Chrome dice que algo de la página cubre la tarjeta. Firefox no lo sabe decir. */
   private tapada = false;
@@ -71,6 +89,7 @@ export class Capa {
     this.tarjeta.addEventListener('mousedown', (e) => {
       e.preventDefault();
     });
+    conTeclas(this.tarjeta, this.raiz, () => this.alCerrar?.());
     this.raiz.append(this.marcas, this.tarjeta);
     siLaTapan(this.tarjeta, (si) => { this.tapada = si; });
   }
@@ -182,13 +201,19 @@ export class Capa {
     dice.append(clase, mensaje);
     cabeza.append(dice, dibujo);
     const props = el('div', 'propuestas', '');
-    for (const p of a.propuestas) {
+    const primera = el('div', 'primera', '');
+    props.append(primera);
+    // El botón sale cuando se sabe que hay sinónimos. Tiene ya su sitio: no mueve nada.
+    void ac.sinonimos(a).then((ve) => {
+      if (ve && this.abierto === a) primera.append(Object.assign(boton(di('sinonimos'), ve), { className: 'ver' }));
+    }).catch(() => undefined);
+    for (const [i, p] of a.propuestas.entries()) {
       const b = boton(p.trim() === '' ? di('espacio') : visible(p, idioma), () => {
         void ac.corrige(a, p).then((bien) => {
           if (!bien) this.nota(di('noCambia'));
         });
       });
-      props.append(b);
+      (i ? props : primera).append(b);
     }
     const pie = el('div', 'pie', '');
     const guarda = (f: (x: Aviso) => Promise<void>) => (): void => {
@@ -200,25 +225,7 @@ export class Capa {
       boton(di('apaga'), guarda(ac.apaga), true),
     );
     this.tarjeta.replaceChildren(cabeza, ...(a.propuestas.length ? [props] : []), pie);
-    this.tarjeta.onkeydown = (e) => {
-      e.stopPropagation();
-      const bs = [...this.tarjeta.querySelectorAll('button')];
-      const i = bs.indexOf(this.raiz.activeElement as HTMLButtonElement);
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        ac.cierra(true);
-      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        e.preventDefault();
-        bs[(i + 1) % bs.length]?.focus();
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        bs[(i - 1 + bs.length) % bs.length]?.focus();
-      } else if (e.key === 'Tab') {
-        // El foco da la vuelta dentro de la tarjeta.
-        e.preventDefault();
-        bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length]?.focus();
-      }
-    };
+    this.alCerrar = () => { ac.cierra(true); };
     this.tarjeta.hidden = false;
     this.desde = performance.now();
     this.situa();

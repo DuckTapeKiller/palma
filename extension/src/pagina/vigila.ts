@@ -1,9 +1,11 @@
 import { claveDe, iguales, pareja, recoloca, une } from '../edicion';
-import type { Aviso, Peticion } from '../tipos';
+import { palabraEn, sentidosDe, sentidosEn, type Busca, type Opcion, type Sentidos } from '../sinonimos';
+import type { Aviso, Peticion, Sinonimos } from '../tipos';
 import { ext } from '../ext';
 import { apuntaContrasenas, CampoEditable, CampoForma, editable, type Campo } from './campo';
 import type { Idioma } from '../textos';
 import { Capa, type Marca } from './capa';
+import { Chapa } from './chapa';
 import { Panel } from './panel';
 import type { Lectura } from '../modelo';
 
@@ -16,6 +18,8 @@ interface Estado {
   /** Si hay una petición sin contestar: hasta que vuelva no se manda otra. */
   espera: boolean;
   fallos: number;
+  /** Si lo que dicen los avisos es de verdad: se ha revisado alguna vez, y el texto no es demasiado largo. */
+  listo: boolean;
   tecla: number;
   reloj: number | undefined;
   mira: ResizeObserver;
@@ -77,6 +81,18 @@ export class Vigila {
   private readonly panel: Panel;
   /** Lo que enseña el panel: de qué campo es, con qué texto se revisó y qué se ha elegido. */
   private hondo: Hondo | null = null;
+  private readonly chapa: Chapa;
+  private conChapa = false;
+  private idioma: Idioma = 'es';
+  private oculta: (() => Promise<void>) | null = null;
+  /** La palabra de la que se enseñan los sinónimos, y el campo donde está. */
+  private palabra: { campo: Estado; ini: number; fin: number; escrito: string } | null = null;
+  private relojPalabra: number | undefined;
+  private vueltaPalabra = 0;
+  /** Palma está cambiando el texto: no es que la persona escriba. */
+  private mano = 0;
+  /** Dónde se pulsó el botón derecho: el menú del navegador no lo dice. */
+  private derecho: { campo: Estado; sitio: number | null } | null = null;
 
   constructor(
     private readonly d: Document,
@@ -84,16 +100,25 @@ export class Vigila {
   ) {
     this.capa = new Capa(d);
     this.panel = new Panel(d, this.capa.raiz);
+    this.chapa = this.haceChapa();
     apuntaContrasenas(d);
     const o = { capture: true, signal: this.fin.signal };
     for (const s of ['pointerdown', 'keydown']) d.addEventListener(s, () => { apuntaContrasenas(d); }, o);
     d.addEventListener('focusin', (e) => { this.enfoca(e.composedPath()[0] ?? e.target); }, o);
     d.addEventListener('input', (e) => { this.escribe(e.composedPath()[0] ?? e.target); }, o);
     d.addEventListener('keyup', () => { this.pinta(); }, o);
-    d.addEventListener('mousedown', (e) => { if (this.capa.actual && !this.capa.dentro(e)) this.cierra(false); }, o);
+    d.addEventListener('mousedown', (e) => { 
+      if (this.capa.dentro(e)) return;
+      if (this.capa.actual) this.cierra(false);
+      // Pulsar otra palabra del mismo texto cambia los sinónimos; fuera de él, se cierra.
+      const el = editable(e.composedPath()[0] ?? null);
+      if (this.chapa.modo === 'palabra' || (this.chapa.modo && el !== this.activo?.campo.el)) this.cierraChapa(false);
+    }, o);
+    d.addEventListener('contextmenu', (e) => { this.apuntaDerecho(e); }, o);
     d.addEventListener('click', (e) => { this.pulsa(e); }, o);
     d.addEventListener('keydown', (e) => { this.teclea(e); }, o);
-    d.addEventListener('selectionchange', () => { this.pinta(); }, o);
+    d.addEventListener('selectionchange', () => { this.pinta(); this.luegoPalabra(); }, o);
+    d.addEventListener('focusout', () => { this.pinta(); }, o);
     d.addEventListener('scroll', () => { this.pinta(); }, { ...o, passive: true });
     d.defaultView?.addEventListener('resize', () => { this.pinta(); }, { signal: this.fin.signal });
     this.enfoca(profundo(d));
@@ -120,6 +145,7 @@ export class Vigila {
     this.fin.abort();
     clearInterval(this.latido);
     this.cierraPanel();
+    this.cierraChapa(false);
     for (const e of this.campos.values()) this.olvida(e);
     this.capa.quita();
   }
@@ -136,11 +162,12 @@ export class Vigila {
       const campo = el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement ? new CampoForma(el, this.capa.raiz) : new CampoEditable(el);
       const mira = new ResizeObserver(() => { this.pinta(); });
       mira.observe(el);
-      e = { campo, texto: '', avisos: [], pedido: null, espera: false, fallos: 0, tecla: 0, reloj: undefined, mira };
+      e = { campo, texto: '', avisos: [], pedido: null, espera: false, fallos: 0, listo: false, tecla: 0, reloj: undefined, mira };
       this.campos.set(el, e);
     }
     // Quizá otro marco ha cambiado la cuenta de la pestaña: se vuelve a decir.
     this.ultima = -1;
+    if (this.activo !== e) this.cierraChapa(false);
     this.activo = e;
     this.capa.coloca(el);
     void this.revisa(e, false);
@@ -158,6 +185,7 @@ export class Vigila {
     this.activo = e;
     e.tecla = Date.now();
     if (this.capa.actual) this.cierra(false);
+    if (this.chapa.modo && !this.mano) this.cierraChapa(false);
     clearTimeout(e.reloj);
     e.reloj = setTimeout(() => {
       if (e.campo.lento()) this.pinta();
@@ -195,6 +223,8 @@ export class Vigila {
 
   private olvida(e: Estado): void {
     if (this.hondo?.campo === e) this.cierraPanel();
+    if (this.palabra?.campo === e || (this.chapa.modo && this.activo === e)) this.cierraChapa(false);
+    if (this.derecho?.campo === e) this.derecho = null;
     clearTimeout(e.reloj);
     e.mira.disconnect();
     e.campo.suelta();
@@ -231,6 +261,7 @@ export class Vigila {
       return;
     }
     e.fallos = 0;
+    e.listo = texto.length <= TOPE;
     const viejos = this.mueve(e, texto);
     e.texto = texto;
     // Los que siguen igual conservan su objeto: si uno tiene la tarjeta abierta, no se cierra.
@@ -308,7 +339,208 @@ export class Vigila {
       if (ms.some((m) => m.aviso === this.capa.actual)) this.capa.situa();
       else this.cierra(false);
     }
+    this.pintaChapa(ms, modal);
     this.cuenta();
+  }
+
+  // ─── la chapa de la esquina y los sinónimos ───
+
+  /** Si sale la chapa, en qué idioma habla y cómo se quita de esta página. */
+  ponChapa(si: boolean, idioma: Idioma, oculta: (() => Promise<void>) | null): void {
+    this.conChapa = si;
+    this.idioma = idioma;
+    this.oculta = oculta;
+    if (!si && this.chapa.modo === 'chapa') this.cierraChapa(true);
+    this.pinta();
+  }
+
+  private haceChapa(): Chapa {
+    const conActivo = (f: (st: Estado) => void): void => {
+      if (this.activo) f(this.activo);
+    };
+    return new Chapa(this.d, this.capa.huesped, this.capa.raiz, {
+      pulsa: () => {
+        if (this.chapa.modo === 'chapa') this.cierraChapa(true);
+        else this.abreChapa(false);
+      },
+      corrige: async (a, nuevo) => (this.activo ? this.corrige(this.activo, this.activo.avisos, a, nuevo) : false),
+      muestra: (a) => {
+        conActivo((st) => {
+          this.cierraChapa(false);
+          acerca(st.campo, a);
+          this.abre(st, a, false);
+        });
+      },
+      cambia: (s, o) => this.cambia(s, o),
+      aFondo: () => {
+        this.cierraChapa(false);
+        this.abrePanel(this.idioma);
+      },
+      oculta: () => this.oculta?.() ?? Promise.resolve(),
+      puedeOcultar: () => this.oculta !== null,
+      cierra: (devuelve) => { this.cierraChapa(devuelve); },
+      aLaVista: () => this.capa.aLaVista(false),
+    });
+  }
+
+  private abreChapa(foco: boolean): void {
+    const st = this.activo;
+    if (!st) return;
+    this.cierra(false);
+    this.capa.coloca(st.campo.el);
+    this.chapa.abre('chapa', this.idioma, foco);
+    this.palabra = null;
+    this.miraPalabra(true);
+    // Ahora, y no en el cuadro siguiente: si no, se vería un instante vacía y fuera de su sitio.
+    this.dibuja();
+  }
+
+  private cierraChapa(devuelve: boolean): void {
+    if (devuelve && this.activo && this.capa.raiz.activeElement) this.activo.campo.el.focus({ preventScroll: true });
+    clearTimeout(this.relojPalabra);
+    this.vueltaPalabra++;
+    this.palabra = null;
+    if (!this.chapa.modo) return;
+    this.chapa.cierra();
+    this.pinta();
+  }
+
+  private pintaChapa(ms: Marca[], modal: Element | undefined): void {
+    const e = this.activo;
+    // En un documento enorme, mientras se teclea se queda como está.
+    if (e && this.aguarda(e)) return;
+    const foco = profundo(this.d);
+    const dentro = e && this.d.hasFocus() && foco && (contiene(e.campo.el, foco) || foco === this.capa.huesped);
+    // Con el panel abierto sobra: ya lo dice todo.
+    const sale = this.conChapa && !this.panel.abierto && e?.listo && e.campo.el.isConnected && [dentro, this.chapa.modo === 'chapa'].includes(true) && (!modal || contiene(modal, e.campo.el)) && e.campo.texto().trim().length > 1;
+    const as = sale ? this.visibles(e) : [];
+    const hueco = sale ? ventana(e.campo.el) : null;
+    const sitio = sale && hueco ? sitioDeLaChapa(e.campo, hueco, as.length, ms, this.capa.huesped) : null;
+    // Con la ventanita abierta, la chapa no desaparece porque el texto se mueva un poco.
+    if (!sitio && this.chapa.modo === 'chapa') this.cierraChapa(true);
+    this.chapa.pinta(sitio, as.length, this.idioma);
+    this.chapa.pintaAvisos(as);
+    const p = this.palabra;
+    if (this.chapa.modo !== 'palabra') this.chapa.situa(null);
+    else {
+      const r = p?.campo.campo.el.isConnected ? p.campo.campo.rects(p.ini, p.fin)[0] : undefined;
+      if (r) this.chapa.situa(r);
+      else this.cierraChapa(false);
+    }
+  }
+
+  private luegoPalabra(): void {
+    if (this.chapa.modo !== 'chapa') return;
+    clearTimeout(this.relojPalabra);
+    this.relojPalabra = setTimeout(() => { this.miraPalabra(false); }, 120);
+  }
+
+  /** La palabra del cursor, para la ventanita de la chapa. */
+  private miraPalabra(siempre: boolean): void {
+    const st = this.activo;
+    // Si el foco está en la ventanita, la selección que se ve no es la del texto.
+    if (!st || this.chapa.modo !== 'chapa') return;
+    const texto = st.campo.texto();
+    const sel = st.campo.seleccion();
+    const w = sel && palabraEn(texto, ...sel);
+    if (!w) {
+      if (!siempre && !this.palabra) return;
+      this.palabra = null;
+      this.vueltaPalabra++;
+      this.chapa.pintaPalabra(null);
+      this.pinta();
+      return;
+    }
+    const escrito = texto.slice(w.ini, w.fin);
+    const p = this.palabra;
+    if (p?.campo === st && p.ini === w.ini && p.escrito === escrito) return;
+    this.palabra = { campo: st, ...w, escrito };
+    void this.buscaSinonimos(st, texto, w.ini);
+  }
+
+  private busca(c: Campo): Busca {
+    return (texto, sitio) => this.pide<Sinonimos | null>({ tipo: 'sinonimos', texto, markdown: esMarkdown(c, texto), sitio });
+  }
+
+  /** Los de la palabra que hay en `sitio`; si está mal escrita, los de la buena. */
+  private async buscaSinonimos(st: Estado, texto: string, sitio: number): Promise<void> {
+    const vuelta = ++this.vueltaPalabra;
+    const titulo = this.palabra?.escrito ?? '';
+    this.chapa.pintaPalabra({ titulo, busca: true });
+    this.dibuja();
+    let s: Sentidos | null = null;
+    try {
+      const b = this.busca(st.campo);
+      const a = st.avisos.find((x) => x.ini <= sitio && sitio < x.fin);
+      s = (await sentidosEn(b, texto, sitio)) ?? (a ? await sentidosDe(b, texto, a) : null);
+    } catch {
+      this.compruebaVida();
+    }
+    if (vuelta !== this.vueltaPalabra || !this.vivo) return;
+    // Si mientras tanto ha cambiado el texto, lo encontrado ya no sirve.
+    if (st.campo.texto() !== texto) {
+      this.palabra = null;
+      this.miraPalabra(true);
+      return;
+    }
+    this.chapa.pintaPalabra(s ?? { titulo, busca: false });
+    this.dibuja();
+  }
+
+  private async cambia(s: Sentidos, o: Opcion): Promise<boolean> {
+    const st = this.palabra?.campo;
+    if (st?.campo.texto().slice(s.ini, s.fin) !== s.escrito) return false;
+    this.mano++;
+    try {
+      if (!(await st.campo.cambia(o.ini, o.fin, o.pone))) return false;
+    } finally {
+      this.mano--;
+    }
+    this.cierraChapa(false);
+    void this.revisa(st, false);
+    return true;
+  }
+
+  /** La ventanita solo con los sinónimos, debajo de la palabra. */
+  private abrePalabra(st: Estado, w: { ini: number; fin: number }): void {
+    this.cierra(false);
+    this.cierraChapa(false);
+    this.capa.coloca(st.campo.el);
+    this.palabra = { campo: st, ...w, escrito: st.campo.texto().slice(w.ini, w.fin) };
+    this.chapa.abre('palabra', this.idioma, false);
+  }
+
+  private apuntaDerecho(e: MouseEvent): void {
+    this.derecho = null;
+    if (!e.isTrusted || this.capa.dentro(e)) return;
+    const el = editable(e.composedPath()[0] ?? null);
+    const campo = el && this.campos.get(el);
+    // Con el teclado no hay un punto: vale el cursor.
+    if (campo) this.derecho = { campo, sitio: e.button === 2 || e.ctrlKey ? campo.campo.en(e.clientX, e.clientY) : null };
+  }
+
+  /** Del menú del botón derecho: los sinónimos de la palabra pulsada o, si no se sabe, la del cursor. */
+  sinonimosAqui(): void {
+    const st = this.derecho?.campo ?? this.activo;
+    if (!st?.campo.el.isConnected) return;
+    const texto = st.campo.texto();
+    const sitio = this.derecho?.sitio ?? null;
+    const sel = st.campo.seleccion();
+    const w = (sitio === null ? null : palabraEn(texto, sitio, sitio)) ?? (sel && palabraEn(texto, ...sel));
+    if (!w) return;
+    this.abrePalabra(st, w);
+    void this.buscaSinonimos(st, texto, w.ini);
+  }
+
+  /** Para el botón «Sinónimos» de la tarjeta: los de la palabra que propone. */
+  private async sinonimosDeAviso(st: Estado, a: Aviso): Promise<(() => void) | null> {
+    const s = await sentidosDe(this.busca(st.campo), st.campo.texto(), a);
+    if (!s) return null;
+    return () => {
+      this.abrePalabra(st, { ini: s.ini, fin: s.fin });
+      this.chapa.pintaPalabra(s);
+      this.dibuja();
+    };
   }
 
   private ultima = -1;
@@ -338,6 +570,12 @@ export class Vigila {
       this.cierraPanel();
       return;
     }
+    if (e.key === 'Escape' && !this.capa.actual && this.chapa.modo) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.cierraChapa(true);
+      return;
+    }
     if (e.key === 'Escape' && this.capa.actual) {
       e.preventDefault();
       e.stopPropagation();
@@ -352,7 +590,14 @@ export class Vigila {
       const v = this.visibles(st);
       const c = st.campo.cursor() ?? 0;
       const a = v.find((x) => x.fin >= c) ?? v[0];
-      if (!a) return;
+      if (!a) {
+        // Sin nada que corregir, los sinónimos.
+        if (!this.conChapa || !st.listo) return;
+        e.preventDefault();
+        e.stopPropagation();
+        this.abreChapa(true);
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       this.abre(st, a, true);
@@ -360,6 +605,7 @@ export class Vigila {
   }
 
   private abre(st: Estado, a: Aviso, foco: boolean): void {
+    this.cierraChapa(false);
     this.capa.coloca(st.campo.el);
     // Mientras se guarda o se corrige, la persona puede haber abierto otra tarjeta: esa no se cierra.
     const suya = (x: Aviso, devuelve: boolean): void => {
@@ -388,6 +634,7 @@ export class Vigila {
           suya(x, true);
           this.otraVez();
         },
+        sinonimos: (x) => this.sinonimosDeAviso(st, x),
         cierra: (devuelve) => { this.cierra(devuelve); },
       },
       foco,
@@ -402,9 +649,15 @@ export class Vigila {
     // Unas comillas o unas rayas se cambian las dos, primero la de detrás, que no mueve a la otra.
     const otro = nuevo === x.propuestas[0] ? pareja(avisos, x) : null;
     const y = otro?.escrito === ahora.slice(otro?.ini, otro?.fin) ? otro : null;
-    if (y && y.ini > x.ini) await st.campo.cambia(y.ini, y.fin, y.propuestas[0] ?? '');
-    const bien = await st.campo.cambia(x.ini, x.fin, nuevo);
-    if (y && y.ini < x.ini) await st.campo.cambia(y.ini, y.fin, y.propuestas[0] ?? '');
+    this.mano++;
+    let bien = false;
+    try {
+      if (y && y.ini > x.ini) await st.campo.cambia(y.ini, y.fin, y.propuestas[0] ?? '');
+      bien = await st.campo.cambia(x.ini, x.fin, nuevo);
+      if (y && y.ini < x.ini) await st.campo.cambia(y.ini, y.fin, y.propuestas[0] ?? '');
+    } finally {
+      this.mano--;
+    }
     if (st.campo.texto() !== ahora) void this.revisa(st, false);
     return bien;
   }
@@ -580,6 +833,57 @@ function alAire(el: HTMLElement, x: number, y: number, capa: Element): boolean {
     e = d;
   }
   return e !== null && (contiene(el, e) || contiene(e, el));
+}
+
+const PULSABLE = 'a[href], button, input, select, textarea, summary, label, [role="button"], [role="link"], [role="menuitem"], [role="checkbox"], [role="switch"], [role="tab"], [contenteditable="false"]';
+
+/** Si en ese círculo se ve el campo y nada suyo que se pulse: un botón de la página, un archivo adjunto. */
+function libre(el: HTMLElement, r: DOMRect, capa: Element): boolean {
+  const d = el.ownerDocument;
+  const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+  return [[x, y], [r.left + 1, y], [r.right - 1, y], [x, r.top + 1], [x, r.bottom - 1]].every(([a = 0, b = 0]) => {
+    // Lo primero que no sea de Palma.
+    let e = d.elementsFromPoint(a, b).find((n) => n !== capa);
+    while (e?.shadowRoot) {
+      const s: Element | undefined = e.shadowRoot.elementsFromPoint(a, b).find((n) => n !== capa);
+      if (!s || s === e) break;
+      e = s;
+    }
+    if (!e) return false;
+    if (e === el) return true;
+    if (!contiene(el, e)) return contiene(e, el) && !e.matches(PULSABLE);
+    for (let n: Element | null = e; n && n !== el; n = padre(n)) if (n.matches(PULSABLE)) return false;
+    return true;
+  });
+}
+
+const choca = (a: DOMRect, b: DOMRect, aire: number): boolean => a.left < b.right + aire && b.left < a.right + aire && a.top < b.bottom + aire && b.top < a.bottom + aire;
+
+/** Abajo a la derecha, dentro del campo. Si ahí hay un botón de la página, un subrayado o el cursor, se corre a la izquierda o sube. */
+function sitioDeLaChapa(c: Campo, h: Hueco, n: number, ms: Marca[], capa: Element): DOMRect | null {
+  const el = c.el;
+  const e = getComputedStyle(el);
+  const grueso = el.ownerDocument.defaultView?.matchMedia('(pointer: coarse)').matches ? 30 : 24;
+  const alto = Math.min(grueso, h.bottom - h.top - 4);
+  if (alto < 16 || h.right - h.left < 90) return null;
+  const ancho = Chapa.ancho(n, alto);
+  // La barra de desplazamiento y el tirador con que se agranda un campo.
+  const barra = Math.max(0, el.offsetWidth - el.clientWidth - parseFloat(e.borderLeftWidth) - parseFloat(e.borderRightWidth));
+  const aire = h.bottom - h.top < 48 ? (h.bottom - h.top - alto) / 2 : 8;
+  const x = h.right - Math.max(6, Math.min(aire, 8)) - Math.max(barra, el instanceof HTMLTextAreaElement && e.resize !== 'none' ? 10 : 0) - ancho;
+  const y = h.bottom - aire - alto;
+  const cursor = c.cursor();
+  const letra = cursor ? c.rects(cursor - 1, cursor)[0] : undefined;
+  const paso = alto + 8;
+  const intentos = [...Array.from({ length: 7 }, (_, i) => [x - i * paso, y]), ...Array.from({ length: 4 }, (_, i) => [x, y - (i + 1) * paso])];
+  for (const [a = 0, b = 0] of intentos) {
+    const r = new DOMRect(a, b, ancho, alto);
+    if (a < h.left + 4 || b < h.top + 1) continue;
+    if (letra && choca(r, letra, 2)) continue;
+    if (ms.some((m) => m.rects.some((q) => choca(r, q, 1)))) continue;
+    if (libre(el, r, capa)) return r;
+  }
+  return null;
 }
 
 function padre(e: Element): Element | null {

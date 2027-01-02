@@ -1,4 +1,4 @@
-import { CAMBIAN_LOS_AVISOS, cambia, idioma, lee, pon, sitio, type Ajustes } from './ajustes';
+import { CAMBIAN_LOS_AVISOS, botonEn, cambia, idioma, lee, pon, sitio, type Ajustes } from './ajustes';
 import { campo, decora, por, teclaAyuda, traduce } from './dom';
 import { ext } from './ext';
 import { pide } from './pide';
@@ -99,6 +99,10 @@ async function pinta(): Promise<void> {
   por('ignorados').textContent = cuantosIgnorados(i, n);
   por('recupera').hidden = n === 0;
   vigila?.ponIgnorados(a.ignorados);
+  vigila?.ponChapa(a.boton, i, null);
+  campo('boton').checked = a.boton;
+  pintaLista('sin-boton', a.sinBoton, (x) => botonEn(x, true));
+  por('caja-sin-boton').hidden = a.sinBoton.length === 0;
 }
 
 async function empieza(): Promise<void> {
@@ -115,6 +119,7 @@ async function empieza(): Promise<void> {
     return;
   }
   for (const l of ['es', 'en'] as const) campo(l).addEventListener('change', () => void cambia(() => ({ [l]: campo(l).checked })));
+  campo('boton').addEventListener('change', () => void cambia(() => ({ boton: campo('boton').checked })));
   lista('dialecto').addEventListener('change', () => void cambia(() => ({ dialecto: lista('dialecto').value as Dialecto })));
   lista('variedad').addEventListener('change', () => void cambia(() => ({ variedad: lista('variedad').value as Variedad })));
   lista('comillas').addEventListener('change', () => void cambia(() => ({ comillas: lista('comillas').value as Comillas })));
