@@ -31,6 +31,7 @@ In the settings you can choose:
 
 - Your Spanish (Spain, Mexico, the River Plate or the rest of Latin America) and your English (British, American, Canadian, Australian or Indian).
 - «Angled» or “curly” quotation marks in Spanish. The card of any of them can also change all those in the note at once.
+- Dialogue in Spanish, for writers: the dash (—) in place of the hyphen, where it opens and closes, and the full stop, comma and capital that go with it: «—Me voy. —dijo Ana» is corrected to «—Me voy —dijo Ana». One button corrects all the dialogue in the note.
 - Spanish or English for the menus.
 - **Desktop only**, if you would rather leave your phone or tablet to its own spelling checker.
 - Which rules you want. Spanish rules can be turned off one by one and English rules by group; the card turns off any single rule.
@@ -94,7 +95,7 @@ Palma has been tested in Obsidian on a Mac, and there with the screen of an iPho
 
 ## Limits
 
-- In a test of 1,000 Spanish sentences kept apart from the ones used to write its rules, Palma gets 748 right without the model. What it misses most are wrong prepositions, adjectives far from their noun and pronouns. The model finds some of those.
+- In a test of 1,000 Spanish sentences kept apart from the ones used to write its rules, Palma gets 757 right without the model. What it misses most are wrong prepositions, adjectives far from their noun and pronouns. The model finds some of those.
 - What it marks as possible is often right as it stands. Read the sentence before you accept.
 - It does not judge style, tone or facts.
 - The plugin is one file of about 20 MB, because it carries its dictionaries. The Standard plan of Obsidian Sync leaves out files over 5 MB, so on that plan you have to install Palma on each device.

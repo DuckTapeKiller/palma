@@ -91,6 +91,8 @@ pub struct Palma {
     memoria: concuerda::Memoria,
     /// Se está haciendo la pasada a fondo, que también dice lo dudoso.
     fondo: Cell<bool>,
+    /// En el texto hay diálogos.
+    dialogos: Cell<bool>,
     /// Las frases que esperan al modelo pequeño, y los avisos que ya hay.
     hondas: RefCell<(Vec<hondo::Frase>, Vec<Aviso>)>,
     /// El tesauro, si su archivo está.
@@ -136,7 +138,7 @@ fn honda(p: &Parrafo, f: &[Ficha], muda: &[bool], nombres: Option<&crate::nombre
 
 impl Palma {
     pub fn nuevo(datos: Datos) -> Self {
-        Palma { datos, patrones: None, ajustes: Ajustes::default(), grupos: RefCell::default(), propuestas: RefCell::default(), lejanas: RefCell::default(), parrafos: RefCell::default(), vuelta: Cell::new(0), guardado: Cell::new(0), vosea: Cell::new(false), memoria: RefCell::default(), fondo: Cell::new(false), hondas: RefCell::default(), sinonimos: None }
+        Palma { datos, patrones: None, ajustes: Ajustes::default(), grupos: RefCell::default(), propuestas: RefCell::default(), lejanas: RefCell::default(), parrafos: RefCell::default(), vuelta: Cell::new(0), guardado: Cell::new(0), vosea: Cell::new(false), memoria: RefCell::default(), fondo: Cell::new(false), dialogos: Cell::new(false), hondas: RefCell::default(), sinonimos: None }
     }
     /// Le da las reglas y el diccionario de LanguageTool.
     pub fn completa(&mut self, p: Patrones) {
@@ -250,10 +252,12 @@ impl Palma {
         // Hacia qué lengua se inclina el texto entero: −1, español; 1, inglés.
         let tira = self.datos.idiomas.as_ref().map_or(0, |d| if self.ajustes.solo_ingles { 3 } else { fs.iter().map(|f| d.frase(f).ventaja(6.0)).sum::<f32>().clamp(-4.0, 4.0) as i8 / 4 });
         let (lengua, mezcla) = self.lengua_del_texto(&fs, tira);
+        let dialogos = self.patrones.as_ref().is_some_and(|pt| ps.iter().zip(&fs).any(|(p, f)| crate::dialogo::hay(&self.datos.lexico, pt, &p.letras, f, |i| i > 0 && p.salto_entre(f[i - 1].fin, f[i].ini))));
+        self.dialogos.set(dialogos);
         let mut o = vec![];
         let mut ing = vec![];
         for (p, f) in ps.iter().zip(&fs) {
-            let clave = (p.huella(), u16::from(cos.cubo) | if lengua { 128 } else { 0 } | if vosea { 32 } else { 0 } | if mezcla { 256 } else { 0 }, tira, self.fondo.get());
+            let clave = (p.huella(), u16::from(cos.cubo) | if lengua { 128 } else { 0 } | if vosea { 32 } else { 0 } | if mezcla { 256 } else { 0 } | if dialogos { 512 } else { 0 }, tira, self.fondo.get());
             let ya = self.parrafos.borrow_mut().get_mut(&clave).map(|x| {
                 x.1 = vuelta;
                 x.0.clone()
@@ -569,14 +573,46 @@ impl Palma {
             }
             o.extend(self.cifra_dentro(&f[i]));
         }
+        let corte = |i: usize| i > 0 && p.salto_entre(f[i - 1].fin, f[i].ini);
+        let incisos = self.patrones.as_ref().map_or(vec![], |pt| crate::dialogo::incisos(lx, pt, &p.letras, f, corte, self.dialogos.get()));
         for r in &fr {
             if muda[r.clone()].iter().all(|m| *m) {
                 continue;
             }
-            self.frase(p, &f[r.clone()], &muda[r.clone()], cos, &mut o);
+            let dentro: Vec<&(std::ops::Range<usize>, bool)> = incisos.iter().filter(|(x, _)| r.start < x.start && x.end < r.end).collect();
+            if dentro.is_empty() {
+                self.frase(p, &f[r.clone()], &muda[r.clone()], cos, &mut o);
+                continue;
+            }
+            // «—La casa —dijo Ana— es bonita»: lo que dice el personaje se lee entero, y lo que dice el narrador, aparte.
+            let (mut g, mut m) = (vec![], vec![]);
+            for i in r.clone() {
+                match dentro.iter().find(|(x, _)| x.contains(&i)) {
+                    None => {
+                        g.push(f[i].clone());
+                        m.push(muda[i]);
+                    }
+                    Some((x, true)) if x.start == i => {
+                        g.push(Ficha { txt: ",".into(), tipo: Tipo::Signo, ..f[i].clone() });
+                        m.push(true);
+                    }
+                    _ => {}
+                }
+            }
+            let mut junto = vec![];
+            self.frase(p, &g, &m, cos, &mut junto);
+            // «—Se acabó —dijo Ana— Primero, el dinero»: ahí falta el punto, no sobra la mayúscula.
+            junto.retain(|h| !dentro.iter().any(|(x, _)| h.ini < f[x.end - 1].fin && f[x.start].ini < h.fin || h.regla == "mayuscula-sobra" && h.ini == f[x.end].ini));
+            o.append(&mut junto);
+            for (x, _) in dentro {
+                self.frase(p, &f[x.clone()], &muda[x.clone()], cos, &mut o);
+            }
         }
         o.extend(reglas::puntuacion(&p.letras, f, &muda));
         norma::signos(&p.letras, f, &muda, &fr, &mut o);
+        if let Some(pt) = &self.patrones {
+            crate::dialogo::mira(lx, pt, &p.letras, f, &muda, p.sitio_en, corte, self.dialogos.get(), self.fondo.get(), &mut o);
+        }
         crate::remate::mira(lx, p, f, &muda, fr.last(), fr.len(), self.fondo.get(), &mut o);
         // Lo que ya mira el otro motor no se señala dos veces.
         o.retain(|h| !ingles.iter().any(|r| h.ini < r.end && r.start < h.fin));
@@ -667,7 +703,7 @@ impl Palma {
             PARECIDA => 2,
             HABER | DEQUE | REPETIDA | CONTRACCION => 3,
             // Antes que la concordancia: en «si estas enfermo» no hay artículo que corregir.
-            PATRON_TILDE => 4,
+            PATRON_TILDE | DIALOGO => 4,
             APERTURA => 9,
             PUNTO_FINAL => 10,
             ABREVIATURA => -1,
@@ -860,6 +896,8 @@ impl Palma {
             // «Se calló» y «se cayó», «ay de mí»: valen las dos.
             ("calló", _) if ant == "se" && !matches!(sig, "de" | "al" | "del" | "por" | "en") => return,
             ("ay", _) if sig == "de" => return,
+            // «Las llaves del coche estaban perdidas».
+            ("perdida" | "perdidas", _) if x.c(u.en.wrapping_sub(1)).is_some_and(|c| c.verbo == 2) && (ant.starts_with("est") || ant.starts_with("qued") || ant.starts_with("and") || ant.starts_with("parec") || matches!(ant, "es" | "son" | "era" | "eran" | "fue" | "fueron" | "sigue" | "siguen" | "seguía" | "seguían")) => return,
             // «No había qué comer», «no tengo dónde ir».
             ("qué" | "quién" | "cómo" | "dónde" | "cuándo", _) if ["ar", "er", "ir"].iter().any(|f| sig.ends_with(f)) => return,
             // «Dime cuanto te apetezca», «haz como quieras»: con subjuntivo es «todo lo que», no una pregunta.

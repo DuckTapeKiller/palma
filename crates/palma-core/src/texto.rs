@@ -51,6 +51,10 @@ impl Parrafo {
     pub fn seguido(&self, ini: usize, fin: usize) -> bool {
         !self.saltos.iter().any(|s| (ini..fin).contains(s)) && (ini + 1..fin).all(|i| self.sitios[i] == self.sitios[i - 1] + self.letras[i - 1].len_utf16() as u32)
     }
+    /// Si entre esas dos letras había un salto de línea en el original.
+    pub fn salto_entre(&self, a: usize, b: usize) -> bool {
+        self.saltos.iter().any(|s| (a..b).contains(s))
+    }
     /// El texto y dónde tiene cursivas: dos párrafos con la misma huella se revisan igual.
     pub fn huella(&self) -> String {
         let mut o: String = self.letras.iter().collect();

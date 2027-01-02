@@ -95,6 +95,13 @@ test('cambiar todas las comillas se lleva también el cierre que mueve el punto,
   assert.deepEqual(E.todasLasComillas([]), []);
 });
 
+test('corregir todos los diálogos deja fuera lo dudoso y las demás reglas', () => {
+  const a = (ini, regla, dudoso) => ({ ini, fin: ini + 1, regla, clase: 'puntuacion', mensaje: '', escrito: '-', propuestas: ['—'], dudoso });
+  const xs = [a(0, 'dialogo', false), a(5, 'raya', false), a(9, 'dialogo', true), a(12, 'dialogo')];
+  assert.deepEqual(E.todosLosIguales(xs, 'dialogo').map((x) => x.ini), [0, 12]);
+  assert.deepEqual(E.todosLosIguales(xs, 'raya'), []);
+});
+
 // ─── la revisión a fondo ───
 
 test('un aviso del panel lleva el trozo de texto que lo rodea', () => {

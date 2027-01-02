@@ -79,6 +79,7 @@ reglas! {
     PUNTO_FINAL "punto-final" Puntuacion true "Punto que falta al final del párrafo" "No vino nadie más → No vino nadie más.";
     ABREVIATURA "abreviatura" Puntuacion true "Abreviaturas sin punto" "el Sr Pérez → el Sr. Pérez";
     RAYA "raya" Puntuacion true "Rayas y guiones" "el libro — el tercero — gustó → el libro —el tercero— gustó";
+    DIALOGO "dialogo" Puntuacion true "Rayas en los diálogos" "—Me voy. —dijo Ana → —Me voy —dijo Ana";
     COMA "coma" Puntuacion true "Comas con «pero», «sino» y «así que»" "quise ir pero llovía → quise ir, pero llovía";
     CIFRAS "cifras" Puntuacion true "Fechas, horas y cifras" "los 80's → los 80";
     UNIDADES "unidades" Puntuacion false "Espacio entre la cifra y el símbolo" "el 50% → el 50 %";

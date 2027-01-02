@@ -6,6 +6,7 @@ pub mod comillas;
 pub mod concuerda;
 pub mod contexto;
 pub mod datos;
+mod dialogo;
 pub mod letras;
 pub mod lexico;
 pub mod idioma;
